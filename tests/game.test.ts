@@ -25,7 +25,7 @@ test("every question is complete, and every level has enough of them", () => {
   for (const q of QUESTIONS) {
     assert.equal(new Set(q.options).size, 4, q.text);
     assert.equal(q.roasts.length, LEVELS.length, q.text);
-    assert.match(q.source, /^https:\/\/(docs\.sui\.io|docs\.wal\.app|mystenlabs\.github\.io)\//);
+    assert.match(q.source, /^https:\/\/(docs\.sui\.io|docs\.wal\.app|mystenlabs\.github\.io|seal-docs\.wal\.app|move-book\.com)\//);
   }
   for (const s of STAGES) assert.equal(new Set(deal(s.questions).map((c) => c.q)).size, 5, s.name);
 });

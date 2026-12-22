@@ -1,5 +1,6 @@
 // Progress lives in this browser until accounts arrive.
 import { randomFish, type Fish } from "./fish.ts";
+import { STAGES } from "./questions.ts";
 
 export type Save = {
   name: string;
@@ -13,6 +14,24 @@ export type Save = {
   streak: number;
   sound: boolean;
   level: number;
+  /** The voice picked for calls, by name. */
+  voice: string;
+  /** Lessons finished without a mistake, and lessons finished on a call. */
+  perfect: number;
+  calls: number;
+  /** Friends beaten, your best friend-battle score, and theirs. */
+  wins: number;
+  best: number;
+  rivals: Rival[];
+  /** Badge id to the day it was earned. */
+  badges: Record<string, string>;
+};
+export type Rival = { name: string; fish: Fish; points: number };
+
+/** Keeps each friend's best score. */
+export const meet = (rivals: Rival[], r: Rival): Rival[] => {
+  const old = rivals.find((x) => x.name === r.name);
+  return [{ name: r.name, fish: r.fish, points: Math.max(r.points, old?.points ?? 0) }, ...rivals.filter((x) => x !== old)].slice(0, 30);
 };
 
 const KEY = "kivora-save";
@@ -22,10 +41,15 @@ const dayString = (ago = 0) => {
   return d.toDateString();
 };
 
+/** Saves from before The Current and the builder path had five levels, with the boss last. */
+export const fixStars = (s: number[]) =>
+  s.length === 5 ? [...s.slice(0, 4), 0, s[4], 0, 0] : STAGES.map((_, i) => s[i] ?? 0);
+
 export function load(): Save {
-  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: [0, 0, 0, 0, 0], lessons: [], day: "", streak: 0, sound: true, level: 0 };
+  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {} };
   try {
-    return { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    const saved = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    return { ...saved, stars: fixStars(saved.stars) };
   } catch {
     return fresh;
   }

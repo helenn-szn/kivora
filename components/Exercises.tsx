@@ -11,6 +11,7 @@ export function ExerciseView({ ex, ...rest }: { ex: Exercise; done: boolean; onD
   if (ex.kind === "pick") return <Pick ex={ex} {...rest} />;
   if (ex.kind === "true") return <TrueFalse ex={ex} {...rest} />;
   if (ex.kind === "match") return <Match ex={ex} {...rest} />;
+  if (ex.kind === "bug") return <Bug ex={ex} {...rest} />;
   return <Build ex={ex} {...rest} />;
 }
 
@@ -18,6 +19,8 @@ function Pick({ ex, done, onDone }: Props<"pick">) {
   const order = useMemo(() => shuffle(ex.options), [ex]);
   const [picked, setPicked] = useState("");
   return (
+    <>
+    {ex.code && <Code>{ex.code}</Code>}
     <div className="opts one">
       {order.map((o) => (
         <button
@@ -34,6 +37,7 @@ function Pick({ ex, done, onDone }: Props<"pick">) {
         </button>
       ))}
     </div>
+    </>
   );
 }
 
@@ -125,3 +129,36 @@ function Build({ ex, done, onDone }: Props<"build">) {
     </div>
   );
 }
+
+function Bug({ ex, done, onDone }: Props<"bug">) {
+  const [picked, setPicked] = useState(-1);
+  return (
+    <div className="bug">
+      {ex.lines.map((l, i) =>
+        l ? (
+          <button
+            key={i}
+            data-right={i === ex.bug}
+            disabled={done}
+            className={done && i === ex.bug ? "yes" : i === picked ? "no" : ""}
+            onClick={() => {
+              setPicked(i);
+              onDone(i === ex.bug);
+            }}
+          >
+            <code>{l}</code>
+          </button>
+        ) : <br key={i} />,
+      )}
+      {done && (
+        <p>
+          <strong>Fixed:</strong> <code>{ex.fix.trim()}</code>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export const Code = ({ children }: { children: string }) => (
+  <pre className="code" tabIndex={0} aria-label="Move code"><code>{children}</code></pre>
+);

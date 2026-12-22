@@ -4,25 +4,27 @@ import type { Challenge } from "@/lib/challenge.ts";
 import { COURSE, LESSON_XP, PERFECT_XP, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
-import { STAGES } from "@/lib/questions.ts";
+import { award } from "@/lib/badges.ts";
+import { BOSS, STAGES } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
-import { load, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
+import { load, meet, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { beep } from "@/lib/sound.ts";
+import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
 import { Avatar, FishPic, Icon, Stars, type Player } from "./bits.tsx";
+import { Call } from "./Call.tsx";
 import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
-import { DiveMap, Outline, type Progress } from "./Path.tsx";
+import { Home, type Tab } from "./Home.tsx";
+import type { Progress } from "./Path.tsx";
 
-const BOSS = STAGES.length - 1;
 
 type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge };
 type View =
   | { at: "map" }
   | { at: "player" }
-  | { at: "outline" }
-  | { at: "lesson"; lesson: Lesson; stage: number }
-  | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string }
+  | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
+  | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
   | { at: "invite"; rival: Challenge }
   | { at: "battle"; run: Run }
   | { at: "result"; run: Run; answers: Answer[]; rankUp: string; line: string };
@@ -30,6 +32,8 @@ type View =
 export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; brokenLink?: boolean }) {
   const [save, setSave] = useState<Save | null>(null);
   const [view, setView] = useState<View>(challenge ? { at: "invite", rival: challenge } : { at: "map" });
+
+  const [tab, setTab] = useState<Tab>("learn");
 
   // The save is only in the browser, so the first drawing waits for it.
   useEffect(() => setSave(load()), []);
@@ -39,7 +43,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   }, [view]);
   if (!save) return <main aria-busy="true" />;
 
-  const update = (s: Save) => {
+  const update = (now: Save) => {
+    const s = award(now);
     setSave(s);
     store(s);
   };
@@ -61,21 +66,31 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   };
   const dive = (stage: number) => begin({ stage, cards: deal(STAGES[stage].questions) });
 
-  const learn = (stage: number, lesson: Lesson) => {
-    play(330, 440);
-    setView({ at: "lesson", stage, lesson });
+  const learn = (stage: number, lesson: Lesson, call = false) => {
+    if (call) wakeVoice();
+    else play(330, 440);
+    setView({ at: "lesson", stage, lesson, call });
   };
-  const carryOn = () => (nextLesson ? learn(current, nextLesson) : dive(current));
+  const nextIn = (stage: number) => COURSE[stage].find((l) => !save.lessons.includes(l.id));
+  /** Goes on with this level: its next lesson, or its battle. A call leads to another call. */
+  const goOn = (stage: number, call = false) => {
+    const l = nextIn(stage);
+    if (l) learn(stage, l, call);
+    else dive(stage);
+  };
+  const carryOn = () => goOn(current);
 
-  function learned(stage: number, lesson: Lesson, perfect: boolean) {
+  function learned(stage: number, lesson: Lesson, perfect: boolean, call?: boolean) {
     const first = !save!.lessons.includes(lesson.id);
     const xp = (first ? LESSON_XP : LESSON_XP / 2) + (perfect ? PERFECT_XP : 0);
     const after = { ...playedToday(save!), xp: save!.xp + xp };
     if (first) after.lessons = [...save!.lessons, lesson.id];
+    if (perfect) after.perfect++;
+    if (call) after.calls++;
     update(after);
     play(523, 659, 784, 1047);
     const rank = rankFor(after.xp);
-    setView({ at: "learned", stage, lesson, perfect, xp, rankUp: rank === rankFor(save!.xp) ? "" : rank });
+    setView({ at: "learned", stage, lesson, perfect, xp, call, rankUp: rank === rankFor(save!.xp) ? "" : rank });
   }
 
   function finish(run: Run, answers: Answer[]) {
@@ -83,6 +98,13 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     const stars = run.stage === undefined ? 0 : starsFor(s);
     const after = { ...playedToday(save!), xp: save!.xp + xpFor(s.points) };
     if (run.stage !== undefined) after.stars = save!.stars.map((n, i) => (i === run.stage ? Math.max(n, stars) : n));
+    else {
+      after.best = Math.max(save!.best, s.points);
+      if (run.rival) {
+        after.rivals = meet(save!.rivals, run.rival);
+        if (s.points > run.rival.points) after.wins++;
+      }
+    }
     update(after);
     const rank = rankFor(after.xp);
     if (run.stage === undefined || stars) play(523, 659, 784, 1047);
@@ -100,8 +122,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
 
   return (
     <>
-      <header className="hud" hidden={view.at === "lesson"}>
-        <button className="who" aria-label="Edit your player" disabled={view.at !== "map"} onClick={() => setView({ at: "player" })}>
+      <header className="hud" hidden={view.at === "lesson" || view.at === "map"}>
+        <button className="who" aria-label="Edit your player" disabled>
           <Avatar player={save} />
           <span>
             {name} <small>{rankFor(save.xp)}</small>
@@ -115,28 +137,29 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       </header>
       <main>
         {view.at === "map" && (
-          <section className="home">
-            <div className="lob">
-              <h1>Dive in. Learn Sui.</h1>
-              <div className="bubble">
-                {brokenLink
-                  ? "That battle link is broken. Or somebody tried to cheat. I respect it."
-                  : save.stars[BOSS] ? "You beat me. Don't tell anyone." : save.xp ? "Oh. You again." : "I'm Kivo. I live at the bottom, and you won't reach me."}
-              </div>
-              <div className="fishy bob"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></div>
-              <div className="two">
-                <button className="btn wide" onClick={carryOn}>{nextLesson ? `${save.xp ? "Continue" : "Start"}: ${nextLesson.title}` : save.stars[BOSS] ? "Fight Kivo again" : `Battle: ${STAGES[current].name}`}</button>
-                <button className="btn alt" onClick={() => setView({ at: "outline" })}>Course outline</button>
-                <button className="btn alt" onClick={() => begin({ cards: deal() })}>Battle a friend</button>
-              </div>
-            </div>
-            <DiveMap progress={progress} onLesson={learn} onBattle={dive} />
-          </section>
+          <Home
+            tab={tab}
+            onTab={(t) => {
+              setTab(t);
+              scrollTo(0, 0);
+            }}
+            save={save}
+            brokenLink={brokenLink}
+            outline={{ progress, onLesson: learn, onBattle: dive, onCall: (stage, l) => learn(stage, l, true) }}
+            next={{
+              text: nextLesson ? `${save.xp ? "Continue" : "Start"}: ${nextLesson.title}` : save.stars.every(Boolean) ? "Fight Kivo again" : `Battle: ${STAGES[current].name}`,
+              go: carryOn,
+              call: nextLesson && (() => learn(current, nextLesson, true)),
+            }}
+            onBattle={() => begin({ cards: deal() })}
+            onPlayer={() => setView({ at: "player" })}
+            onSound={() => update({ ...save, sound: !save.sound })}
+          />
         )}
-        {view.at === "outline" && (
-          <Outline progress={progress} onLesson={learn} onBattle={dive} onBack={() => setView({ at: "map" })} />
+        {view.at === "lesson" && view.call && (
+          <Call key={view.lesson.id} lesson={view.lesson} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={() => setView({ at: "map" })} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
-        {view.at === "lesson" && (
+        {view.at === "lesson" && !view.call && (
           <LessonView key={view.lesson.id} lesson={view.lesson} level={save.level} play={play} onLeave={() => setView({ at: "map" })} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
         )}
         {view.at === "learned" && (
@@ -149,8 +172,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
                 <div><b>+{view.xp}</b>XP</div>
                 <div><b>{COURSE[view.stage].filter((l) => save.lessons.includes(l.id)).length}/{COURSE[view.stage].length}</b>lessons in {STAGES[view.stage].name}</div>
               </div>
-              <button className="btn" onClick={carryOn}>{nextLesson ? `Next: ${nextLesson.title}` : `Battle: ${STAGES[current].name}`}</button>
-              <button className="btn alt" onClick={() => setView({ at: "map" })}>Back to the map</button>
+              <button className="btn" onClick={() => goOn(view.stage, view.call)}>{nextIn(view.stage) ? `Next${view.call ? " call" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
+              <button className="btn alt" onClick={() => setView({ at: "map" })}>Back to the outline</button>
             </div>
           </section>
         )}
@@ -185,7 +208,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           />
         )}
         {view.at === "result" && (
-          <Result view={view} save={save} onMap={() => setView({ at: "map" })} onDive={dive} onNext={carryOn} onDuel={() => begin({ cards: deal() })} />
+          <Result view={view} save={save} onMap={() => setView({ at: "map" })} onDive={dive} onNext={goOn} onDuel={() => begin({ cards: deal() })} />
         )}
       </main>
     </>
@@ -197,7 +220,7 @@ type ResultProps = {
   save: Save;
   onMap: () => void;
   onDive: (stage: number) => void;
-  onNext: () => void;
+  onNext: (stage: number) => void;
   onDuel: () => void;
 };
 
@@ -209,6 +232,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
   if (run.stage !== undefined) {
     const stage = run.stage;
     const stars = starsFor(s);
+    const ends = stage === BOSS || stage === STAGES.length - 1;
     return (
       <section className="mid res">
         <div className="card">
@@ -221,10 +245,10 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
             <div><b>x{s.best}</b>best combo</div>
             <div><b>+{xpFor(s.points)}</b>XP</div>
           </div>
-          <button className="btn" onClick={() => (!stars ? onDive(stage) : stage < BOSS ? onNext() : onDuel())}>
-            {!stars ? "Try again" : stage < BOSS ? "Dive deeper" : "Battle a friend"}
+          <button className="btn" onClick={() => (!stars ? onDive(stage) : ends ? onDuel() : onNext(stage + 1))}>
+            {!stars ? "Try again" : ends ? "Battle a friend" : "Next level"}
           </button>
-          <button className="btn alt" onClick={onMap}>Back to the map</button>
+          <button className="btn alt" onClick={onMap}>Back to the outline</button>
         </div>
       </section>
     );
@@ -250,7 +274,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
         )}
         <p>{line}{promoted}</p>
         <Share run={run} answers={answers} save={save} points={s.points} rival={rival} />
-        <button className="btn alt" onClick={onMap}>{rival ? "Learn Sui with Kivo" : "Back to the map"}</button>
+        <button className="btn alt" onClick={onMap}>{rival ? "Learn Sui with Kivo" : "Back to the outline"}</button>
       </div>
     </section>
   );

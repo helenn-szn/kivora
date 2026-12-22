@@ -1,4 +1,4 @@
-import { QUESTIONS } from "./questions.ts";
+import { CORE } from "./questions.ts";
 
 export const PER_RUN = 5;
 export const HEARTS = 3;
@@ -22,7 +22,7 @@ export function shuffle<T>(list: T[]): T[] {
 }
 
 export const toCards = (ids: number[]): Card[] => ids.map((q) => ({ q, order: shuffle([0, 1, 2, 3]) }));
-export const deal = (pool: number[] = QUESTIONS.map((_, i) => i)): Card[] => toCards(shuffle(pool).slice(0, PER_RUN));
+export const deal = (pool: number[] = CORE): Card[] => toCards(shuffle(pool).slice(0, PER_RUN));
 
 export type Score = { points: number; right: number; combo: number; best: number; hearts: number };
 
@@ -49,3 +49,7 @@ export const xpFor = (points: number) => Math.round(points / 10);
 export const rankFor = (xp: number) => RANKS[Math.min(RANKS.length - 1, Math.floor(xp / XP_PER_RANK))];
 export const rankProgress = (xp: number) =>
   xp >= XP_PER_RANK * (RANKS.length - 1) ? 100 : ((xp % XP_PER_RANK) / XP_PER_RANK) * 100;
+export const toNextRank = (xp: number) => {
+  const next = RANKS[Math.floor(xp / XP_PER_RANK) + 1];
+  return next ? `${XP_PER_RANK - (xp % XP_PER_RANK)} more to become a ${next}.` : "That's the top.";
+};

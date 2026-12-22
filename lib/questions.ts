@@ -8,6 +8,7 @@ export type Question = {
   roasts: [string, string, string];
 };
 
+// Battle links store these by position, so only ever add to the end.
 export const QUESTIONS: Question[] = [
   {
     text: "What is Sui?",
@@ -229,16 +230,284 @@ export const QUESTIONS: Question[] = [
       "One key, one idiot, one disaster. No, damn it.",
     ],
   },
+  {
+    text: "An object's version just went up. What happened?",
+    options: ["It was changed","It was copied","It was renamed by Sui","It got more expensive"],
+    why: "The ID stays the same, and the version goes up with every change.",
+    source: "https://docs.sui.io/develop/objects/versioning",
+    roasts: [
+      "Not that. Think about what a version is for.",
+      "Versions. Like the ones on your phone. The ones you ignore.",
+      "Changed. It CHANGED. Bloody hell.",
+    ],
+  },
+  {
+    text: "How much voting power does Sui need to approve something?",
+    options: ["More than two thirds","Exactly half","Any one validator","All of it"],
+    why: "Over two thirds, so a dishonest group with less than a third can't cheat.",
+    source: "https://docs.sui.io/concepts/sui-architecture/consensus",
+    roasts: [
+      "Sui is a bit pickier than that.",
+      "With maths like that, I'd rob your blockchain by lunch.",
+      "You just handed the network to crooks. Nice damn work.",
+    ],
+  },
+  {
+    text: "Step 3 of 5 in your transaction fails. What happens to steps 1 and 2?",
+    options: ["They're cancelled","They stay done","They run again","They wait for tomorrow"],
+    why: "All or nothing. If one step fails, none of them happen.",
+    source: "https://docs.sui.io/develop/transactions/ptbs",
+    roasts: [
+      "All or nothing, remember?",
+      "Half a transaction. Like half a parachute.",
+      "It's all or fucking nothing. That's the whole point.",
+    ],
+  },
+  {
+    text: "You delete something you stored on Sui. What do you get?",
+    options: ["Most of the storage fee back","A fine","A new coin","Nothing at all"],
+    why: "Sui refunds nearly all of the storage fee when you free up the space.",
+    source: "https://docs.sui.io/develop/transaction-payment/gas-in-sui",
+    roasts: [
+      "There's money in cleaning up. Hint.",
+      "You left money on the floor and walked past it.",
+      "Free money, and you said no. Unbelievable, damn it.",
+    ],
+  },
+  {
+    text: "You change one letter in a file and store it on Walrus again. Its blob ID is…",
+    options: ["Different","The same","Blank","One higher"],
+    why: "The ID is worked out from the contents, so new contents mean a new ID.",
+    source: "https://docs.wal.app/docs/system-overview/core-concepts",
+    roasts: [
+      "IDs come from the contents. Try that thought.",
+      "The ID is made from the file. You changed the file. Join the dots.",
+      "New file, new damn ID. How is this hard?",
+    ],
+  },
+  {
+    text: "What's the best way to store thousands of tiny files on Walrus?",
+    options: ["Pack them with Quilt","One blob each","Put them all on Sui","Hide the links"],
+    why: "Every blob carries about 64 MB of fixed extra data. Quilt shares it.",
+    source: "https://docs.wal.app/docs/system-overview/quilt",
+    roasts: [
+      "That would get expensive.",
+      "Fifty vans for fifty parcels. You'd bankrupt a pizza shop.",
+      "That bill would make you cry, damn it. Quilt!",
+    ],
+  },
+  {
+    text: "You remove Ben from a Seal list. What can he still open?",
+    options: ["Things he already has the key for","Everything you ever post","Your wallet","Nothing, his key breaks"],
+    why: "Removing him blocks new keys. It can't take back old ones.",
+    source: "https://seal-docs.wal.app/SecurityBestPractices",
+    roasts: [
+      "Think about what he already has.",
+      "You changed the lock and forgot he's inside.",
+      "He still has the damn key, genius plan or not.",
+    ],
+  },
+  {
+    text: "You need all 3 out of 3 key servers, and one breaks. What now?",
+    options: ["Nobody can open the file","The other two are enough","The file unlocks itself","Seal picks a new server"],
+    why: "Needing every server is hard to cheat, but one failure locks everyone out.",
+    source: "https://seal-docs.wal.app/Design",
+    roasts: [
+      "Count them again.",
+      "3 out of 3 means three. I checked. Twice.",
+      "Three means THREE. Two is not three. What the hell.",
+    ],
+  },
+  {
+    text: "Who holds your SUI while it's staked?",
+    options: ["You do, in a stake object","The validator","Sui's founders","Your wallet's company"],
+    why: "Your SUI is wrapped in an object you own. The validator can't spend it.",
+    source: "https://docs.sui.io/learn/tokenomics/proof-of-stake",
+    roasts: [
+      "It stays closer to home than that.",
+      "You'd hand your wallet to a stranger with a server.",
+      "You just gave your coins away in your head. Damn.",
+    ],
+  },
+  {
+    text: "You'll buy only if the price hits $2. Which order?",
+    options: ["A limit order","A market order","A tall order","A sponsored order"],
+    why: "A limit order waits for your price.",
+    source: "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
+    roasts: [
+      "That one wouldn't wait for your price.",
+      "Congratulations, you bought it at any price. Any.",
+      "You just paid whatever the hell they asked.",
+    ],
+  },
+  {
+    text: "A huge market order gets worse prices as it goes. What's that called?",
+    options: ["Slippage","Staking","Leakage","Gas"],
+    why: "It eats the best offers first, then carries on into worse ones.",
+    source: "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
+    roasts: [
+      "Something was slipping. Hint.",
+      "The price slipped. So did you.",
+      "It slips. SLIPPAGE. It's in the damn name.",
+    ],
+  },
+  {
+    text: "Which part of an app does NOT need to be on Sui?",
+    options: ["The search box","Who owns the ticket","The payment","The access rule"],
+    why: "Use Sui where people would otherwise have to trust you. Nobody needs to trust a search box.",
+    source: "https://docs.sui.io/sui-stack/",
+    roasts: [
+      "That one really does need trust.",
+      "You'd put the search box on a blockchain. I can tell.",
+      "That's the one part people care about, damn it.",
+    ],
+  },
+  {
+    text: "Why use DeepBook instead of starting your own market?",
+    options: ["Traders are already there","It's the only legal one","It writes your app","It hides your trades"],
+    why: "A shared market means more buyers and sellers, and better prices.",
+    source: "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
+    roasts: [
+      "Think about who's already in the room.",
+      "Enjoy your empty market. Bring a book.",
+      "An empty shop with a sign. That's your plan. Hell.",
+    ],
+  },
+  {
+    text: "In Move, what does the drop ability allow?",
+    options: ["Throwing a value away","Copying a value","Sending it to a friend","Falling prices"],
+    why: "drop lets a value be discarded. A coin or a loan should never have it.",
+    source: "https://move-book.com/move-basics/drop-ability",
+    roasts: [
+      "Drop. As in, let go of.",
+      "The answer was the word. The actual word.",
+      "It drops! It bloody DROPS!",
+    ],
+  },
+  {
+    text: "Which abilities suit a concert ticket?",
+    options: ["key and store","copy and drop","copy only","None at all"],
+    why: "It lives on Sui and can move around, but it can't be copied or thrown away.",
+    source: "https://move-book.com/move-basics/abilities-introduction",
+    roasts: [
+      "Would you want tickets people can copy?",
+      "You just let everyone photocopy the front row.",
+      "Ten thousand fake damn tickets. Well done.",
+    ],
+  },
+  {
+    text: "What does fish: &Fish let a function do?",
+    options: ["Only look at the fish","Change the fish","Keep the fish","Eat the fish"],
+    why: "& means look, don't touch. &mut can change it, and no symbol takes it.",
+    source: "https://move-book.com/move-basics/references",
+    roasts: [
+      "One small symbol, one small power.",
+      "Look. Don't touch. Like a museum.",
+      "It can LOOK. Hands off the damn fish.",
+    ],
+  },
+  {
+    text: "When does a package's init function run?",
+    options: ["Once, when it's published","Every time it's called","Every epoch","Whenever you like"],
+    why: "It runs a single time, which makes it perfect for setting things up.",
+    source: "https://move-book.com/programmability/module-initializer",
+    roasts: [
+      "Fewer times than that.",
+      "init. As in initial. As in first. As in once.",
+      "Once! ONE damn time!",
+    ],
+  },
+  {
+    text: "A shared object can later become owned. True?",
+    options: ["No, sharing is permanent","Yes, any time","Yes, for a fee","Only on weekends"],
+    why: "Sharing is a one-way door, so decide before you do it.",
+    source: "https://move-book.com/storage/storage-functions",
+    roasts: [
+      "Some doors only open one way.",
+      "You can't unshare. Ask anyone with a group chat.",
+      "It's PERMANENT, damn it. Like this mistake.",
+    ],
+  },
+  {
+    text: "What happens when assert! fails?",
+    options: ["Everything is undone","It logs a warning","The object is deleted","It tries again"],
+    why: "The whole transaction stops, as if it had never run.",
+    source: "https://move-book.com/move-basics/assert-and-abort",
+    roasts: [
+      "Something more final than that.",
+      "It's a bouncer, not a suggestion box.",
+      "It STOPS. Everything. Full damn stop.",
+    ],
+  },
+  {
+    text: "What's an AdminCap?",
+    options: ["An object that proves you're in charge","A hat","A spending limit","A secret password"],
+    why: "Whoever owns it can call the functions that ask for it.",
+    source: "https://move-book.com/programmability/capability",
+    roasts: [
+      "Cap is short for something. Not headwear.",
+      "It's a key. You've met keys.",
+      "It's not a fucking hat.",
+    ],
+  },
+  {
+    text: "You publish a fixed version. What about the old one?",
+    options: ["People can still call it","It's deleted","It's blocked by Sui","It updates itself"],
+    why: "Every version stays on Sui. You have to block old code yourself.",
+    source: "https://move-book.com/programmability/package-upgrades",
+    roasts: [
+      "It hangs around longer than that.",
+      "Old code never leaves. Like glitter.",
+      "It's still there! With the bug! Oh, hell.",
+    ],
+  },
+  {
+    text: "What can an upgrade never do?",
+    options: ["Remove a public function","Fix a bug","Add a function","Add a module"],
+    why: "Other people's apps depend on your public functions, so they have to stay.",
+    source: "https://move-book.com/programmability/package-upgrades",
+    roasts: [
+      "That one's allowed, actually.",
+      "Read it again. NEVER do.",
+      "That's the whole damn reason upgrades exist.",
+    ],
+  },
+  {
+    text: "Which test should you write first?",
+    options: ["Strangers can't withdraw money","The title is spelled right","The fish looks nice","The page loads fast"],
+    why: "Start where the money moves.",
+    source: "https://move-book.com/testing/",
+    roasts: [
+      "Follow the money.",
+      "Lovely title. Shame about the empty bank.",
+      "They stole EVERYTHING, but the damn title was perfect.",
+    ],
+  },
 ];
 
-export type Stage = { name: string; about: string; questions: number[]; seconds: number };
+export type Stage = {
+  name: string;
+  about: string;
+  /** What the outline says this level covers. */
+  overview: string;
+  questions: number[];
+  seconds: number;
+};
 
-const ALL = QUESTIONS.map((_, i) => i);
+/** Main course questions. The boss and friend battles use these, so nobody needs to code. */
+export const CORE = QUESTIONS.map((_, i) => i).slice(0, 33);
 
 export const STAGES: Stage[] = [
-  { name: "The Shallows", about: "Sui basics", questions: [0,1,2,10,11], seconds: 10 },
-  { name: "The Reef", about: "Coins and networks", questions: [6,7,8,12,13], seconds: 10 },
-  { name: "The Wreck", about: "Walrus storage", questions: [3,4,9,14,15], seconds: 10 },
-  { name: "The Trench", about: "Seal and secrets", questions: [5,16,17,18,19], seconds: 10 },
-  { name: "Kivo's Cave", about: "Boss fight: a mix of everything, 7 seconds each", questions: ALL, seconds: 7 },
+  { name: "The Shallows", about: "How Sui works", overview: "What a blockchain is good for, why Sui is built around objects, and how computers run by strangers agree in under a second.", questions: [0, 1, 2, 10, 11, 20, 21], seconds: 10 },
+  { name: "The Reef", about: "Wallets, fees and transactions", overview: "Keep your keys safe, sign in without a recovery phrase, understand every part of a fee, and pack many steps into one transaction.", questions: [6, 7, 8, 12, 13, 22, 23], seconds: 10 },
+  { name: "The Wreck", about: "Walrus storage", overview: "Where big files go, how they survive when computers fail, what storage really costs, and why everything on Walrus is public.", questions: [3, 4, 9, 14, 15, 24, 25], seconds: 10 },
+  { name: "The Trench", about: "Seal and secrets", overview: "Lock a file to a rule instead of a person, choose who hands out the keys, and learn what Seal can't protect.", questions: [5, 16, 17, 18, 19, 26, 27], seconds: 10 },
+  { name: "The Current", about: "Money and real apps", overview: "Back a validator, read an order book, and design a whole app with everything you've learned.", questions: [28, 29, 30, 31, 32], seconds: 10 },
+  { name: "Kivo's Cave", about: "The boss fight", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
+  { name: "The Workshop", about: "Reading Move code", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
+  { name: "The Shipyard", about: "Building it safely", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
 ];
+
+export const BOSS = 5;
+/** The builder path starts here. It's open from day one, for people who came to code. */
+export const BUILDER = 6;

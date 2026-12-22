@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import type { Lesson } from "@/lib/course.ts";
+import { useEffect, useRef, useState, type Ref } from "react";
+import type { Idea, Lesson, PictureName } from "@/lib/course.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { oneOf } from "@/lib/game.ts";
 import { RIGHT, WRONG } from "@/lib/roasts.ts";
 import { FishPic } from "./bits.tsx";
-import { ExerciseView } from "./Exercises.tsx";
+import { Code, ExerciseView } from "./Exercises.tsx";
 import { Picture } from "./Picture.tsx";
 
 type Props = {
@@ -89,10 +89,7 @@ export function LessonView({ lesson, level, play, onLeave, onDone }: Props) {
         {learning && (
           <>
             {step === 0 && <p className="mute">{lesson.title}</p>}
-            <Picture name={lesson.picture} />
-            <h1 ref={top} tabIndex={-1}>{lesson.ideas[step].title}</h1>
-            <p className="say">{lesson.ideas[step].text}</p>
-            {lesson.ideas[step].example && <p className="eg">{lesson.ideas[step].example}</p>}
+            <IdeaView idea={lesson.ideas[step]} picture={lesson.picture} heading={top} />
             <button className="btn" onClick={forward}>Continue</button>
           </>
         )}
@@ -107,7 +104,7 @@ export function LessonView({ lesson, level, play, onLeave, onDone }: Props) {
         )}
         {ex && (
           <>
-            <p className="mute">{at > lesson.quiz.length ? "You missed this one. Again." : ex.kind === "true" ? "True or false?" : ex.kind === "build" ? "Tap the words in order" : ex.kind === "match" ? "Tap the pairs" : "Choose one"}</p>
+            <p className="mute">{at > lesson.quiz.length ? "You missed this one. Again." : ex.kind === "true" ? "True or false?" : ex.kind === "build" ? "Tap the words in order" : ex.kind === "match" ? "Tap the pairs" : ex.kind === "bug" ? "Tap the broken line" : "Choose one"}</p>
             <h2 className="q" ref={top} tabIndex={-1}>{ex.ask}</h2>
             <ExerciseView
               ex={ex}
@@ -135,3 +132,16 @@ export function LessonView({ lesson, level, play, onLeave, onDone }: Props) {
     </section>
   );
 }
+
+/** One page of teaching: a picture or code, then the idea. Lessons and calls both use it. */
+export const IdeaView = ({ idea, picture, heading }: { idea: Idea; picture: PictureName; heading?: Ref<HTMLHeadingElement> }) => (
+  <>
+    {!idea.code && <Picture name={picture} />}
+    {idea.tag && <p className={`tag t${idea.tag[0]}`}>{idea.tag}</p>}
+    <h1 ref={heading} tabIndex={-1}>{idea.title}</h1>
+    <p className="say">{idea.text}</p>
+    {idea.code && <Code>{idea.code}</Code>}
+    {idea.example && <p className="eg">{idea.example}</p>}
+    {idea.link && <a className="btn alt" href={idea.link.url} target="_blank" rel="noreferrer">{idea.link.text}</a>}
+  </>
+);

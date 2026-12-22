@@ -61,3 +61,30 @@ export const WRONG: string[][] = [
   ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "I explained it with pictures. PICTURES."],
   ["We literally just did this, damn it.", "What the hell was that? I drew you a picture!", "Bullshit answer. It's coming back later, and so am I.", "I've explained this to actual seaweed. The damn seaweed got it."],
 ];
+
+// Lines for calls. YELL is shouted out loud, so keep it short and punchy.
+export const CALL_HELLO: string[][] = [
+  ["Kivo speaking. Oh. It's you. Sit down, class has started.", "Hello? Yes, this is your teacher. Try to keep up."],
+  ["What. I was napping. Fine, get a pen.", "You again. Good. I have opinions about your last answers."],
+  ["What the hell do you want? Oh, a lesson. Fine. Sit your ass down.", "This better be good. I left a warm damn cave for this."],
+];
+export const YELL: string[][] = [
+  ["No! No, no, no! That is wrong!", "Wrong! Were you even listening to me?", "Oh, come on! I just told you this!", "Stop! Stop talking! That's not it!"],
+  ["Wrong! I said it! Out loud! With my mouth!", "No! That answer hurt my actual spikes!", "Are you kidding me? Wrong!", "What was that? No! Absolutely not!"],
+  ["What the hell was that? Wrong! So damn wrong!", "No! Bullshit! Try using the answer I gave you!", "Holy shit, no! I was talking about this one minute ago!", "Damn it! Wrong! My blood pressure is a tide now!"],
+];
+export const NOT_CLEAR: string[][] = [
+  ["I didn't catch that. Say A, B, C or D, or tap one."],
+  ["Mumble mumble. Was that an answer? Say the letter."],
+  ["What the hell did you just say? Give me a letter."],
+];
+export const STILL_THERE: string[][] = [
+  ["Hello? Are you still there?", "I can hear you thinking. It's very quiet."],
+  ["Hello? Did you hide? I can wait. I live in a cave."],
+  ["Hello? Did you die? Pick a damn answer."],
+];
+export const QUIZ_TIME: string[][] = [
+  ["That's the lesson. Now I ask the questions. Answer out loud, or tap."],
+  ["Right, pens down. Quiz time. Answer out loud, if you dare."],
+  ["Lesson's over. Now prove you weren't scrolling, damn it. Answer out loud."],
+];

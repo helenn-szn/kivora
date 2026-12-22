@@ -15,14 +15,22 @@ const EXTRA=['',
 '<circle cx="100" cy="137" r="17" fill="#ff7ab8"/><circle cx="94" cy="131" r="4" fill="#fff"/>'];
 export const KIVO: Fish = { c: 0, w: 0, e: 0, x: 0 };
 
+/** The belly: where a wide ellipse overlaps the body. Drawn as one shape, because clip ids clash when many fish share a page. */
+function belly(R: number): string {
+  let y = 137;
+  while (R * R - (y - 106) ** 2 > 66 * 66 * (1 - ((y - 182) / 46) ** 2)) y += 0.25;
+  const x = Math.sqrt(R * R - (y - 106) ** 2);
+  return `M${(100 - x).toFixed(1)} ${y}A66 46 0 0 1 ${(100 + x).toFixed(1)} ${y}A${R} ${R} 0 0 1 ${(100 - x).toFixed(1)} ${y}Z`;
+}
+
 export function drawFish(v: Fish, mood: Mood = "flat"): string {
- const big=mood==='shout',R=big?74:64,k=big?1:.62,id=`f${v.c}${mood}`,[c,b,d]=SKIN[v.c],e=EXTRA[v.x];
+ const big=mood==='shout',R=big?74:64,k=big?1:.62,[c,b,d]=SKIN[v.c],e=EXTRA[v.x];
  let sp='';for(let i=0;i<20;i++){const a=Math.PI*2*i/20+.157,g=(r: number,o: number)=>(100+r*Math.cos(a+o)).toFixed(1)+' '+(106+r*Math.sin(a+o)).toFixed(1);sp+=`M${g(R-3,-.07)}L${g(R+20*k,0)}L${g(R-3,.07)}Z`}
  const fin=`<path d="M${100+R-10} 104q18-26 ${big?22:28}-24-3 9 0 15-4 6 0 13-4 7 0 15-14 4-${big?22:28}-9Z" fill="${d}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>`;
  const eyes=e==='SHADES'?'<path d="M56 82h88v10q0 18-20 18-16 0-20-16h-8q-4 16-20 16-20 0-20-18Z" fill="#12131a"/><path d="M66 88l12 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>':
  [70,130].map((x,i)=>`<circle cx="${x}" cy="94" r="19" fill="#fff" stroke="${d}" stroke-width="2.5"/><circle cx="${x+(i?-4:4)}" cy="97" r="8.5" fill="#12131a"/><circle cx="${x+(i?-1:7)}" cy="93.5" r="2.6" fill="#fff"/>`+(v.e===2?'':v.e===1?`<path d="M${x-20.5} 92a20.5 20.5 0 0 1 41 0Z" fill="${d}"/>`:`<path d="M${x-22} ${i?93:77}L${x+22} ${i?77:93}V68H${x-22}Z" fill="${c}"/><path d="M${x-19} ${i?92:78}L${x+19} ${i?78:92}" stroke="#12131a" stroke-width="6.5" stroke-linecap="round"/>`)).join('');
  const mouth=big?`<ellipse cx="100" cy="138" rx="24" ry="18" fill="#12131a" stroke="${d}" stroke-width="7"/><path d="M89 124h10.5v11H89ZM100.5 124H111v11h-10.5Z" fill="#fff"/>`:mood==='smug'?`<path d="M82 129q20 15 36-7" fill="none" stroke="${d}" stroke-width="15" stroke-linecap="round"/><path d="M82 129q20 15 36-7" fill="none" stroke="#12131a" stroke-width="4.5" stroke-linecap="round"/>`:`<ellipse cx="100" cy="134" rx="17" ry="11" fill="${d}"/><path d="M89 136q11-6 22 0" fill="none" stroke="#12131a" stroke-width="4.5" stroke-linecap="round"/>`;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Pufferfish"><clipPath id="${id}"><circle cx="100" cy="106" r="${R}"/></clipPath><path d="M84 ${108-R}q4-20 26-22-4 10 8 20Z" fill="${d}"/>${fin}<g transform="matrix(-1 0 0 1 200 0)">${fin}</g><path d="${sp}" fill="${d}"/><circle cx="100" cy="106" r="${R}" fill="${c}"/><g clip-path="url(#${id})"><ellipse cx="100" cy="182" rx="66" ry="46" fill="${b}"/><g fill="${d}"><circle cx="86" cy="58" r="5"/><circle cx="104" cy="51" r="6.5"/><circle cx="120" cy="61" r="4"/><circle cx="46" cy="124" r="4"/><circle cx="154" cy="124" r="4"/></g></g>${eyes}${mouth}${e==='SHADES'?'':e}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Pufferfish"><path d="M84 ${108-R}q4-20 26-22-4 10 8 20Z" fill="${d}"/>${fin}<g transform="matrix(-1 0 0 1 200 0)">${fin}</g><path d="${sp}" fill="${d}"/><circle cx="100" cy="106" r="${R}" fill="${c}"/><g><path d="${belly(R)}" fill="${b}"/><g fill="${d}"><circle cx="86" cy="58" r="5"/><circle cx="104" cy="51" r="6.5"/><circle cx="120" cy="61" r="4"/><circle cx="46" cy="124" r="4"/><circle cx="154" cy="124" r="4"/></g></g>${eyes}${mouth}${e==='SHADES'?'':e}</svg>`;
 }
 
 const pick = (n: number) => Math.floor(Math.random() * n);
