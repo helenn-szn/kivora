@@ -2,14 +2,16 @@
 
 **Learn Sui. Get roasted. Beat your friends.**
 
-Kivora is a game that teaches Sui, Walrus and Seal in plain language. You dive through five levels, answer against the clock, and try to beat Kivo, a rude pufferfish who has opinions about your answers.
+Kivora is a game that teaches Sui, Walrus and Seal in plain language. You take short lessons, pass a quiz after each one, then battle Kivo, a rude pufferfish who has opinions about your answers.
 
 Built for CLAY Hackathon III.
 
 ## What works today
 
-- Five levels, from The Shallows to a boss fight in Kivo's Cave
-- 20 questions, each with a short explanation and a link to the official guide
+- A 14-lesson course on Sui, wallets, Walrus and Seal, with a course outline
+- A quiz after every lesson: choose, true or false, match the pairs, and put the words in order. Missed questions come back at the end
+- A timed battle to finish each level, and a boss fight in Kivo's Cave
+- An explanation for every answer, and a link to the official guide each lesson came from
 - Hearts, combos, two power-ups, stars, XP, ranks and a daily streak
 - Three roast levels: Mild, Rude and Full Madness (which swears)
 - Battle links: finish five questions, share the link on X, and your friend gets the same five
@@ -56,7 +58,8 @@ The answers are checked in the player's browser first, so someone technical coul
 
 | Folder | What's inside |
 |---|---|
-| `lib/questions.ts` | Questions, explanations, roasts and levels |
+| `lib/course.ts` | The lessons and their quizzes |
+| `lib/questions.ts` | Battle questions, roasts and levels |
 | `lib/roasts.ts` | Kivo's other lines |
 | `lib/game.ts` | Dealing and scoring |
 | `lib/challenge.ts` | Making and checking battle links |

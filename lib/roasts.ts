@@ -54,3 +54,10 @@ export const RUN_OVER: string[][] = [
     "Five out of five. Well, shit. I respect you now and I hate it.",
   ],
 ];
+
+// For wrong answers in a lesson quiz, where any line must fit any question.
+export const WRONG: string[][] = [
+  ["Not quite. It'll come back later. So will I.", "Hmm. We covered this about a minute ago.", "Close. In the way the moon is close.", "No. But thank you for taking part."],
+  ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "I explained it with pictures. PICTURES."],
+  ["We literally just did this, damn it.", "What the hell was that? I drew you a picture!", "Bullshit answer. It's coming back later, and so am I.", "I've explained this to actual seaweed. The damn seaweed got it."],
+];

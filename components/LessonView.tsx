@@ -1,0 +1,137 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { Lesson } from "@/lib/course.ts";
+import { KIVO, type Mood } from "@/lib/fish.ts";
+import { oneOf } from "@/lib/game.ts";
+import { RIGHT, WRONG } from "@/lib/roasts.ts";
+import { FishPic } from "./bits.tsx";
+import { ExerciseView } from "./Exercises.tsx";
+import { Picture } from "./Picture.tsx";
+
+type Props = {
+  lesson: Lesson;
+  level: number;
+  play: (...notes: number[]) => void;
+  onLeave: () => void;
+  onDone: (perfect: boolean) => void;
+};
+
+/** Small ideas first, then the quiz. A question you miss comes back at the end. */
+export function LessonView({ lesson, level, play, onLeave, onDone }: Props) {
+  const ideas = lesson.ideas.length;
+  const [step, setStep] = useState(0);
+  const [queue, setQueue] = useState(() => lesson.quiz.map((_, i) => i));
+  const [mistakes, setMistakes] = useState(0);
+  const [cleared, setCleared] = useState(0);
+  const [reply, setReply] = useState<{ right: boolean; line: string } | null>(null);
+  const [slip, setSlip] = useState("");
+  const [leaving, setLeaving] = useState(false);
+  const top = useRef<HTMLHeadingElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+
+  const learning = step < ideas;
+  const at = step - ideas; // 0 is the "quiz time" page, then one per question
+  const ex = at > 0 ? lesson.quiz[queue[at - 1]] : null;
+  const last = at > 0 && at === queue.length && reply?.right;
+  const total = ideas + lesson.quiz.length;
+
+  useEffect(() => {
+    top.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [step]);
+  useEffect(() => {
+    if (!reply) return;
+    next.current?.focus({ preventScroll: true });
+    next.current?.scrollIntoView({ block: "nearest" });
+  }, [reply]);
+
+  function forward() {
+    if (last) return onDone(mistakes === 0);
+    setReply(null);
+    setSlip("");
+    setStep(step + 1);
+    play(420);
+  }
+  function answered(right: boolean) {
+    setSlip("");
+    if (right) {
+      setCleared(cleared + 1);
+      play(440, 554, 659);
+    } else {
+      setMistakes(mistakes + 1);
+      setQueue([...queue, queue[at - 1]]);
+      play(220, 155);
+    }
+    setReply({ right, line: oneOf((right ? RIGHT : WRONG)[level]) });
+  }
+
+  const mood: Mood = reply ? (reply.right ? "smug" : "shout") : slip ? "shout" : "flat";
+  return (
+    <section className="lesson">
+      <div className="ltop">
+        <button className="ico" aria-label="Leave the lesson" onClick={() => (step ? setLeaving(true) : onLeave())}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></svg>
+        </button>
+        <div className="prog" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(step, ideas) + cleared}>
+          <i style={{ width: `${((Math.min(step, ideas) + cleared) / total) * 100}%` }} />
+        </div>
+      </div>
+      {leaving && (
+        <div className="card leave" role="alertdialog" aria-label="Leave the lesson?">
+          <p><strong>Leaving already?</strong> You&apos;ll start this lesson again next time.</p>
+          <div className="two">
+            <button className="btn" autoFocus onClick={() => setLeaving(false)}>Keep going</button>
+            <button className="btn alt" onClick={onLeave}>Leave</button>
+          </div>
+        </div>
+      )}
+      <div className="card" key={step}>
+        {learning && (
+          <>
+            {step === 0 && <p className="mute">{lesson.title}</p>}
+            <Picture name={lesson.picture} />
+            <h1 ref={top} tabIndex={-1}>{lesson.ideas[step].title}</h1>
+            <p className="say">{lesson.ideas[step].text}</p>
+            {lesson.ideas[step].example && <p className="eg">{lesson.ideas[step].example}</p>}
+            <button className="btn" onClick={forward}>Continue</button>
+          </>
+        )}
+        {at === 0 && (
+          <div className="quiztime">
+            <div className="rfish"><FishPic fish={KIVO} mood="smug" /></div>
+            <h1 ref={top} tabIndex={-1}>Quiz time</h1>
+            <p>{lesson.quiz.length} questions, no clock. Let&apos;s see if any of that stayed in.</p>
+            <button className="btn" onClick={forward}>Start the quiz</button>
+            <a className="mute" href={lesson.source} target="_blank" rel="noreferrer">Read more in the official guide</a>
+          </div>
+        )}
+        {ex && (
+          <>
+            <p className="mute">{at > lesson.quiz.length ? "You missed this one. Again." : ex.kind === "true" ? "True or false?" : ex.kind === "build" ? "Tap the words in order" : ex.kind === "match" ? "Tap the pairs" : "Choose one"}</p>
+            <h2 className="q" ref={top} tabIndex={-1}>{ex.ask}</h2>
+            <ExerciseView
+              ex={ex}
+              done={!!reply}
+              onDone={answered}
+              onSlip={() => {
+                setMistakes(mistakes + 1);
+                setSlip(oneOf(["Those two have never met.", "No. They hate each other.", "Try a pair that makes sense."]));
+                play(220, 155);
+              }}
+            />
+          </>
+        )}
+      </div>
+      {(reply || slip) && ex && (
+        <div className={`reply ${reply ? (reply.right ? "good" : "bad") : "bad"}`}>
+          <div className={mood === "shout" ? "puff" : ""} key={(reply?.line ?? slip) + step}><FishPic fish={KIVO} mood={mood} /></div>
+          <div aria-live="polite">
+            <strong>{reply?.line ?? slip}</strong>
+            {reply && <p>{ex.why}</p>}
+          </div>
+          {reply && <button className="btn" ref={next} onClick={forward}>{last ? "Finish" : "Continue"}</button>}
+        </div>
+      )}
+    </section>
+  );
+}

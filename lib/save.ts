@@ -7,6 +7,8 @@ export type Save = {
   fish: Fish;
   xp: number;
   stars: number[];
+  /** Ids of finished lessons. */
+  lessons: string[];
   day: string;
   streak: number;
   sound: boolean;
@@ -21,7 +23,7 @@ const dayString = (ago = 0) => {
 };
 
 export function load(): Save {
-  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: [0, 0, 0, 0, 0], day: "", streak: 0, sound: true, level: 0 };
+  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: [0, 0, 0, 0, 0], lessons: [], day: "", streak: 0, sound: true, level: 0 };
   try {
     return { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
   } catch {
