@@ -1,10 +1,12 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { claimCertificate, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
+import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
 import { BOSS, QUESTIONS, STAGES, questionsFor } from "@/lib/questions.ts";
@@ -27,6 +29,7 @@ import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
+const Memory = dynamic(() => import("./Memory.tsx"), { ssr: false, loading: () => <div className="home"><p className="mute center" role="status">Opening his memory…</p></div> });
 const NO_CERTIFICATE: Record<string, string> = {
   login: "Your login ran out. Log in again, then come back for it.",
   unfinished: "We can't see that this course is finished yet. Win its last battle, then try again.",
@@ -47,6 +50,7 @@ type View =
   | { at: "board" }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
+  | { at: "memory"; back: View }
   | { at: "invite"; rival: Challenge }
   | { at: "battle"; run: Run }
   | { at: "result"; run: Run; answers: Answer[]; rankUp: string; line: string };
@@ -147,6 +151,24 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       clearTimeout(closing);
     };
   }, [watching, view.at, ends, user?.id]);
+  /** Puts anything new Kivo remembers in the locked copy, if they've turned that on. */
+  const tuckIn = async () => {
+    const [u, l] = [who.current, last.current?.memory];
+    if (!u || !l?.blob) return;
+    const m = memoryOf(u.id);
+    // Walrus keeps it for a set time, so an old copy is saved again before it runs out.
+    if (behind(m, l) || (m.saved && Date.now() - l.at < 20 * 86400000)) return;
+    try {
+      const now = await tuck(u.id, l.address);
+      if (who.current === u && last.current!.memory?.blob === l.blob) update({ ...last.current!, memory: now });
+    } catch {
+      // It's still on this device. The next page they open tries again.
+    }
+  };
+  const talking = ["ask", "lesson", "memory"].includes(view.at);
+  useEffect(() => {
+    if (user && !talking) tuckIn();
+  }, [user?.id, talking]);
   // The braces matter: some browsers return a promise from scrollTo, and React would call it.
   useEffect(() => {
     scrollTo(0, 0);
@@ -254,10 +276,12 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     return "";
   };
   const leave = async () => {
+    await tuckIn();
     clearTimeout(timer.current);
     if (!(await sync())) return setProblem("Couldn't save your progress, so you're still logged in. Check your internet.");
     // Cleared first, so the next person on this device never sees it.
     forget();
+    forgetMemory();
     last.current = load();
     setSave(last.current);
     setProblem("");
@@ -276,7 +300,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
 
   // Lessons, calls, battles and one-question pages get the whole screen.
   const known = user || (user === undefined && save.owner);
-  const framed = known && save.ready && ["map", "course", "wallet", "board", "player"].includes(view.at);
+  const framed = known && save.ready && ["map", "course", "wallet", "board", "player", "memory"].includes(view.at);
   return (
     <div className={framed ? "frame" : undefined}>
       {framed && (
@@ -344,6 +368,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onAsk={ask}
+            onMemory={() => setView({ at: "memory", back: { at: "map" } })}
             onSound={() => update({ ...save, sound: !save.sound })}
           />
         )}
@@ -378,7 +403,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             }}
           />
         )}
-        {view.at === "ask" && <Ask save={save} onLeave={() => setView({ at: "map" })} />}
+        {view.at === "ask" && <Ask save={save} onMemory={() => setView({ at: "memory", back: { at: "ask" } })} onLeave={() => setView({ at: "map" })} />}
+        {view.at === "memory" && user && <Memory player={user.id} locked={save.memory} onLocked={(memory) => update({ ...last.current!, memory })} onBack={() => setView(view.back)} />}
         {view.at === "wallet" && <Wallet save={save} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
         {view.at === "finding" && (
           <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), foe: view.foe })} />

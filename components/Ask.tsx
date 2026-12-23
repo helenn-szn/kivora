@@ -10,11 +10,11 @@ import { FishPic, Icon } from "./bits.tsx";
 
 const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "What the hell do you want to know now?"];
 type About = Pick<Save, "missed" | "know" | "level" | "name" | "voice">;
-type Props = { save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void };
+type Props = { onMemory?: () => void; save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void };
 
 /** A chat with Kivo's AI: ask anything about the courses, by typing or out loud. */
-export function Ask({ save, here, onLeave }: Props) {
-  const starters = here ? ["Explain that more simply", "Show me a real example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "Explain gas fees with food", "Why would anyone use Sui?"].slice(0, 3);
+export function Ask({ save, here, onLeave, onMemory }: Props) {
+  const starters = here ? ["Explain that more simply", "Show me a real example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "How are gas fees worked out?", "Why would anyone use Sui?"].slice(0, 3);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -110,6 +110,7 @@ export function Ask({ save, here, onLeave }: Props) {
         <button className="ico" aria-label={here ? "Back to the lesson" : "Back"} onClick={onLeave}><Icon name="left" /></button>
         <div className={`face ${talking ? "chatty" : ""}`}><FishPic fish={KIVO} mood={mood} /></div>
         <div><h1>Kivo</h1><span>{busy ? "Thinking…" : ear === "on" ? "Listening…" : talking ? "Talking" : "Live"}</span></div>
+        {onMemory && <button className="handup" onClick={onMemory}><Icon name="lock" />Memory</button>}
         <button className="ico" aria-pressed={silent} aria-label={silent ? "Turn his voice on" : "Turn his voice off"} onClick={() => { if (!silent) hush.current(); setSilent(!silent); }}><Icon name={silent ? "soundOff" : "soundOn"} /></button>
       </header>
       <div className="talkbox" aria-live="polite">

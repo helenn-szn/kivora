@@ -12,7 +12,7 @@ const no = (problem: string, status: number) => Response.json({ problem }, { sta
 /** One answer from Kivo's live AI. Players only, 60 a day each. */
 export async function POST(request: Request) {
   const text = await request.text();
-  if (text.length > 12000) return no("bad", 413);
+  if (text.length > 16000) return no("bad", 413);
   let ask;
   try {
     ask = readAsk(JSON.parse(text));

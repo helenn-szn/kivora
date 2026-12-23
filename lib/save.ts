@@ -2,6 +2,7 @@
 import { randomFish, type Fish } from "./fish.ts";
 import type { Know } from "./course.ts";
 import type { Miss } from "./kivo.ts";
+import type { Locked } from "./memory.ts";
 import { STAGES } from "./questions.ts";
 
 export type Save = {
@@ -49,6 +50,8 @@ export type Save = {
   paid: string[];
   /** Course id to its certificate on Sui. */
   certificates: Record<string, string>;
+  /** Where the locked copy of Kivo's memory is. Never the memory itself. */
+  memory?: Locked;
   log: { what: string; amount: number; day: string }[];
 };
 /** Remembers a wrong answer. */
@@ -114,6 +117,7 @@ export function merge(a: Save, b: Save): Save {
     lessons: [...new Set([...now.lessons, ...old.lessons])],
     badges: { ...now.badges, ...old.badges },
     certificates: { ...old.certificates, ...now.certificates },
+    memory: (a.memory?.at ?? 0) >= (b.memory?.at ?? 0) ? a.memory : b.memory,
     asked: Object.fromEntries([...new Set([...Object.keys(old.asked), ...Object.keys(now.asked)])].map((l) => [l, [...new Set([...(old.asked[l] ?? []), ...(now.asked[l] ?? [])])]])),
     perfect: Math.max(a.perfect, b.perfect),
     calls: Math.max(a.calls, b.calls),

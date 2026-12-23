@@ -28,12 +28,12 @@ export async function GET(request: Request) {
       const thief = new Ed25519Keypair();
       const at = Date.now();
       const text = JSON.stringify({ notes: ["What is gas? é 🐡"] });
-      const blob = await lockAway(chain, helen.toSuiAddress(), text);
+      const blob = await lockAway(helen.toSuiAddress(), text);
       const locked = Date.now() - at;
-      const back = await open(chain, helen.toSuiAddress(), blob, async (m) => (await helen.signPersonalMessage(m)).signature);
+      const back = await open(helen.toSuiAddress(), blob, async (m) => (await helen.signPersonalMessage(m)).signature);
       const opened = Date.now() - at - locked;
-      const theft = await open(chain, thief.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
-      const liar = await open(chain, helen.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
+      const theft = await open(thief.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
+      const liar = await open(helen.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
       return Response.json({ blob, locked, opened, same: back === text, theft, liar });
     }
     return Response.json({ me, sui });

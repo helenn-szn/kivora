@@ -1,9 +1,9 @@
 "use client";
-import { DAppKitProvider, useCurrentAccount, useDAppKit, useWallets } from "@mysten/dapp-kit-react";
+import { DAppKitProvider, useCurrentAccount, useDAppKit } from "@mysten/dapp-kit-react";
 import { useState } from "react";
 import { onSui } from "@/lib/certificate.ts";
 import { kit, shortAddress } from "@/lib/sui.ts";
-import { Icon } from "./bits.tsx";
+import { ConnectWallet } from "./Connect.tsx";
 
 type Props = {
   course: string;
@@ -43,22 +43,10 @@ function Got({ course, id }: Props & { id: string }) {
 }
 
 function Get({ course, onClaim }: Props) {
-  const { connectWallet, disconnectWallet } = useDAppKit();
-  const wallets = useWallets();
+  const { disconnectWallet } = useDAppKit();
   const account = useCurrentAccount();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const [open, setOpen] = useState(false);
-  const connect = async (wallet: (typeof wallets)[number]) => {
-    setBusy(true);
-    setProblem("");
-    try {
-      await connectWallet({ wallet });
-    } catch {
-      setProblem("Nothing was connected. Try again when you're ready.");
-    }
-    setBusy(false);
-  };
   const claim = async () => {
     setBusy(true);
     setProblem("");
@@ -71,15 +59,8 @@ function Get({ course, onClaim }: Props) {
       <p>You finished {course}. We&apos;ll put the proof in your Sui wallet. It&apos;s free, and we pay the fee.</p>
       {account ? (
         <button className="btn" disabled={busy} onClick={claim}>{busy ? "Putting it on Sui…" : `Send it to ${shortAddress(account.address)}`}</button>
-      ) : open ? (
-        wallets.map((w) => (
-          <button key={w.name} className="btn alt" disabled={busy} onClick={() => connect(w)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={w.icon} alt="" />{w.name}
-          </button>
-        ))
       ) : (
-        <button className="btn" disabled={busy || !wallets.length} onClick={() => (wallets.length === 1 ? connect(wallets[0]) : setOpen(true))}><Icon name="wallet" />{busy ? "Waiting for your wallet…" : "Connect Sui wallet"}</button>
+        <ConnectWallet onSay={setProblem} />
       )}
       {problem && <p className="err" role="alert">{problem}</p>}
       <p className="mute small">

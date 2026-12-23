@@ -1,5 +1,6 @@
 // Locks what Kivo remembers with Seal, and keeps the locked file on Walrus. Runs in the player's browser.
-import { SealClient, SessionKey, type SealCompatibleClient } from "@mysten/seal";
+import { SealClient, SessionKey } from "@mysten/seal";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 
 /** The rule Seal checks before it hands out a key. The code is in move-memory/. */
@@ -16,7 +17,8 @@ const AGGREGATOR = "https://aggregator.walrus-testnet.walrus.space";
 /** Walrus counts time in epochs. On Testnet one is a day, and this is the longest it will promise. */
 export const KEPT_DAYS = 53;
 
-const seal = (client: SealCompatibleClient) => new SealClient({ suiClient: client, serverConfigs: KEY_SERVERS, verifyKeyServers: false, timeout: 15000 });
+const client = new SuiGrpcClient({ network: "testnet", baseUrl: "https://fullnode.testnet.sui.io:443" });
+const seal = new SealClient({ suiClient: client, serverConfigs: KEY_SERVERS, verifyKeyServers: false, timeout: 15000 });
 
 /** Rounds the size up, so the size of the file doesn't show how much is in it. */
 const pad = (text: string) => {
@@ -27,8 +29,8 @@ const pad = (text: string) => {
 };
 
 /** Locks some text for one wallet and puts it on Walrus. Needs no signature and no coins. Gives back the file's ID. */
-export async function lockAway(client: SealCompatibleClient, address: string, text: string): Promise<string> {
-  const { encryptedObject } = await seal(client).encrypt({ threshold: NEEDED, packageId: LOCK, id: address.slice(2), data: pad(text) });
+export async function lockAway(address: string, text: string): Promise<string> {
+  const { encryptedObject } = await seal.encrypt({ threshold: NEEDED, packageId: LOCK, id: address.slice(2), data: pad(text) });
   const r = await fetch(`${PUBLISHER}/v1/blobs?epochs=${KEPT_DAYS}`, { method: "PUT", body: encryptedObject, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`walrus ${r.status}`);
   const kept = await r.json();
@@ -38,7 +40,7 @@ export async function lockAway(client: SealCompatibleClient, address: string, te
 }
 
 /** Fetches a locked file and opens it. `sign` asks the wallet to sign a message, which proves it's theirs. */
-export async function open(client: SealCompatibleClient, address: string, blob: string, sign: (message: Uint8Array) => Promise<string>): Promise<string> {
+export async function open(address: string, blob: string, sign: (message: Uint8Array) => Promise<string>): Promise<string> {
   const r = await fetch(`${AGGREGATOR}/v1/blobs/${blob}`, { signal: AbortSignal.timeout(20000) });
   if (r.status === 404) throw new Error("gone");
   if (!r.ok) throw new Error(`walrus ${r.status}`);
@@ -48,7 +50,7 @@ export async function open(client: SealCompatibleClient, address: string, blob: 
   const tx = new Transaction();
   tx.moveCall({ target: `${LOCK}::memory::seal_approve`, arguments: [tx.pure.vector("u8", [...address.slice(2).match(/../g)!].map((h) => parseInt(h, 16)))] });
   const txBytes = await tx.build({ client, onlyTransactionKind: true });
-  return new TextDecoder().decode(await seal(client).decrypt({ data, sessionKey, txBytes })).trimEnd();
+  return new TextDecoder().decode(await seal.decrypt({ data, sessionKey, txBytes })).trimEnd();
 }
 
 export const lockedFile = (blob: string) => `https://walruscan.com/testnet/blob/${blob}`;

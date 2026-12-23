@@ -39,6 +39,7 @@ type Props = {
   onPlayer: () => void;
   /** Opens a live chat with Kivo's AI. */
   onAsk: () => void;
+  onMemory: () => void;
   onSound: () => void;
 };
 
@@ -107,6 +108,7 @@ export function Home(p: Props) {
           <section className="card setting">
             <button onClick={p.onSound} role="switch" aria-checked={save.sound}><span><strong>Sounds</strong><small>Beeps, buzzers and victory notes</small></span><i className="sw" /></button>
             <button onClick={p.onPlayer}><span><strong>Kivo&apos;s mood: {LEVELS[save.level]}</strong><small>Change how rude he is, your name and your picture</small></span><Icon name="right" /></button>
+            <button onClick={p.onMemory}><span><strong>What Kivo remembers</strong><small>{save.memory?.blob ? "Locked with your wallet, on Walrus" : "See it, clear it, or lock it with your wallet"}</small></span><Icon name="right" /></button>
           </section>
           </div>
           <BadgeCard save={save} />

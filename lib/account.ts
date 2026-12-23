@@ -2,6 +2,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Fish } from "./fish.ts";
 import type { Ask } from "./kivo.ts";
+import { keep, learn, memoryOf, recall } from "./memory.ts";
 import type { Save } from "./save.ts";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
@@ -88,13 +89,19 @@ export async function namesTaken(names: string[]): Promise<string[]> {
   return data ?? [];
 }
 
-/** Asks Kivo's live AI. */
+/** Asks Kivo's live AI, with what he remembers about them. A question he answers joins his memory. */
 export async function askKivo(ask: Ask): Promise<{ said: string; left: number } | { problem: string }> {
   try {
     const { data } = await db.auth.getSession();
     if (!data.session) return { problem: "login" };
-    const r = await fetch("/api/kivo", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify(ask) });
-    return await r.json();
+    const me = data.session.user.id;
+    // In class, a job is him teaching. Only what they ask is worth remembering.
+    const question = ask.job ? "" : ask.turns.at(-1)!.text;
+    const past = question ? recall(memoryOf(me), question, ask.turns.filter((t) => t.me).map((t) => t.text)) : undefined;
+    const r = await fetch("/api/kivo", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ ...ask, past }) });
+    const got = await r.json();
+    if (question && got.said) keep(learn(memoryOf(me), { q: question, a: got.said, day: new Date().toISOString().slice(0, 10) }));
+    return got;
   } catch {
     return { problem: "down" };
   }
