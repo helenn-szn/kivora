@@ -4,16 +4,45 @@ import { PER_RUN, score } from "./game.ts";
 import { randomFish, type Fish } from "./fish.ts";
 import { move, type Save } from "./save.ts";
 
-export const CONTEST_SIZE = 10;
 /** Short on purpose: enough to read and answer, not enough to look it up. */
 export const CONTEST_SECONDS = 8;
 
-export type Live = { id: string; ends: number; prizes: number[]; open: boolean; players: number; mine: { place: number; done: boolean } | null };
 export type Row = { name: string; fish: Fish; points: number; me: boolean };
-export type Last = { id: string; ends: number; prizes: number[]; mine: { place: number; points: number; right: number }; rows: Row[] };
+/** A contest, by Kivora or by a player. The times are on this device's clock. */
+export type Contest = {
+  id: string;
+  /** What people type to join. */
+  code: string;
+  title: string;
+  topic: Topic;
+  /** How many questions. */
+  size: number;
+  /** For first, second and third. Empty when there's no prize. */
+  prizes: number[];
+  starts: number;
+  ends: number;
+  /** Whether new players can still enter. */
+  open: boolean;
+  /** Empty when Kivora runs it. */
+  host: { name: string; fish?: Fish; me: boolean } | null;
+  players: number;
+  mine: { place: number; points: number; right: number; done: boolean } | null;
+};
+export type Board = Contest & { rows: Row[] };
 export type Win = { id: string; place: number; prize: number };
 export type Winner = { name: string; fish: Fish; won: number; wins: number; me: boolean };
-export type Contests = { live: Live | null; last: Last | null; won: Win[]; week: Winner[] };
+export type Contests = { list: Contest[]; last: { id: string } | null; won: Win[]; week: Winner[] };
+
+/** What a contest can be about. The names match the ones in the database. */
+export const TOPICS = { all: "A bit of everything", basics: "Sui basics", safe: "Staying safe", storage: "Walrus and Seal", money: "Money", move: "Move code" };
+export type Topic = keyof typeof TOPICS;
+export const POTS = [0, 10, 20, 50];
+export const WAITS: [number, string][] = [[0, "Now"], [60, "In 1 hour"], [1440, "Tomorrow"]];
+export const LASTS: [number, string][] = [[15, "15 min"], [60, "1 hour"], [1440, "1 day"]];
+/** How a prize is split between the top three. */
+export const splitOf = (pot: number) => [pot * 0.5, pot * 0.3, pot * 0.2];
+export type Plan = { name: string; topic: Topic; size: 5 | 10; pot: number; wait: number; lasts: number };
+export const NAME_MAX = 40;
 
 export type Asked = { n: number; ask: string; options: string[]; left: number; points: number; right: number };
 export type Finished = { done: true; points: number; right: number };
@@ -27,27 +56,44 @@ async function call<T>(name: string, args = {}): Promise<T> {
 /** Enters the contest, or carries on with it. Shows the next question and starts its clock. */
 export const nextQuestion = (id: string) => call<Asked | Finished>("contest_enter", { c: id });
 export const sendAnswer = (id: string, q: number, pick: number) => call<Marked>("contest_answer", { c: id, q, pick });
-export const dropOne = () => call<void>("contest_drop");
 
-/** Closing times are changed to this device's clock, which may be wrong. */
-export function onThisClock(s: Contests & { now: number }, now = Date.now()): Contests {
-  const shift = <T extends { ends: number } | null>(x: T): T => x && { ...x, ends: x.ends - s.now + now };
-  return { live: shift(s.live), last: shift(s.last), won: s.won, week: s.week };
+/** The server's times, changed to this device's clock, which may be wrong. */
+export const onThisClock = <T extends { starts: number; ends: number }>(c: T, server: number, now = Date.now()): T => ({ ...c, starts: c.starts - server + now, ends: c.ends - server + now });
+export async function getContests(): Promise<Contests> {
+  const s = await call<Contests & { now: number }>("contest_state");
+  return { ...s, list: s.list.map((c) => onThisClock(c, s.now)) };
 }
-export const getContests = async () => onThisClock(await call("contest_state"));
+/** One contest and its scoreboard, by its code or its id. Empty when there's no such contest. */
+export async function getBoard(key: string): Promise<Board | null> {
+  const b = await call<(Board & { now: number }) | null>("contest_board", { k: key });
+  return b && onThisClock(b, b.now);
+}
+export const hostContest = (p: Plan) => call<Contest>("contest_host", { name: p.name, about: p.topic, size: p.size, pot: p.pot, wait: p.wait, lasts: p.lasts });
+/** Only works while nobody has entered. */
+export const cancelContest = (id: string) => call<void>("contest_cancel", { c: id });
+
+/** A code as people type it, with the spaces and lookalikes sorted out. Empty when it can't be one. */
+export const cleanCode = (t: string) => {
+  const c = t.toUpperCase().replace(/^.*\/J\//, "").replace(/[^A-Z0-9]/g, "");
+  return c.length === 6 ? c : "";
+};
 
 /** Everyone, by XP. The top 50, and this player wherever they are. */
 export type Leader = { place: number; name: string; fish: Fish; points: number; me: boolean };
 export const getLeaders = () => call<Leader[]>("leaders");
 
 export const potOf = (c: { prizes: number[] }) => c.prizes.reduce((a, b) => a + b, 0);
-export const minutesLeft = (end: number, now = Date.now()) => Math.max(0, Math.ceil((end - now) / 60000));
+/** How long until a time, in words. */
+export function until(end: number, now = Date.now()): string {
+  const m = Math.max(0, Math.ceil((end - now) / 60000));
+  return m < 90 ? `${m} min` : `${Math.round(m / 60)} hours`;
+}
 /** What a contest pays this player, or would if it closed now. */
-export const prizeFor = (c: Last) => (c.mine.points ? c.prizes[c.mine.place - 1] ?? 0 : 0);
+export const prizeFor = (c: Pick<Contest, "prizes" | "mine">) => (c.mine?.points ? c.prizes[c.mine.place - 1] ?? 0 : 0);
 
-/** Puts each prize in the wallet once. */
+/** Puts each prize in the wallet once. Place 0 is a prize nobody won, going back to the host. */
 export const collect = (s: Save, won: Win[]): Save =>
-  won.filter((w) => !s.paid.includes(w.id)).reduce((x, w) => ({ ...move(x, `Contest, place ${w.place}`, w.prize), paid: [...x.paid, w.id].slice(-200) }), s);
+  won.filter((w) => !s.paid.includes(w.id)).reduce((x, w) => ({ ...move(x, w.place ? `Contest, place ${w.place}` : "Prize nobody won", w.prize), paid: [...x.paid, w.id].slice(-200) }), s);
 
 /** A quick free match. For now the other player is the computer. */
 export type Foe = { name: string; fish: Fish; points: number; right: number };

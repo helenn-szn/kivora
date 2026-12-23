@@ -24,9 +24,10 @@ import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import { Side } from "./Side.tsx";
 import type { Progress } from "./Path.tsx";
-import { collect, computerPlayer, dropOne, getContests, type Contests, type Foe, type Live } from "@/lib/contest.ts";
+import { collect, computerPlayer, getContests, type Contest, type Contests, type Foe } from "@/lib/contest.ts";
 import { ContestRun } from "./Contest.tsx";
-import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
+import { AllContests, ContestPage, HostForm } from "./Hosting.tsx";
+import { Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
@@ -48,9 +49,11 @@ type View =
   | { at: "ask" }
   | { at: "wallet"; back: View }
   | { at: "finding"; foe: Foe }
-  | { at: "rules"; contest: Live }
-  | { at: "contest"; contest: Live }
-  | { at: "board" }
+  | { at: "contests" }
+  | { at: "host" }
+  /** One contest's own page, by its code or id. */
+  | { at: "event"; key: string }
+  | { at: "contest"; contest: Contest }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
   | { at: "memory"; back: View }
@@ -59,7 +62,7 @@ type View =
   | { at: "battle"; run: Run }
   | { at: "result"; run: Run; answers: Answer[]; rankUp: string; line: string };
 
-export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; brokenLink?: boolean }) {
+export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge | null; brokenLink?: boolean; /** The code of a contest they were invited to. */ invite?: string }) {
   const [save, setSave] = useState<Save | null>(null);
   const [view, setView] = useState<View>(challenge ? { at: "invite", rival: challenge } : { at: "map" });
 
@@ -142,19 +145,31 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       // Tried again in a few seconds.
     }
   };
-  // Contests start by surprise, so look for one while the player is on a page that shows them.
-  const watching = !!user && ["map", "wallet", "board"].includes(view.at);
-  const ends = contests?.live?.ends;
+  // Contests can start at any time, so look for them while the player is on a page that shows them.
+  const watching = !!user && ["map", "wallet", "contests", "event"].includes(view.at);
+  /** The next time one starts or closes. */
+  const ends = contests?.list.flatMap((c) => [c.starts, c.ends]).filter((t) => t > Date.now()).sort((a, b) => a - b)[0];
   useEffect(() => {
     if (!watching) return;
     refresh();
     const often = setInterval(() => void (document.visibilityState === "visible" && refresh()), 15000);
-    const closing = ends && ends > Date.now() ? setTimeout(refresh, ends - Date.now() + 1000) : undefined;
+    const closing = ends && ends > Date.now() ? setTimeout(refresh, Math.min(ends - Date.now() + 1000, 2 ** 31 - 1)) : undefined;
     return () => {
       clearInterval(often);
       clearTimeout(closing);
     };
   }, [watching, view.at, ends, user?.id]);
+  const toContests = () => {
+    setTab("battle");
+    setView({ at: "map" });
+  };
+  // Someone who came by an invite sees the contest as soon as they're signed in and set up.
+  const invited = useRef(invite);
+  useEffect(() => {
+    if (!user || !save?.ready || !invited.current) return;
+    setView({ at: "event", key: invited.current });
+    invited.current = "";
+  }, [user?.id, save?.ready]);
   /** Puts anything new Kivo remembers in the locked copy, if they've turned that on. */
   const tuckIn = async () => {
     const [u, l] = [who.current, last.current?.memory];
@@ -305,14 +320,14 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
 
   // Lessons, calls, battles and one-question pages get the whole screen.
   const known = user || (user === undefined && save.owner);
-  const framed = known && save.ready && ["map", "course", "wallet", "board", "player", "memory", "task"].includes(view.at);
+  const framed = known && save.ready && ["map", "course", "wallet", "board", "player", "memory", "task", "contests", "host", "event"].includes(view.at);
   return (
     <div className={framed ? "frame" : undefined}>
       {framed && (
         <Side
           save={save}
           at={view.at}
-          tab={view.at === "map" ? tab : view.at === "course" || view.at === "task" ? "courses" : view.at === "board" ? "battle" : undefined}
+          tab={view.at === "map" ? tab : view.at === "course" || view.at === "task" ? "courses" : ["event", "host", "contests"].includes(view.at) ? "battle" : undefined}
           onTab={(t) => {
             setTab(t);
             setView({ at: "map" });
@@ -355,21 +370,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onCommit={(course) => setView({ at: "commit", course })}
             onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
             onMatch={() => setView({ at: "finding", foe: computerPlayer() })}
-            onContest={() => {
-              const contest = contests?.live;
-              if (contest) setView({ at: contest.mine ? "contest" : "rules", contest });
-            }}
-            onBoard={() => setView({ at: "board" })}
+            onEvent={(key) => setView({ at: "event", key })}
+            onHost={() => setView({ at: "host" })}
+            onContests={() => setView({ at: "contests" })}
             contests={contests}
-            onDrop={async () => {
-              try {
-                await dropOne();
-                await refresh();
-                return "";
-              } catch (e) {
-                return String(e).includes("enough") ? "That's ten today. Try again tomorrow." : "That didn't work. Check your internet and try again.";
-              }
-            }}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onAsk={ask}
@@ -419,20 +423,40 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         {view.at === "finding" && (
           <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), foe: view.foe })} />
         )}
-        {view.at === "rules" && (
-          <ContestRules
-            contest={view.contest}
-            onBack={() => setView({ at: "map" })}
-            onStart={() => {
-              play(330, 440);
-              setView({ at: "contest", contest: view.contest });
+        {view.at === "contests" && <AllContests contests={contests} onOpen={(key) => setView({ at: "event", key })} onHost={() => setView({ at: "host" })} onBack={toContests} />}
+        {view.at === "host" && (
+          <HostForm
+            save={save}
+            onBack={toContests}
+            onDone={(c, pot) => {
+              play(440, 554, 659);
+              if (pot) update(move(last.current!, `Prize for ${c.title}`, -pot));
+              setView({ at: "event", key: c.code });
             }}
+          />
+        )}
+        {view.at === "event" && (
+          <ContestPage
+            key={view.key}
+            at={view.key}
+            save={save}
+            onPlay={(contest) => {
+              play(330, 440);
+              setView({ at: "contest", contest });
+            }}
+            onCancelled={(c) => {
+              const pot = c.prizes.reduce((a, b) => a + b, 0);
+              if (pot) update(move(last.current!, `${c.title} was cancelled`, pot));
+              toContests();
+            }}
+            onBack={toContests}
           />
         )}
         {view.at === "contest" && (
           <ContestRun
             key={view.contest.id}
             id={view.contest.id}
+            size={view.contest.size}
             player={save}
             playerName={name}
             level={save.level}
@@ -440,13 +464,11 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onDone={async (points) => {
               play(523, 659, 784, 1047);
               update({ ...playedToday(last.current!), xp: last.current!.xp + xpFor(points) });
-              await refresh();
-              setView({ at: "board" });
+              setView({ at: "event", key: view.contest.id });
             }}
-            onLeave={() => { refresh(); setView({ at: "map" }); }}
+            onLeave={() => setView({ at: "event", key: view.contest.id })}
           />
         )}
-        {view.at === "board" && (contests?.last ? <ContestBoard save={save} last={contests.last} onBack={() => setView({ at: "map" })} /> : <div className="home"><p className="mute center" role="status">Loading the board…</p><button className="btn" onClick={() => setView({ at: "map" })}>Back</button></div>)}
         {view.at === "lesson" && view.call && (
           <LiveClass save={save} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} onFixed={(q) => update(fixed(last.current!, { l: view.lesson.id, q }))} onAsked={(qs) => update(seen(last.current!, view.lesson.id, qs))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}

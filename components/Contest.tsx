@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CONTEST_SECONDS, CONTEST_SIZE, nextQuestion, sendAnswer, type Asked, type Marked } from "@/lib/contest.ts";
+import { CONTEST_SECONDS, nextQuestion, sendAnswer, type Asked, type Marked } from "@/lib/contest.ts";
 import type { Mood } from "@/lib/fish.ts";
 import { oneOf } from "@/lib/game.ts";
 import { RIGHT, TOO_SLOW, WRONG } from "@/lib/roasts.ts";
 import { ArenaTop, Versus } from "./Battle.tsx";
 import type { Player } from "./bits.tsx";
 
-type Props = { id: string; player: Player; playerName: string; level: number; play: (...notes: number[]) => void; onDone: (points: number) => void; onLeave: () => void };
+type Props = { id: string; size: number; player: Player; playerName: string; level: number; play: (...notes: number[]) => void; onDone: (points: number) => void; onLeave: () => void };
 
 /** A contest run. The server deals each question, keeps the time and marks the answer. */
-export function ContestRun({ id, player, playerName, level, play, onDone, onLeave }: Props) {
+export function ContestRun({ id, size, player, playerName, level, play, onDone, onLeave }: Props) {
   const [q, setQ] = useState<Asked | null>(null);
   const [marked, setMarked] = useState<Marked | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -79,12 +79,12 @@ export function ContestRun({ id, player, playerName, level, play, onDone, onLeav
   const right = marked?.right ?? q?.right ?? 0;
   return (
     <section className="arena">
-      <ArenaTop marks={Array.from({ length: CONTEST_SIZE }, (_, i) => marks[i])} now={q?.n ?? 0} points={marked?.points ?? q?.points ?? 0} leaving="You lose the question you're on. You can come back for the rest until the contest closes." onLeave={onLeave} />
-      <Versus player={player} name={playerName} under="One try" left={left} seconds={CONTEST_SECONDS} size={CONTEST_SIZE} right={right} say={say} was={marked ? marked.ok : undefined} turn={q?.n ?? 0} />
+      <ArenaTop marks={Array.from({ length: size }, (_, i) => marks[i])} now={q?.n ?? 0} points={marked?.points ?? q?.points ?? 0} leaving="You lose the question you're on. You can come back for the rest until the contest closes." onLeave={onLeave} />
+      <Versus player={player} name={playerName} under="One try" left={left} seconds={CONTEST_SECONDS} size={size} right={right} say={say} was={marked ? marked.ok : undefined} turn={q?.n ?? 0} />
       <div className="card">
         {q && (
           <>
-            <div className="line"><span>Question {q.n + 1} of {CONTEST_SIZE}</span>{marked && marked.combo > 1 && <span className="combo">Combo x{marked.combo}</span>}</div>
+            <div className="line"><span>Question {q.n + 1} of {size}</span>{marked && marked.combo > 1 && <span className="combo">Combo x{marked.combo}</span>}</div>
             <h2 className="q" ref={heading} tabIndex={-1}>{q.ask}</h2>
             <div className="opts">
               {q.options.map((o, i) => (

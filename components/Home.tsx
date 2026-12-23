@@ -12,7 +12,7 @@ import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
 import { Art } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
-import { ContestCard, ContestLine } from "./Match.tsx";
+import { ContestCard, ContestLine } from "./Hosting.tsx";
 import { Leaders } from "./Podium.tsx";
 import { Dock } from "./Side.tsx";
 
@@ -30,10 +30,10 @@ type Props = {
   onWallet: () => void;
   /** Empty until they load. */
   contests: Contests | null;
-  onContest: () => void;
-  onBoard: () => void;
-  /** Starts a contest by hand, while testing. */
-  onDrop: () => Promise<string>;
+  /** Opens one contest, by its code or id. */
+  onEvent: (key: string) => void;
+  onHost: () => void;
+  onContests: () => void;
   /** Looks for a stranger to play. */
   onMatch: () => void;
   onBattle: () => void;
@@ -73,7 +73,7 @@ export function Home(p: Props) {
       {tab === "battle" && (
         <div className="cols">
           <div className="col">
-          <ContestCard contests={p.contests} onEnter={p.onContest} onBoard={p.onBoard} onDrop={p.onDrop} />
+          <ContestCard contests={p.contests} onOpen={p.onEvent} onHost={p.onHost} onAll={p.onContests} />
           <button className="card playnow" onClick={p.onMatch}><span><strong>Play a stranger</strong><small>A quick match for XP and pride. Always free.</small></span><Icon name="right" /></button>
           <section className="card">
             <h2>Play a friend</h2>
@@ -122,7 +122,7 @@ export function Home(p: Props) {
 }
 
 /** The first page after signing in: carry on, what's at stake, and what's new. */
-function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, contests }: Props) {
+function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, onEvent, contests }: Props) {
   const c = nextCourse(save);
   const place = c && placeIn(save, c);
   const deal = c && dealFor(save, c);
@@ -170,7 +170,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, co
           <div><b>{save.xp}</b>XP</div>
         </section>
       </div>
-      <ContestLine live={contests?.live} onOpen={() => onTab("battle")} />
+      <ContestLine list={contests?.list} onOpen={onEvent} />
       <div className="ohead"><h2>Courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
       <div className="rail">
         {courses.map((x) => (

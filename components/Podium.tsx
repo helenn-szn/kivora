@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getLeaders, type Contests, type Last, type Leader } from "@/lib/contest.ts";
+import { getLeaders, type Board, type Contests, type Leader } from "@/lib/contest.ts";
 import type { Fish } from "@/lib/fish.ts";
 import { rankFor } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
@@ -44,8 +44,8 @@ export function Podium({ people }: { people: Climber[] }) {
   );
 }
 
-/** The people in the player's last contest, with prizes for the top three. */
-export const contestClimbers = (save: Save, c: Last): Climber[] =>
+/** The people in a contest, with prizes for the top three. */
+export const contestClimbers = (save: Save, c: Board): Climber[] =>
   c.rows.map((r, i) => ({ ...r, img: r.me ? save.img : "", prize: r.points ? c.prizes[i] : undefined }));
 
 type Tab = "week" | "all" | "friends";
@@ -71,7 +71,7 @@ export function Leaders({ save, week }: { save: Save; week?: Contests["week"] })
   };
   const mine = all?.find((p) => p.me);
   const foot: Record<Tab, string> = {
-    week: !week ? "Loading…" : week.length ? "Prizes are test dollars for now." : "Nobody has won yet this week. That could be you.",
+    week: !week ? "Loading…" : week.length ? "From Kivora's surprise contests. Prizes are test dollars for now." : "Win one of Kivora's surprise contests to get on here.",
     all: lost ? "Couldn't load it. Check your internet and try again." : !all ? "Loading…" : mine ? `You're number ${mine.place}. Lessons and battles earn XP.` : "Finish a lesson and you're on the board.",
     friends: !save.rivals.length ? "Battle your friends to fill the podium." : place ? `${pals[place - 1].points - pals[place].points} more points and you pass ${pals[place - 1].name}.` : "You're on top. Kivo is disgusted.",
   };
