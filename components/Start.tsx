@@ -11,7 +11,7 @@ import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
-import { PhotoCredits, Poster } from "./Picture.tsx";
+import { Poster } from "./Picture.tsx";
 import { Sticker } from "./Badges.tsx";
 import { BADGES } from "@/lib/badges.ts";
 
@@ -301,7 +301,6 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
         <span><strong>{all ? "Now battle Kivo" : "Know it already? Battle Kivo"}</strong><small>Five questions about all three years</small></span>
         <Icon name="right" />
       </button>
-      <PhotoCredits />
     </>
   );
 }
