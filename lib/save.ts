@@ -92,6 +92,7 @@ export function merge(a: Save, b: Save): Save {
   const [now, old] = a.at >= b.at ? [a, b] : [b, a];
   return {
     ...now,
+    ready: a.ready || b.ready,
     xp: Math.max(a.xp, b.xp),
     stars: now.stars.map((n, i) => Math.max(n, old.stars[i] ?? 0)),
     lessons: [...new Set([...now.lessons, ...old.lessons])],

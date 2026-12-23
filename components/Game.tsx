@@ -67,7 +67,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       await push(u.id, s);
       return true;
     } catch {
-      return false; // It's still on the device. The next change tries again.
+      // It's still on the device, so try again in a while.
+      clearTimeout(timer.current);
+      if (who.current === u) timer.current = setTimeout(sync, 10000);
+      return false;
     }
   };
 
