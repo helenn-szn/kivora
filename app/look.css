@@ -77,3 +77,4 @@ h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you stron
 /* Rooms with a coloured floor keep white cards. Boxes inside any card sit one shade deeper. */
 .klass,.arena,.lesson{--card:#fff}.card,.fold,.kboard,.ktalk{--soft:#eceef5}.klass :is(.kboard,.ktalk),.lesson .card{--soft:#f1f3f9}.asking footer{background:var(--bg)}
 .vault .seal:not(.shut){background:var(--bg)}
+.ctop2 .btn.go{background:#fff;color:#090c18;box-shadow:none}.ctop2 .amount.small{font-size:76px;color:#fff;line-height:1;margin-top:4px}.seg button{letter-spacing:-.01em}
