@@ -1,5 +1,6 @@
 // TEMPORARY: publishes the certificate package once, from a private preview. Deleted before this goes live.
 import { FaucetRateLimitError, getFaucetHost, requestSuiFromFaucetV2 } from "@mysten/sui/faucet";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { chain, issuer } from "../../../lib/issuer.ts";
 
@@ -21,6 +22,13 @@ export async function GET(request: Request) {
       await chain.core.waitForTransaction({ digest: t.digest });
       return Response.json({ ok: !!r.Transaction, digest: t.digest, status: t.status, types: t.objectTypes, changed: t.effects?.changedObjects.map((c) => ({ id: c.objectId, state: c.outputState, how: c.inputState })) });
     };
+    if (step === "price") {
+      const out: Record<string, unknown> = {};
+      for (const [network, baseUrl] of Object.entries({ testnet: "https://fullnode.testnet.sui.io:443", mainnet: "https://fullnode.mainnet.sui.io:443", devnet: "https://fullnode.devnet.sui.io:443" })) {
+        out[network] = await new SuiGrpcClient({ network, baseUrl }).core.getReferenceGasPrice().then((r) => r.referenceGasPrice, String);
+      }
+      return Response.json(out);
+    }
     if (step === "fund") {
       try {
         return Response.json(await requestSuiFromFaucetV2({ host: getFaucetHost("testnet"), recipient: me }));
