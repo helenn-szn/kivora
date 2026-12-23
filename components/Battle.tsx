@@ -133,6 +133,7 @@ export function Battle(p: Props) {
       return;
     }
     heading.current?.focus({ preventScroll: true });
+    scrollTo(0, 0);
     deadline.current = Date.now() + p.seconds * 1000;
     setLeft(p.seconds);
     const clock = setInterval(() => {

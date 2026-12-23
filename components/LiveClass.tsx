@@ -376,9 +376,12 @@ export function LiveClass(props: Props) {
           </div>
         </div>
 
-        <div className="ktalk">
+        <div className={`ktalk ${phase === "yours" && !ex ? "turn" : ""}`}>
+          <div className="kcap">
           {s.said && <p className="mine">{s.said}</p>}
           <p className={`cap ${yelling ? "loud" : ""}`} aria-live="polite">{phase === "bell" ? "Class is starting…" : phase === "thinking" ? <span className="dots" aria-label="Kivo is thinking"><i /><i /><i /></span> : caption.text}</p>
+          </div>
+          <div className="kmore">
           {phase !== "bell" && !reply && (
             <>
               {chips.length > 0 && <div className="row">{chips.map((c) => <button key={c} className="chip" onClick={() => hear(c)}>{c}</button>)}</div>}
@@ -392,6 +395,7 @@ export function LiveClass(props: Props) {
           {!voices.length && <p className="mute small">This browser has no voice, so Kivo is using captions.</p>}
           {s.ear === "blocked" && <p className="mute small">The microphone is off or this browser can&apos;t listen, so type or tap instead.</p>}
           <p className="mute small">Kivo is an AI run by Groq, and can be wrong. Your browser may use its own service to hear you.</p>
+          </div>
         </div>
 
         <div className="kboard" key={ex ? `q${at}` : `p${page}`}>
