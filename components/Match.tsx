@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CONTEST_SECONDS, CONTEST_SIZE, liveContest, minutesLeft, placeOf, potOf, prizeFor, type Contest, type Entry, type Foe } from "@/lib/contest.ts";
+import { CONTEST_SECONDS, CONTEST_SIZE, minutesLeft, potOf, prizeFor, type Contests, type Foe, type Last, type Live } from "@/lib/contest.ts";
 import { KIVO } from "@/lib/fish.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
@@ -10,13 +10,13 @@ import { Podium, contestClimbers } from "./Podium.tsx";
 export function useNow() {
   const [, tick] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => tick((n) => n + 1), 15000);
+    const t = setInterval(() => tick((n) => n + 1), 5000);
     return () => clearInterval(t);
   }, []);
   return Date.now();
 }
 
-/** Looking for someone to play. Until accounts are connected it's the computer, and the screen says so. */
+/** Looking for someone to play. For now it's the computer, and the screen says so. */
 export function Finding({ save, foe, onStart, onBack }: { save: Save; foe: Foe; onStart: () => void; onBack: () => void }) {
   const [found, setFound] = useState(false);
   useEffect(() => {
@@ -41,49 +41,53 @@ export function Finding({ save, foe, onStart, onBack }: { save: Save; foe: Foe; 
 }
 
 const PLACES = ["1st", "2nd", "3rd"];
-const nth = (n: number) => PLACES[n - 1] ?? `${n}th`;
+const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+
+type CardProps = { contests: Contests | null; onEnter: () => void; onBoard: () => void; onDrop: () => Promise<string> };
 
 /** The contest on the Battle page: open now, already played, or hiding until the next drop. */
-export function ContestCard({ save, onEnter, onBoard, onDrop }: { save: Save; onEnter: () => void; onBoard: () => void; onDrop: () => void }) {
+export function ContestCard({ contests, onEnter, onBoard, onDrop }: CardProps) {
   const now = useNow();
-  const c = liveContest(save.dropped, now);
-  const mine = c && save.contest?.id === c.id ? save.contest : undefined;
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const c = contests?.live && now < contests.live.ends ? contests.live : null;
   if (!c)
     return (
       <section className="hero main">
         <small>Surprise contests</small>
         <h2>Nothing on right now</h2>
         <p>They drop at random, day or night, and stay open for one hour. Free to enter, with prizes for the top three.</p>
-        <div className="cta"><button className="btn ghosty" onClick={onDrop}>Drop one now (test)</button></div>
-        {save.contest && <button className="swap" onClick={onBoard}>See your last contest</button>}
+        <div className="cta"><button className="btn ghosty" disabled={busy} onClick={async () => { setBusy(true); setProblem(await onDrop()); setBusy(false); }}>Start a 5-minute one (test)</button></div>
+        {problem && <p role="alert">{problem}</p>}
+        {contests?.last && <button className="swap" onClick={onBoard}>See your last contest</button>}
       </section>
     );
+  const [text, act] = !c.mine ? ["Enter the contest", onEnter] : c.mine.done || !c.open ? [`You're ${nth(c.mine.place)}. See the board`, onBoard] : ["Carry on playing", onEnter];
   return (
     <section className="hero main">
-      <div className="hrow"><small className="live">Contest is live</small><span className="left">{minutesLeft(c.end, now)} min left</span></div>
+      <div className="hrow"><small className="live">Contest is live</small><span className="left">{minutesLeft(c.ends, now)} min left</span></div>
       <h2>${potOf(c)} in prizes. Free to enter.</h2>
+      <p>{c.players ? `${c.players} ${c.players === 1 ? "player" : "players"} in so far` : "Nobody's in yet. Be first."}</p>
       <ol className="prizes">{c.prizes.map((n, i) => <li key={n}><span>{PLACES[i]}</span><b>${n}</b></li>)}</ol>
-      <div className="cta">{mine ? <button className="btn light" onClick={onBoard}>You&apos;re {nth(placeOf(mine))}. See the board</button> : <button className="btn light" onClick={onEnter}>Enter the contest</button>}</div>
+      <div className="cta">{c.mine || c.open ? <button className="btn light" onClick={act as () => void}>{text as string}</button> : <p>It&apos;s about to close, so nobody new can enter.</p>}</div>
     </section>
   );
 }
 
 /** One line on the home page, only while a contest is open. */
-export function ContestLine({ save, onOpen }: { save: Save; onOpen: () => void }) {
+export function ContestLine({ live: c, onOpen }: { live?: Live | null; onOpen: () => void }) {
   const now = useNow();
-  const c = liveContest(save.dropped, now);
-  if (!c) return null;
-  const mine = save.contest?.id === c.id;
+  if (!c || now >= c.ends) return null;
   return (
-    <button className={`card playnow ${!mine ? "on" : ""}`} onClick={onOpen}>
-      <span><strong>{mine ? "You're in the contest" : `Live contest: $${potOf(c)} in prizes`}</strong><small>{mine ? `Results in ${minutesLeft(c.end, now)} min` : `Free to enter. ${minutesLeft(c.end, now)} min left`}</small></span>
+    <button className={`card playnow ${!c.mine ? "on" : ""}`} onClick={onOpen}>
+      <span><strong>{c.mine ? "You're in the contest" : `Live contest: $${potOf(c)} in prizes`}</strong><small>{c.mine ? `Results in ${minutesLeft(c.ends, now)} min` : `Free to enter. ${minutesLeft(c.ends, now)} min left`}</small></span>
       <Icon name="right" />
     </button>
   );
 }
 
 /** The rules, right before the clock starts. */
-export function ContestRules({ contest: c, onStart, onBack }: { contest: Contest; onStart: () => void; onBack: () => void }) {
+export function ContestRules({ contest: c, onStart, onBack }: { contest: Live; onStart: () => void; onBack: () => void }) {
   return (
     <section className="commit main">
       <div className="cin">
@@ -105,24 +109,24 @@ export function ContestRules({ contest: c, onStart, onBack }: { contest: Contest
   );
 }
 
-export function ContestBoard({ save, entry, onBack }: { save: Save; entry: Entry; onBack: () => void }) {
+export function ContestBoard({ save, last, onBack }: { save: Save; last: Last; onBack: () => void }) {
   const now = useNow();
-  const place = placeOf(entry);
-  const prize = prizeFor(entry);
-  const over = now >= entry.end;
+  const { place, points, right } = last.mine;
+  const prize = prizeFor(last);
+  const over = now >= last.ends;
   return (
     <div className="cpage">
       <section className="ctop2 main">
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{over ? "You finished" : "You're"} {nth(place)}</h1>
-          <p>{prize ? over ? `$${prize} goes to your wallet.` : `Stay there and $${prize} is yours in ${minutesLeft(entry.end, now)} min.` : over ? "No prize this time." : "No prize for that. Be ready for the next one."}</p>
-          <div className="facts"><span>{entry.points} points</span><span>{entry.right} of {CONTEST_SIZE} right</span></div>
+          <p>{prize ? over ? `$${prize} goes to your wallet.` : `Stay there and $${prize} is yours in ${minutesLeft(last.ends, now)} min.` : over ? "No prize this time." : "No prize for that. Be ready for the next one."}</p>
+          <div className="facts"><span>{points} points</span><span>{right} of {CONTEST_SIZE} right</span></div>
         </div>
       </section>
       <div className="home">
-        <section className="stage"><Podium people={contestClimbers(save)} /></section>
-        <p className="mute center">Test version. The other players are the computer.</p>
+        <section className="stage"><Podium people={contestClimbers(save, last)} /></section>
+        <p className="mute center">{over ? "This contest has closed. " : ""}Prizes are test dollars for now.</p>
         <button className="btn" onClick={onBack}>Done</button>
       </div>
     </div>

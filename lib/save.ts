@@ -1,6 +1,5 @@
 // Progress lives in this browser, and in the player's account once they sign up.
 import { randomFish, type Fish } from "./fish.ts";
-import type { Entry } from "./contest.ts";
 import type { Know } from "./course.ts";
 import { STAGES } from "./questions.ts";
 
@@ -41,11 +40,8 @@ export type Save = {
   know: Know;
   /** Test dollars, and where they came from and went. */
   wallet: number;
-  /** The last contest they entered, and one dropped by hand for testing. */
-  contest?: Entry;
-  /** Contests that have closed, for the weekly winners. */
-  results: Entry[];
-  dropped?: string;
+  /** Contests whose prize is already in the wallet. */
+  paid: string[];
   log: { what: string; amount: number; day: string }[];
 };
 /** Moves test dollars in or out, and writes it down. */
@@ -72,7 +68,7 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, results: [], log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, paid: [], log: [] });
 /** Older saves are missing the newer parts. */
 const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };

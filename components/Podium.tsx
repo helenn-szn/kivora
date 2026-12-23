@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { board, find, weekWinners } from "@/lib/contest.ts";
+import type { Contests, Last } from "@/lib/contest.ts";
 import type { Fish } from "@/lib/fish.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, Icon } from "./bits.tsx";
@@ -44,20 +44,16 @@ export function Podium({ people }: { people: Climber[] }) {
 }
 
 /** The people in the player's last contest, with prizes for the top three. */
-export function contestClimbers(save: Save): Climber[] {
-  const e = save.contest;
-  if (!e) return [];
-  const { prizes } = find(e.id);
-  return board(e, save.name.trim() || "You").map((r, i) => ({ ...r, img: r.me ? save.img : "", fish: r.me ? save.fish : r.fish, prize: r.points ? prizes[i] : undefined }));
-}
+export const contestClimbers = (save: Save, c: Last): Climber[] =>
+  c.rows.map((r, i) => ({ ...r, img: r.me ? save.img : "", prize: r.points ? c.prizes[i] : undefined }));
 
 /** On the Battle page: who won this week, and how you compare with your friends. */
-export function Leaders({ save }: { save: Save }) {
+export function Leaders({ save, week }: { save: Save; week?: Contests["week"] }) {
   const [friends, setFriends] = useState(false);
   const me = { name: save.name.trim() || "You", img: save.img, fish: save.fish, me: true };
   const pals: Climber[] = [{ ...me, points: save.best }, ...save.rivals].sort((a, b) => b.points - a.points);
   const place = pals.findIndex((p) => p.me);
-  const winners: Climber[] = weekWinners(save).map((w) => ({ ...w, ...(w.me ? me : {}), points: w.won, prize: w.won, line: `${w.wins} ${w.wins === 1 ? "win" : "wins"}` }));
+  const winners: Climber[] = (week ?? []).map((w) => ({ ...w, ...(w.me ? me : {}), points: w.won, prize: w.won, line: `${w.wins} ${w.wins === 1 ? "win" : "wins"}` }));
   return (
     <section className="stage leaders">
       <div className="chead"><h2>{friends ? "You and your friends" : "This week's winners"}</h2>{!friends && <span className="mute">Resets Monday</span>}</div>
@@ -67,7 +63,7 @@ export function Leaders({ save }: { save: Save }) {
       </div>
       <Podium people={friends ? pals : winners} />
       <p className="mute center">
-        {!friends ? winners.length ? "Test version. The other players are the computer." : "Nobody has won yet this week. That could be you."
+        {!friends ? !week ? "Loading…" : winners.length ? "Prizes are test dollars for now." : "Nobody has won yet this week. That could be you."
           : !save.rivals.length ? "Battle your friends to fill the podium."
           : place ? `${pals[place - 1].points - pals[place].points} more points and you pass ${pals[place - 1].name}.` : "You're on top. Kivo is disgusted."}
       </p>

@@ -20,12 +20,13 @@ import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import { Side } from "./Side.tsx";
 import type { Progress } from "./Path.tsx";
-import { CONTEST_SECONDS, computerPlayer, contestCards, liveContest, payContest, testDrop, type Contest, type Foe } from "@/lib/contest.ts";
+import { collect, computerPlayer, dropOne, getContests, type Contests, type Foe, type Live } from "@/lib/contest.ts";
+import { ContestRun } from "./Contest.tsx";
 import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
-type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge; foe?: Foe; contest?: Contest };
+type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge; foe?: Foe };
 type View =
   | { at: "map" }
   | { at: "player" }
@@ -33,7 +34,8 @@ type View =
   | { at: "commit"; course: Course }
   | { at: "wallet"; back: View }
   | { at: "finding"; foe: Foe }
-  | { at: "rules"; contest: Contest }
+  | { at: "rules"; contest: Live }
+  | { at: "contest"; contest: Live }
   | { at: "board" }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
@@ -49,6 +51,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   // Undefined while we find out who is logged in.
   const [user, setUser] = useState<User | null>();
   const [problem, setProblem] = useState("");
+  const [contests, setContests] = useState<Contests | null>(null);
   const who = useRef<User | null>(null);
   const last = useRef<Save | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -76,8 +79,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
 
   // The save is only in the browser, so the first drawing waits for it.
   useEffect(() => {
-    // A contest may have closed while they were away.
-    const s = payContest(load());
+    const s = load();
     store(s);
     last.current = s;
     setSave(s);
@@ -101,21 +103,48 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       document.removeEventListener("visibilitychange", back);
     };
   }, []);
-  // The braces matter: some browsers return a promise from scrollTo, and React would call it.
-  useEffect(() => {
-    scrollTo(0, 0);
-  }, [view]);
-  if (!save) return <main aria-busy="true" />;
-
   const update = (now: Save) => {
     // Always later than the last change, even if the device's clock jumps back.
-    const s = { ...award(settle(payContest(now))), at: Math.max(Date.now(), last.current!.at + 1) };
+    const s = { ...award(settle(now)), at: Math.max(Date.now(), last.current!.at + 1) };
     last.current = s;
     setSave(s);
     store(s);
     clearTimeout(timer.current);
     timer.current = setTimeout(sync, 800);
   };
+
+  /** Gets what's on, and puts any new prize in the wallet. */
+  const refresh = async () => {
+    const u = who.current;
+    try {
+      const now = await getContests();
+      if (who.current !== u) return;
+      setContests(now);
+      const s = collect(last.current!, now.won);
+      if (s !== last.current) update(s);
+    } catch {
+      // Tried again in a few seconds.
+    }
+  };
+  // Contests start by surprise, so look for one while the player is on a page that shows them.
+  const watching = !!user && ["map", "wallet", "board"].includes(view.at);
+  const ends = contests?.live?.ends;
+  useEffect(() => {
+    if (!watching) return;
+    refresh();
+    const often = setInterval(() => void (document.visibilityState === "visible" && refresh()), 15000);
+    const closing = ends && ends > Date.now() ? setTimeout(refresh, ends - Date.now() + 1000) : undefined;
+    return () => {
+      clearInterval(often);
+      clearTimeout(closing);
+    };
+  }, [watching, view.at, ends, user?.id]);
+  // The braces matter: some browsers return a promise from scrollTo, and React would call it.
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [view]);
+  if (!save) return <main aria-busy="true" />;
+
   const play = (...notes: number[]) => {
     if (save.sound) beep(...notes);
   };
@@ -172,8 +201,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     const s = score(answers);
     const stars = run.stage === undefined ? 0 : starsFor(s);
     const after = { ...playedToday(save!), xp: save!.xp + xpFor(s.points) };
-    if (run.contest) after.contest = { id: run.contest.id, end: run.contest.end, points: s.points, right: s.right };
-    else if (run.foe) after.xp += s.points > run.foe.points ? 20 : 0;
+    if (run.foe) after.xp += s.points > run.foe.points ? 20 : 0;
     else if (run.stage !== undefined) after.stars = save!.stars.map((n, i) => (i === run.stage ? Math.max(n, stars) : n));
     else {
       after.best = Math.max(save!.best, s.points);
@@ -183,10 +211,6 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       }
     }
     update(after);
-    if (run.contest) {
-      play(523, 659, 784, 1047);
-      return setView({ at: "board" });
-    }
     const rank = rankFor(after.xp);
     if (run.stage === undefined || stars) play(523, 659, 784, 1047);
     else play(300, 220, 150);
@@ -212,6 +236,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     last.current = load();
     setSave(last.current);
     setProblem("");
+    setContests(null);
     setTab("home");
     setView({ at: "map" });
     await logOut();
@@ -237,7 +262,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           onPlayer={() => setView({ at: "player" })}
         />
       )}
-      <header className="hud" hidden={!["battle", "result", "learned"].includes(view.at)}>
+      <header className="hud" hidden={!["battle", "contest", "result", "learned"].includes(view.at)}>
         <button className="who" aria-label="Edit your player" disabled>
           <Avatar player={save} />
           <span>
@@ -270,11 +295,20 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
             onMatch={() => setView({ at: "finding", foe: computerPlayer() })}
             onContest={() => {
-              const contest = liveContest(save.dropped);
-              if (contest) setView({ at: "rules", contest });
+              const contest = contests?.live;
+              if (contest) setView({ at: contest.mine ? "contest" : "rules", contest });
             }}
             onBoard={() => setView({ at: "board" })}
-            onDrop={() => update({ ...save, dropped: testDrop().id })}
+            contests={contests}
+            onDrop={async () => {
+              try {
+                await dropOne();
+                await refresh();
+                return "";
+              } catch (e) {
+                return String(e).includes("enough") ? "That's ten today. Try again tomorrow." : "That didn't work. Check your internet and try again.";
+              }
+            }}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onSound={() => update({ ...save, sound: !save.sound })}
@@ -319,15 +353,28 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             contest={view.contest}
             onBack={() => setView({ at: "map" })}
             onStart={() => {
-              const { contest } = view;
-              if (Date.now() >= contest.end) return setView({ at: "map" });
-              // The try is used up the moment the clock starts, so a reload can't buy another one.
-              update({ ...save, contest: { id: contest.id, end: contest.end, points: 0, right: 0 } });
-              begin({ cards: contestCards(contest.id), contest });
+              play(330, 440);
+              setView({ at: "contest", contest: view.contest });
             }}
           />
         )}
-        {view.at === "board" && save.contest && <ContestBoard save={save} entry={save.contest} onBack={() => { update(save); setView({ at: "map" }); }} />}
+        {view.at === "contest" && (
+          <ContestRun
+            key={view.contest.id}
+            id={view.contest.id}
+            player={save}
+            playerName={name}
+            level={save.level}
+            play={play}
+            onDone={async (points) => {
+              play(523, 659, 784, 1047);
+              update({ ...playedToday(last.current!), xp: last.current!.xp + xpFor(points) });
+              await refresh();
+              setView({ at: "board" });
+            }}
+          />
+        )}
+        {view.at === "board" && (contests?.last ? <ContestBoard save={save} last={contests.last} onBack={() => setView({ at: "map" })} /> : <div className="home"><p className="mute center" role="status">Loading the board…</p><button className="btn" onClick={() => setView({ at: "map" })}>Back</button></div>)}
         {view.at === "lesson" && view.call && (
           <Call key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
@@ -370,12 +417,11 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           <Battle
             key={view.run.id}
             cards={view.run.cards}
-            strict={!!view.run.contest}
-            seconds={view.run.contest ? CONTEST_SECONDS : view.run.stage === undefined ? 10 : STAGES[view.run.stage].seconds}
+            seconds={view.run.stage === undefined ? 10 : STAGES[view.run.stage].seconds}
             player={save}
             playerName={name}
             hearts={view.run.stage !== undefined}
-            underName={view.run.contest ? "One try" : view.run.foe ? "Quick match" : view.run.rival ? `${view.run.rival.points} to beat` : "Set the score"}
+            underName={view.run.foe ? "Quick match" : view.run.rival ? `${view.run.rival.points} to beat` : "Set the score"}
             hello={view.run.stage === BOSS ? "So you made it. Seven seconds. No mercy." : oneOf(["Go on, then. Impress me.", "This should be short."])}
             level={save.level}
             play={play}

@@ -15,14 +15,58 @@ type Props = {
   playerName: string;
   /** Dives end when the hearts run out. Friend battles always ask all five. */
   hearts: boolean;
-  /** Contests have no helpers, and leaving the page costs you the question. */
-  strict?: boolean;
   underName: string;
   hello: string;
   level: number;
   play: (...notes: number[]) => void;
   onDone: (answers: Answer[]) => void;
 };
+
+type VersusProps = {
+  player: Player;
+  name: string;
+  /** Shown under the name when there are no hearts. */
+  under: string;
+  hearts?: number;
+  left: number;
+  seconds: number;
+  /** How many questions there are, and how many were right. */
+  size: number;
+  right: number;
+  say: { text: string; mood: Mood };
+  /** Whether the last answer was right. Empty while a question is open. */
+  was?: boolean;
+  turn: number;
+};
+/** The player, the clock and Kivo. Battles and contests share it. */
+export const Versus = (p: VersusProps) => (
+  <>
+    <div className="vs">
+      <div className="side">
+        <div key={`me${p.turn}${p.was}`} className={p.was === false ? "hit" : ""}><Avatar player={p.player} /></div>
+        <span>{p.name}</span>
+        <div className="hearts" role={p.hearts === undefined ? undefined : "img"} aria-label={p.hearts === undefined ? undefined : `${p.hearts} of ${HEARTS} hearts`}>
+          {p.hearts === undefined ? p.under : [0, 1, 2].map((i) => <Icon key={i} name="heart" color={i < p.hearts! ? "#ff6b5e" : "#ffffff40"} />)}
+        </div>
+      </div>
+      <div className="ring">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff33" strokeWidth="9" />
+          <circle cx="40" cy="40" r="34" fill="none" stroke={p.left < 3 ? "#ff8a7a" : "#fff"} strokeWidth="9" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, p.left / p.seconds))} />
+        </svg>
+        <b>{Math.ceil(p.left)}</b>
+      </div>
+      <div className="side">
+        <div key={`kivo${p.turn}${p.was}`} className={`foe ${p.was === undefined ? "" : p.was ? "hit" : "puff"}`}><FishPic fish={KIVO} mood={p.say.mood} /></div>
+        <span>Kivo</span>
+        <div className="hp" role="img" aria-label={`Kivo's health: ${p.size - p.right} of ${p.size}`}>
+          {Array.from({ length: p.size }, (_, i) => <i key={i} className={i < p.size - p.right ? "" : "off"} />)}
+        </div>
+      </div>
+    </div>
+    <div className="bubble" aria-live="polite">{p.say.text}</div>
+  </>
+);
 
 export function Battle(p: Props) {
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -76,16 +120,6 @@ export function Battle(p: Props) {
     return () => clearInterval(clock);
   }, [index, answer, p.seconds]);
 
-  // In a contest, going off to look something up counts as running out of time.
-  useEffect(() => {
-    if (!p.strict) return;
-    const away = () => {
-      if (document.hidden) latest.current(-1);
-    };
-    document.addEventListener("visibilitychange", away);
-    return () => document.removeEventListener("visibilitychange", away);
-  }, [p.strict]);
-
   function goOn() {
     if (over) return p.onDone(answers);
     setCut([]);
@@ -95,36 +129,7 @@ export function Battle(p: Props) {
 
   return (
     <section className="arena">
-      <div className="vs">
-        <div className="side">
-          <div key={`me${answers.length}`} className={answer && answer.picked !== 0 ? "hit" : ""}>
-            <Avatar player={p.player} />
-          </div>
-          <span>{p.playerName}</span>
-          <div className="hearts" role={p.hearts ? "img" : undefined} aria-label={p.hearts ? `${s.hearts} of ${HEARTS} hearts` : undefined}>
-            {p.hearts ? [0, 1, 2].map((i) => <Icon key={i} name="heart" color={i < s.hearts ? "#ff6b5e" : "#ffffff40"} />) : p.underName}
-          </div>
-        </div>
-        <div className="ring">
-          <svg viewBox="0 0 80 80" aria-hidden="true">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff33" strokeWidth="9" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke={left < 3 ? "#ff8a7a" : "#fff"} strokeWidth="9" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, left / p.seconds))} />
-          </svg>
-          <b>{Math.ceil(left)}</b>
-        </div>
-        <div className="side">
-          <div key={`kivo${answers.length}`} className={`foe ${answer ? (answer.picked === 0 ? "hit" : "puff") : ""}`}>
-            <FishPic fish={KIVO} mood={say.mood} />
-          </div>
-          <span>Kivo</span>
-          <div className="hp" role="img" aria-label={`Kivo's health: ${n - s.right} of ${n}`}>
-            {p.cards.map((_, i) => (
-              <i key={i} className={i < n - s.right ? "" : "off"} />
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="bubble" aria-live="polite">{say.text}</div>
+      <Versus player={p.player} name={p.playerName} under={p.underName} hearts={p.hearts ? s.hearts : undefined} left={left} seconds={p.seconds} size={n} right={s.right} say={say} was={answer && answer.picked === 0} turn={index} />
       <div className="card">
         <div className="line">
           <span>{index + 1} of {n}</span>
@@ -153,8 +158,6 @@ export function Battle(p: Props) {
             </p>
             <button className="btn" ref={next} onClick={goOn}>{over ? "See the result" : "Next question"}</button>
           </>
-        ) : p.strict ? (
-          <p className="mute">No helpers. If you leave this page, the question is gone.</p>
         ) : (
           <div className="pow">
             <button

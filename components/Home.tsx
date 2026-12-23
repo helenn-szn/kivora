@@ -1,5 +1,6 @@
 "use client";
 import { COURSES, DAYS, STAKE, atStake, daysLeft, dealFor, doneIn, freeLesson, lessonsIn, minutesIn, nextCourse, placeIn, type Course } from "@/lib/courses.ts";
+import type { Contests } from "@/lib/contest.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
 import { BOSS, STAGES } from "@/lib/questions.ts";
@@ -23,10 +24,12 @@ type Props = {
   onGo: (c: Course, call: boolean) => void;
   onCommit: (c: Course) => void;
   onWallet: () => void;
+  /** Empty until they load. */
+  contests: Contests | null;
   onContest: () => void;
   onBoard: () => void;
   /** Starts a contest by hand, while testing. */
-  onDrop: () => void;
+  onDrop: () => Promise<string>;
   /** Looks for a stranger to play. */
   onMatch: () => void;
   onBattle: () => void;
@@ -60,7 +63,7 @@ export function Home(p: Props) {
       {tab === "battle" && (
         <div className="cols">
           <div className="col">
-          <ContestCard save={save} onEnter={p.onContest} onBoard={p.onBoard} onDrop={p.onDrop} />
+          <ContestCard contests={p.contests} onEnter={p.onContest} onBoard={p.onBoard} onDrop={p.onDrop} />
           <button className="card playnow" onClick={p.onMatch}><span><strong>Play a stranger</strong><small>A quick match for XP and pride. Always free.</small></span><Icon name="right" /></button>
           <section className="card">
             <h2>Play a friend</h2>
@@ -72,7 +75,7 @@ export function Home(p: Props) {
             <button className="btn" onClick={p.onBattle}><Icon name="play" />Start a battle</button>
           </section>
           </div>
-          <Leaders save={save} />
+          <Leaders save={save} week={p.contests?.week} />
         </div>
       )}
 
@@ -108,7 +111,7 @@ export function Home(p: Props) {
 }
 
 /** The first page after signing in: carry on, what's at stake, and what's new. */
-function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet }: Props) {
+function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet, contests }: Props) {
   const c = nextCourse(save);
   const place = c && placeIn(save, c);
   const deal = c && dealFor(save, c);
@@ -155,7 +158,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet 
       </section>
       </div>
       <div className="col">
-      <ContestLine save={save} onOpen={() => onTab("battle")} />
+      <ContestLine live={contests?.live} onOpen={() => onTab("battle")} />
       <div className="ohead"><h2>What&apos;s new on Sui</h2></div>
       <CourseCard course={camp} save={save} onOpen={() => onCourse(camp)} />
       </div>

@@ -5,7 +5,7 @@ import type { Save } from "./save.ts";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_SRqvRiSMwPWbvoe03dFX-g_XWfKtbpm";
-const db = createClient(URL, KEY);
+export const db = createClient(URL, KEY);
 
 export type User = { id: string; email: string };
 const OFFLINE = "Couldn't reach Kivora. Check your internet and try again.";
