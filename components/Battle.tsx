@@ -95,14 +95,13 @@ export function Battle(p: Props) {
         <div className="ring">
           <svg viewBox="0 0 80 80" aria-hidden="true">
             <circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff33" strokeWidth="9" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke={left < 3 ? "#ff8a7a" : "#ffd33d"} strokeWidth="9" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, left / p.seconds))} />
+            <circle cx="40" cy="40" r="34" fill="none" stroke={left < 3 ? "#ff8a7a" : "#fff"} strokeWidth="9" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, left / p.seconds))} />
           </svg>
           <b>{Math.ceil(left)}</b>
         </div>
         <div className="side">
           <div key={`kivo${answers.length}`} className={`foe ${answer ? (answer.picked === 0 ? "hit" : "puff") : ""}`}>
             <FishPic fish={KIVO} mood={say.mood} />
-            {answer?.picked === 0 && <Bubbles />}
           </div>
           <span>Kivo</span>
           <div className="hp" role="img" aria-label={`Kivo's health: ${PER_RUN - s.right} of ${PER_RUN}`}>
@@ -169,12 +168,3 @@ export function Battle(p: Props) {
     </section>
   );
 }
-
-const Bubbles = () => (
-  <span aria-hidden="true">
-    {Array.from({ length: 9 }, (_, i) => {
-      const size = 8 + ((i * 7) % 18);
-      return <i key={i} className="float" style={{ width: size, height: size, left: `${(i * 37) % 100}%`, top: `${(i * 23) % 90}%`, animationDelay: `${i * 0.04}s` }} />;
-    })}
-  </span>
-);

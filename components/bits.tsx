@@ -47,7 +47,7 @@ export const Icon = ({ name, color = "currentColor" }: { name: keyof typeof PATH
 export const Stars = ({ n }: { n: number }) => (
   <div className="stars" role="img" aria-label={`${n} of 3 stars`}>
     {[0, 1, 2].map((i) => (
-      <Icon key={i} name="star" color={i < n ? "#ffd33d" : "#c9d0e6"} />
+      <Icon key={i} name="star" color={i < n ? "#f0a800" : "#cfd3dc"} />
     ))}
   </div>
 );

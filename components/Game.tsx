@@ -1,16 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Challenge } from "@/lib/challenge.ts";
-import { COURSE, LESSON_XP, PERFECT_XP, type Lesson } from "@/lib/course.ts";
+import { COURSE, LESSONS, LESSON_XP, PERFECT_XP, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
-import { BOSS, STAGES } from "@/lib/questions.ts";
+import { BOSS, BUILDER, STAGES } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
 import { load, meet, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
-import { FRIEND_WORLD, HOME_WORLD, worldStyle } from "@/lib/worlds.ts";
 import { Battle } from "./Battle.tsx";
 import { Avatar, FishPic, Icon, Stars, type Player } from "./bits.tsx";
 import { Call } from "./Call.tsx";
@@ -18,7 +17,7 @@ import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import type { Progress } from "./Path.tsx";
-import { Confetti } from "./Scene.tsx";
+
 
 type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge };
 type View =
@@ -121,13 +120,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
 
   const setPlayer = (p: Player) => update({ ...save, ...p });
 
-  const world =
-    view.at === "lesson" || view.at === "learned" ? view.stage
-    : view.at === "battle" || view.at === "result" ? (view.run.stage ?? FRIEND_WORLD)
-    : view.at === "invite" ? FRIEND_WORLD : HOME_WORLD;
-
   return (
-    <div className={view.at === "map" ? "" : "world"} style={worldStyle(world)}>
+    <>
       <header className="hud" hidden={view.at === "lesson" || view.at === "map"}>
         <button className="who" aria-label="Edit your player" disabled>
           <Avatar player={save} />
@@ -136,7 +130,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             <span className="xp"><i style={{ width: `${rankProgress(save.xp)}%` }} /></span>
           </span>
         </button>
-        <span className="pill"><Icon name="flame" color="#e8501f" />{streak} {streak === 1 ? "day" : "days"}</span>
+        <span className="pill"><Icon name="flame" color="#ffd33d" />{streak} {streak === 1 ? "day" : "days"}</span>
         <button className="ico" aria-label={save.sound ? "Turn sound off" : "Turn sound on"} onClick={() => update({ ...save, sound: !save.sound })}>
           <Icon name={save.sound ? "soundOn" : "soundOff"} />
         </button>
@@ -157,6 +151,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
               go: carryOn,
               call: nextLesson && (() => learn(current, nextLesson, true)),
             }}
+            level={{ number: current >= BUILDER ? current - BUILDER + 1 : current + 1, done: LESSONS.filter((l) => save.lessons.includes(l.id)).length, total: LESSONS.length }}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onSound={() => update({ ...save, sound: !save.sound })}
@@ -170,7 +165,6 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         )}
         {view.at === "learned" && (
           <section className="mid res">
-            <Confetti />
             <div className="card">
               <div className="rfish"><FishPic fish={KIVO} mood="smug" /></div>
               <h1>{view.perfect ? "Perfect lesson" : "Lesson complete"}</h1>
@@ -218,7 +212,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           <Result view={view} save={save} onMap={() => setView({ at: "map" })} onDive={dive} onNext={goOn} onDuel={() => begin({ cards: deal() })} />
         )}
       </main>
-    </div>
+    </>
   );
 }
 
@@ -242,7 +236,6 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
     const ends = stage === BOSS || stage === STAGES.length - 1;
     return (
       <section className="mid res">
-        {stars > 0 && <Confetti />}
         <div className="card">
           <Stars n={stars} />
           <h1>{!stars ? "Kivo wins" : stage === BOSS ? "You beat Kivo!" : "Level cleared"}</h1>
@@ -266,7 +259,6 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
   const won = rival && s.points > rival.points;
   return (
     <section className="mid res">
-      {won && <Confetti />}
       <div className="card">
         <h1>{!rival ? `You scored ${s.points}` : s.points === rival.points ? "A draw. How boring." : won ? `You beat ${rival.name}` : `${rival.name} wins`}</h1>
         {rival ? (

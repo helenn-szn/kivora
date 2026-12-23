@@ -498,14 +498,14 @@ export type Stage = {
 export const CORE = QUESTIONS.map((_, i) => i).slice(0, 33);
 
 export const STAGES: Stage[] = [
-  { name: "The Shallows", about: "How Sui works", overview: "What a blockchain is good for, why Sui is built around objects, and how computers run by strangers agree in under a second.", questions: [0, 1, 2, 10, 11, 20, 21], seconds: 10 },
-  { name: "The Reef", about: "Wallets, fees and transactions", overview: "Keep your keys safe, sign in without a recovery phrase, understand every part of a fee, and pack many steps into one transaction.", questions: [6, 7, 8, 12, 13, 22, 23], seconds: 10 },
-  { name: "The Wreck", about: "Walrus storage", overview: "Where big files go, how they survive when computers fail, what storage really costs, and why everything on Walrus is public.", questions: [3, 4, 9, 14, 15, 24, 25], seconds: 10 },
-  { name: "The Trench", about: "Seal and secrets", overview: "Lock a file to a rule instead of a person, choose who hands out the keys, and learn what Seal can't protect.", questions: [5, 16, 17, 18, 19, 26, 27], seconds: 10 },
-  { name: "The Current", about: "Money and real apps", overview: "Back a validator, read an order book, and design a whole app with everything you've learned.", questions: [28, 29, 30, 31, 32], seconds: 10 },
-  { name: "Kivo's Cave", about: "The boss fight", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
-  { name: "The Workshop", about: "Reading Move code", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
-  { name: "The Shipyard", about: "Building it safely", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
+  { name: "How Sui works", about: "Blocks, objects and speed", overview: "What a blockchain is good for, why Sui is built around objects, and how computers run by strangers agree in under a second.", questions: [0, 1, 2, 10, 11, 20, 21], seconds: 10 },
+  { name: "Wallets and fees", about: "Keys, gas and transactions", overview: "Keep your keys safe, sign in without a recovery phrase, understand every part of a fee, and pack many steps into one transaction.", questions: [6, 7, 8, 12, 13, 22, 23], seconds: 10 },
+  { name: "Walrus storage", about: "Keeping big files safe", overview: "Where big files go, how they survive when computers fail, what storage really costs, and why everything on Walrus is public.", questions: [3, 4, 9, 14, 15, 24, 25], seconds: 10 },
+  { name: "Seal and secrets", about: "Who gets to open what", overview: "Lock a file to a rule instead of a person, choose who hands out the keys, and learn what Seal can't protect.", questions: [5, 16, 17, 18, 19, 26, 27], seconds: 10 },
+  { name: "Money and apps", about: "Staking, trading and design", overview: "Back a validator, read an order book, and design a whole app with everything you've learned.", questions: [28, 29, 30, 31, 32], seconds: 10 },
+  { name: "The final", about: "Everything, against Kivo", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
+  { name: "Reading Move", about: "Sui's coding language", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
+  { name: "Building safely", about: "Checks, tests and publishing", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
 ];
 
 export const BOSS = 5;

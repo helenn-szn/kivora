@@ -2,7 +2,7 @@ import { CORE } from "./questions.ts";
 
 export const PER_RUN = 5;
 export const HEARTS = 3;
-const RANKS = ["Plankton", "Shrimp", "Crab", "Octopus", "Shark", "Whale"];
+const RANKS = ["Tourist", "Regular", "Local", "Insider", "Fixer", "Legend"];
 const XP_PER_RANK = 150;
 
 /** One question as dealt: which question, and the order its options appear in. */

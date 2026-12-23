@@ -9,12 +9,12 @@ export const TOO_SLOW: string[][] = [
     "I grew a new spike waiting for you.",
   ],
   [
-    "Ten seconds. Even goldfish decide faster.",
+    "Ten seconds. Elevators decide faster.",
     "Were you asking someone? They don't know either.",
   ],
   [
     "Ten whole seconds and you gave me sweet damn nothing.",
-    "Coral grows faster than that, damn it.",
+    "Paint dries faster than that, damn it.",
   ],
 ];
 
@@ -44,7 +44,7 @@ export const RUN_OVER: string[][] = [
     "All five. I have nothing to say. It's awful.",
   ],
   [
-    "I've met plankton with more knowledge.",
+    "I've met parking meters with more knowledge.",
     "Average. Frame it, if you must.",
     "Perfect score. Disgusting. Go away.",
   ],
@@ -59,19 +59,19 @@ export const RUN_OVER: string[][] = [
 export const WRONG: string[][] = [
   ["Not quite. It'll come back later. So will I.", "Hmm. We covered this about a minute ago.", "Close. In the way the moon is close.", "No. But thank you for taking part."],
   ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "I explained it with pictures. PICTURES."],
-  ["We literally just did this, damn it.", "What the hell was that? I drew you a picture!", "Bullshit answer. It's coming back later, and so am I.", "I've explained this to actual seaweed. The damn seaweed got it."],
+  ["We literally just did this, damn it.", "What the hell was that? I drew you a picture!", "Bullshit answer. It's coming back later, and so am I.", "I've explained this to a parking meter. The damn meter got it."],
 ];
 
 // Lines for calls. YELL is shouted out loud, so keep it short and punchy.
 export const CALL_HELLO: string[][] = [
   ["Kivo speaking. Oh. It's you. Sit down, class has started.", "Hello? Yes, this is your teacher. Try to keep up."],
   ["What. I was napping. Fine, get a pen.", "You again. Good. I have opinions about your last answers."],
-  ["What the hell do you want? Oh, a lesson. Fine. Sit your ass down.", "This better be good. I left a warm damn cave for this."],
+  ["What the hell do you want? Oh, a lesson. Fine. Sit your ass down.", "This better be good. I left a perfectly good nap for this."],
 ];
 export const YELL: string[][] = [
   ["No! No, no, no! That is wrong!", "Wrong! Were you even listening to me?", "Oh, come on! I just told you this!", "Stop! Stop talking! That's not it!"],
   ["Wrong! I said it! Out loud! With my mouth!", "No! That answer hurt my actual spikes!", "Are you kidding me? Wrong!", "What was that? No! Absolutely not!"],
-  ["What the hell was that? Wrong! So damn wrong!", "No! Bullshit! Try using the answer I gave you!", "Holy shit, no! I was talking about this one minute ago!", "Damn it! Wrong! My blood pressure is a tide now!"],
+  ["What the hell was that? Wrong! So damn wrong!", "No! Bullshit! Try using the answer I gave you!", "Holy shit, no! I was talking about this one minute ago!", "Damn it! Wrong! My blood pressure has its own weather now!"],
 ];
 export const NOT_CLEAR: string[][] = [
   ["I didn't catch that. Say A, B, C or D, or tap one."],
@@ -80,7 +80,7 @@ export const NOT_CLEAR: string[][] = [
 ];
 export const STILL_THERE: string[][] = [
   ["Hello? Are you still there?", "I can hear you thinking. It's very quiet."],
-  ["Hello? Did you hide? I can wait. I live in a cave."],
+  ["Hello? Did you hide? I can wait. I have no plans."],
   ["Hello? Did you die? Pick a damn answer."],
 ];
 export const QUIZ_TIME: string[][] = [

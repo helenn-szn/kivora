@@ -9,7 +9,7 @@ export function ogImage(title: string, line: string) {
     drawFish(KIVO, "shout").replace("<svg ", '<svg width="520" height="520" '),
   ).toString("base64")}`;
   return new ImageResponse(
-    <div style={{ display: "flex", width: "100%", height: "100%", background: "#2457ff", color: "#fff", alignItems: "center", padding: "0 40px 0 72px" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#0e1015", color: "#fff", alignItems: "center", padding: "0 40px 0 72px" }}>
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
         <div style={{ display: "flex", fontSize: 38 }}>Kivora</div>
         <div style={{ display: "flex", fontSize: 76, lineHeight: 1.08, marginTop: 28 }}>{title}</div>

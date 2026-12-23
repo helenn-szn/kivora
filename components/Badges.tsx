@@ -4,17 +4,8 @@ import { BADGES, type Badge, type BadgeIcon } from "@/lib/badges.ts";
 import type { Save } from "@/lib/save.ts";
 import { Icon } from "./bits.tsx";
 
-// A wavy sticker edge: a circle whose radius ripples as it goes round.
-const wave = (r: number, bumps: number, depth: number) => {
-  const points = Array.from({ length: 121 }, (_, i) => {
-    const a = (i / 120) * Math.PI * 2;
-    const d = r + Math.cos(a * bumps) * depth;
-    return `${(50 + Math.cos(a) * d).toFixed(1)} ${(50 + Math.sin(a) * d).toFixed(1)}`;
-  });
-  return `M${points.join("L")}Z`;
-};
-const EDGE = wave(42, 11, 3.2);
-const FACE = wave(35.5, 11, 2.6);
+// A plain six-sided medal.
+const MEDAL = "M50 8 86 29v42L50 92 14 71V29Z";
 
 const ICONS: Record<BadgeIcon, string> = {
   book: "M3 5c3-1 6-.6 9 1.300 3-1.900 6-2.300 9-1.300v14c-3-1-6-.6-9 1.300-3-1.900-6-2.300-9-1.300ZM12 6.300v14",
@@ -29,17 +20,10 @@ const ICONS: Record<BadgeIcon, string> = {
 };
 
 export function Sticker({ badge, on }: { badge: Badge; on: boolean }) {
-  const id = `b-${badge.id}`;
   return (
-    <svg viewBox="0 0 100 104" className={on ? "sticker" : "sticker off"} aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2=".5" y2="1"><stop stopColor={badge.colors[0]} /><stop offset="1" stopColor={badge.colors[1]} /></linearGradient>
-      </defs>
-      <path d={EDGE} fill="#0000001f" transform="translate(0 3.500)" />
-      <path d={EDGE} fill="#fff" />
-      <path d={FACE} fill={on ? `url(#${id})` : "#d5d8df"} />
-      {on && <path d="M24 38a29 29 0 0 1 25-17c5 0 4 5-1 6-9 1.500-14 6-17 13-2 4-8 3-7-2Z" fill="#fff" opacity=".35" />}
-      <path d={ICONS[badge.icon]} transform="translate(30.800 31) scale(1.600)" fill="none" stroke={on ? "#fff" : "#9297a5"} strokeWidth="2.300" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 100 100" className={on ? "sticker" : "sticker off"} aria-hidden="true">
+      <path d={MEDAL} fill={on ? "#14161c" : "#eceef2"} stroke={on ? "#14161c" : "#eceef2"} strokeWidth="10" strokeLinejoin="round" />
+      <path d={ICONS[badge.icon]} transform="translate(30.800 30.800) scale(1.600)" fill="none" stroke={on ? "#fff" : "#8b91a0"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -91,7 +75,7 @@ function BadgeSheet({ save, at, onMove, onClose }: { save: Save; at: number; onM
           <p>{day ? b.about : b.how}</p>
           <span className={day ? "earned" : "earned no"}>{day ? `Earned ${dayOf(day)}` : "Not earned yet"}</span>
         </div>
-        <button className="btn" onClick={() => box.current?.close()}>Done</button>
+        <button className="btn ink" onClick={() => box.current?.close()}>Done</button>
       </div>
     </dialog>
   );

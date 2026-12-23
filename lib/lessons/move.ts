@@ -75,7 +75,7 @@ export const MOVE: Lesson[] = [
     picture: "object",
     source: `${BOOK}/storage/storage-functions`,
     ideas: [
-      { title: "A new object needs a home", text: "Making an object isn't enough. Your code has to say where it goes: to one person, to everyone, or frozen for good. You know these three from The Shallows. Now you'll write them." },
+      { title: "A new object needs a home", text: "Making an object isn't enough. Your code has to say where it goes: to one person, to everyone, or frozen for good. You know these three from the first level. Now you'll write them." },
       { title: "Send it to one address", text: "ctx.sender() is whoever signed the transaction. Now only they can use the fish.", code: "public fun hatch_for_me(ctx: &mut TxContext) {\n    let fish = hatch(1, ctx);\n    transfer::public_transfer(fish, ctx.sender());\n}" },
       { title: "Share it with everyone", text: "A tank that everyone uses should be shared. This is a one-way door: a shared object can't become owned later.", code: "public struct Tank has key {\n    id: UID,\n    visitors: u64,\n}\n\nfun init(ctx: &mut TxContext) {\n    transfer::share_object(Tank {\n        id: object::new(ctx),\n        visitors: 0,\n    });\n}" },
       { title: "init runs once", tag: "Why it works this way", text: "A function named init runs a single time, when you publish the package. Nobody can call it again. That makes it the right place to create the one and only Tank." },

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/rubik";
+import "@fontsource-variable/geist";
 import "./globals.css";
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "A full Sui course taught by a rude pufferfish. Read it, or call him and let him yell.",
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#1668f2" };
+export const viewport: Viewport = { themeColor: "#f4f5f7" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
