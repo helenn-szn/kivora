@@ -37,6 +37,8 @@ export async function issue(claim: Uint8Array, c: { course: string; player: stri
   const key = issuer();
   cap ||= (await chain.core.listOwnedObjects({ owner: key.toSuiAddress(), type: `${PACKAGE}::certificate::IssuerCap` })).objects[0].objectId;
   const tx = new Transaction();
+  // The most one certificate may cost, in MIST. Left to guess, the network asks for far more than it uses.
+  tx.setGasBudget(50_000_000);
   tx.moveCall({
     target: `${PACKAGE}::certificate::issue`,
     arguments: [tx.object(cap), tx.object(BOOK), tx.pure(CLAIM.serialize([...claim])), tx.pure.string(c.course), tx.pure.string(c.player), tx.pure.string(c.level), tx.pure.address(to), tx.object.clock()],
