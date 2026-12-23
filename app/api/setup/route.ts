@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   try {
     const owned = async () => (await chain.core.listOwnedObjects({ owner: me })).objects.map((o) => ({ id: o.objectId, type: o.type }));
     const run = async (tx: Transaction) => {
-      tx.setGasBudget(step === "publish" ? 900_000_000 : 100_000_000);
+      tx.setGasBudget(step === "publish" ? 1_300_000_000 : 100_000_000);
       const r = await chain.core.signAndExecuteTransaction({ transaction: tx, signer: key, include: { effects: true, objectTypes: true } });
       const t = r.Transaction ?? r.FailedTransaction!;
       await chain.core.waitForTransaction({ digest: t.digest });
