@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { lessonsAt, minutesFor, type Know, type Lesson } from "@/lib/course.ts";
+import { lessonsAt, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { courseOf, stageOpen as isOpen, type Course } from "@/lib/courses.ts";
 import { STAGES } from "@/lib/questions.ts";
@@ -57,7 +57,7 @@ function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course
                 const done = p.lessons.includes(l.id);
                 const can = lessonOpen(p, stage, i);
                 return (
-                  <li key={l.id} style={{ "--x": `${SWING[i]}px` } as React.CSSProperties}>
+                  <li key={l.id} style={{ "--x": `${SWING[i % SWING.length]}px` } as React.CSSProperties}>
                     <button className={`node ${done ? "done" : p.next === l.id ? "now" : ""}`} disabled={!can} aria-label={`${done ? "Repeat" : can ? "Start" : "Locked:"} ${l.title}`} onClick={() => onLesson(stage, l)}>
                       {done ? <Icon name="tick" color="#157a3e" /> : can ? i + 1 : <Icon name="lock" color="#6b7180" />}
                     </button>
@@ -131,7 +131,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
             <li key={l.id}>
               <button className="go1" disabled={!can} onClick={() => onLesson(stage, l)}>
                 <span className={done ? "num ok" : p.next === l.id ? "num on" : "num"}>{done ? <Icon name="tick" color="#157a3e" /> : can ? i + 1 : <Icon name="lock" color="#7b83a0" />}</span>
-                <span><strong>{l.title}</strong><small>{l.goal}</small>{p.free === l.id && <em className="free">Free preview</em>}<small className="meta">{minutesFor(l, p.know)} min, {l.quiz.length} quiz questions</small></span>
+                <span><strong>{l.title}</strong><small>{l.goal}</small>{p.free === l.id && <em className="free">Free preview</em>}<small className="meta">{minutesFor(l, p.know)} min, {quizSize(l, p.know)} quiz questions</small></span>
               </button>
               {can && <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => onCall(stage, l)}><Icon name="mic" /></button>}
             </li>

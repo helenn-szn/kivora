@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { askKivo } from "@/lib/account.ts";
-import { pagesFor, type Exercise, type Know, type Lesson } from "@/lib/course.ts";
+import { pagesFor, quizFor, type Exercise, type Know, type Lesson } from "@/lib/course.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
 import type { Job, Turn } from "@/lib/kivo.ts";
@@ -21,6 +21,8 @@ type Props = {
   onVoice: (name: string) => void;
   play: (...notes: number[]) => void;
   onMiss: (question: number) => void;
+  onFixed: (question: number) => void;
+  onAsked: (questions: number[]) => void;
   /** Who is in class, for the screen and for Kivo's AI. */
   save: Save;
   onLeave: () => void;
@@ -33,7 +35,7 @@ type Spoken = Extract<Exercise, { kind: "pick" | "true" }>;
 type Reply = { picked: string; right: boolean };
 
 /** Questions that make sense without looking at the screen. */
-export const classQuiz = (l: Lesson) => l.quiz.filter((q): q is Spoken => q.kind === "true" || (q.kind === "pick" && !q.code));
+const spoken = (q: Exercise): q is Spoken => q.kind === "true" || (q.kind === "pick" && !q.code);
 /** One caption at a time. Very short sentences join the next one, so the words on screen don't flicker. */
 const talk = (text: string, tone: Tone = "talk"): Line[] => {
   const lines: string[] = [];
@@ -62,7 +64,9 @@ export function LiveClass(props: Props) {
   const { lesson, know, level, voice, onVoice, save, onLeave } = props;
   const p = useRef(props);
   p.current = props;
-  const quiz = useMemo(() => classQuiz(lesson), [lesson]);
+  // Picked once, when the class starts.
+  const [picked] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], save.missed.filter((m) => m.l === lesson.id).map((m) => m.q), shuffle, spoken));
+  const quiz = useMemo(() => picked.map((i) => lesson.quiz[i]).filter(spoken), [lesson, picked]);
   const pages = useMemo(() => pagesFor(lesson, know), [lesson, know]);
 
   // The class runs by itself between taps, so its state lives in one place that is always up to date.
@@ -182,7 +186,10 @@ export function LiveClass(props: Props) {
     hush.current = one.stop;
   };
 
-  const startQuiz = () => question(0, talk(QUIZ_TIME[level][0]));
+  const startQuiz = () => {
+    p.current.onAsked(picked);
+    question(0, talk(QUIZ_TIME[level][0]));
+  };
   const question = (at: number, first: Line[] = []) => {
     set({ at, reply: null, said: "" });
     const q = now()!;
@@ -203,6 +210,7 @@ export function LiveClass(props: Props) {
     const right = o === rightOne(q);
     set({ reply: { picked: o, right } });
     if (right) {
+      if (s.at < quiz.length && p.current.save.missed.some((m) => m.l === lesson.id && m.q === lesson.quiz.indexOf(q))) p.current.onFixed(lesson.quiz.indexOf(q));
       p.current.play(440, 554, 659);
       return say([...talk(oneOf(RIGHT[level])), ...talk(q.why)], async () => {
         const me = run.current;

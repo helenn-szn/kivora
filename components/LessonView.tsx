@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type Ref } from "react";
-import { pagesFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
+import { pagesFor, quizFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
-import { oneOf } from "@/lib/game.ts";
+import { oneOf, shuffle } from "@/lib/game.ts";
 import { AGAIN, RIGHT, WRONG } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { Ask } from "./Ask.tsx";
@@ -21,17 +21,22 @@ type Props = {
   /** Questions in this lesson they got wrong before, and a way to report a new one. */
   before: number[];
   onMiss: (question: number) => void;
+  /** They got an old mistake right this time. */
+  onFixed: (question: number) => void;
+  /** Which questions this sitting used, once the quiz starts. */
+  onAsked: (questions: number[]) => void;
   onDone: (perfect: boolean) => void;
 };
 
 /** Small ideas first, then the quiz. A question you miss comes back at the end. */
-export function LessonView({ lesson, know, level, play, before, onMiss, save, onLeave, onDone }: Props) {
+export function LessonView({ lesson, know, level, play, before, onMiss, onFixed, onAsked, save, onLeave, onDone }: Props) {
   // As it was when the lesson started, so a question missed twice today isn't "last time".
   const [old] = useState(before);
   const pages = pagesFor(lesson, know);
   const ideas = pages.length;
   const [step, setStep] = useState(0);
-  const [queue, setQueue] = useState(() => lesson.quiz.map((_, i) => i));
+  const [quiz] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], before, shuffle));
+  const [queue, setQueue] = useState(quiz);
   const [mistakes, setMistakes] = useState(0);
   const [cleared, setCleared] = useState(0);
   const [reply, setReply] = useState<{ right: boolean; line: string } | null>(null);
@@ -45,7 +50,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, save, on
   const at = step - ideas; // 0 is the "quiz time" page, then one per question
   const ex = at > 0 ? lesson.quiz[queue[at - 1]] : null;
   const last = at > 0 && at === queue.length && reply?.right;
-  const total = ideas + lesson.quiz.length;
+  const total = ideas + quiz.length;
 
   useEffect(() => {
     top.current?.focus({ preventScroll: true });
@@ -59,6 +64,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, save, on
 
   function forward() {
     if (last) return onDone(mistakes === 0);
+    if (at === 0) onAsked(quiz);
     setReply(null);
     setSlip("");
     setStep(step + 1);
@@ -68,6 +74,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, save, on
     setSlip("");
     if (right) {
       setCleared(cleared + 1);
+      if (at <= quiz.length && old.includes(queue[at - 1]) && !slip) onFixed(queue[at - 1]);
       play(440, 554, 659);
     } else {
       setMistakes(mistakes + 1);
@@ -75,7 +82,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, save, on
       setQueue([...queue, queue[at - 1]]);
       play(220, 155);
     }
-    setReply({ right, line: !right && at <= lesson.quiz.length && old.includes(queue[at - 1]) ? AGAIN[level] : oneOf((right ? RIGHT : WRONG)[level]) });
+    setReply({ right, line: !right && at <= quiz.length && old.includes(queue[at - 1]) ? AGAIN[level] : oneOf((right ? RIGHT : WRONG)[level]) });
   }
 
   const mood: Mood = reply ? (reply.right ? "smug" : "shout") : slip ? "shout" : "flat";
@@ -112,14 +119,14 @@ export function LessonView({ lesson, know, level, play, before, onMiss, save, on
           <div className="quiztime">
             <div className="rfish"><FishPic fish={KIVO} mood="smug" /></div>
             <h1 ref={top} tabIndex={-1}>Quiz time</h1>
-            <p>{lesson.quiz.length} questions, no clock. Let&apos;s see if any of that stayed in.</p>
+            <p>{quiz.length} questions, no clock. Let&apos;s see if any of that stayed in.</p>
             <button className="btn" onClick={forward}>Start the quiz</button>
             <a className="mute" href={lesson.source} target="_blank" rel="noreferrer">Read more in the official guide</a>
           </div>
         )}
         {ex && (
           <>
-            <p className="mute">{at > lesson.quiz.length ? "You missed this one. Again." : ex.kind === "true" ? "True or false?" : ex.kind === "build" ? "Tap the words in order" : ex.kind === "match" ? "Tap the pairs" : ex.kind === "bug" ? "Tap the broken line" : "Choose one"}</p>
+            <p className="mute">{at > quiz.length ? "You missed this one. Again." : ex.kind === "true" ? "True or false?" : ex.kind === "build" ? "Tap the words in order" : ex.kind === "match" ? "Tap the pairs" : ex.kind === "bug" ? "Tap the broken line" : "Choose one"}</p>
             <h2 className="q" ref={top} tabIndex={-1}>{ex.ask}</h2>
             <ExerciseView
               ex={ex}

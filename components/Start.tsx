@@ -3,7 +3,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { hasGoogle, logIn, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
 import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
-import { KNOW, minutesFor, type Know } from "@/lib/course.ts";
+import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
+import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
@@ -12,6 +13,7 @@ import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
+import { Pop } from "./Pop.tsx";
 import { Sticker } from "./Badges.tsx";
 import { BADGES } from "@/lib/badges.ts";
 
@@ -268,39 +270,59 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
   );
 }
 
-/** Basecamp, one card for each year, and then the battle. */
+/** Basecamp: a poster for each year, which opens that year's lessons, and then the battle. */
 function Events({ course: c, save, outline }: { course: Course; save: Save; outline: OutlineProps }) {
+  const [open, setOpen] = useState<(typeof YEARS)[number] | null>(null);
   const [stage] = c.stages;
   const lessons = lessonsIn(c, save.know);
-  const all = lessons.every((l) => save.lessons.includes(l.id));
+  const finishedIn = (ls: Lesson[]) => ls.filter((l) => save.lessons.includes(l.id)).length;
+  const of = (y: (typeof YEARS)[number]) => lessons.filter((l) => l.picture === y.picture);
   return (
     <>
       <h2>Pick a year</h2>
       <div className="events">
-        {lessons.map((l) => {
-          const done = save.lessons.includes(l.id);
-          const [city, year] = [l.title.slice(0, -5), l.title.slice(-4)];
+        {YEARS.map((y) => {
+          const mine = of(y);
+          const done = finishedIn(mine);
           return (
-            <div key={l.id} className={`event ${l.picture}`}>
-              <Poster name={l.picture} />
-              <button className="open" onClick={() => outline.onLesson(stage, l)}>
-                {done && <span className="seen"><Icon name="tick" />Done</span>}
-                <b>{year}</b>
-                <strong>{city}</strong>
-                <span>{l.goal}</span>
-                <small>{minutesFor(l, save.know)} min, {l.quiz.length} questions</small>
-                <em>{done ? "Read again" : "Start"}</em>
+            <div key={y.year} className={`event ${y.picture}`}>
+              <Poster name={y.picture} />
+              <button className="open" onClick={() => setOpen(y)}>
+                {done === mine.length && <span className="seen"><Icon name="tick" />Done</span>}
+                <b>{y.year}</b>
+                <strong>{y.city}</strong>
+                <span>{y.about}</span>
+                <small>{mine.length} lessons, {mine.reduce((n, l) => n + minutesFor(l, save.know), 0)} min</small>
+                <em>{done && done < mine.length ? `${done} of ${mine.length} done` : "See the lessons"}</em>
               </button>
-              <button className="mic" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="mic" />Live class</button>
             </div>
           );
         })}
       </div>
       <button className="vsbar" onClick={() => outline.onBattle(stage)}>
         <span className="kivo"><FishPic fish={KIVO} mood="smug" /></span>
-        <span><strong>{all ? "Now battle Kivo" : "Know it already? Battle Kivo"}</strong><small>Five questions about all three years</small></span>
+        <span><strong>{finishedIn(lessons) === lessons.length ? "Now battle Kivo" : "Know it already? Battle Kivo"}</strong><small>Five questions about all three years</small></span>
         <Icon name="right" />
       </button>
+      {open && (
+        <Pop label={`${open.city} ${open.year}`} className={`yearbox ${open.picture}`} onClose={() => setOpen(null)}>
+          <header><Poster name={open.picture} /><h2>{open.city} {open.year}</h2></header>
+          <ol>
+            {of(open).map((l, i) => {
+              const done = save.lessons.includes(l.id);
+              return (
+                <li key={l.id}>
+                  <button className="go1" onClick={() => outline.onLesson(stage, l)}>
+                    <span className={done ? "num ok" : "num on"}>{done ? <Icon name="tick" color="#157a3e" /> : i + 1}</span>
+                    <span><strong>{l.title}</strong><small>{l.goal}</small><small className="meta">{minutesFor(l, save.know)} min, {quizSize(l, save.know)} questions</small></span>
+                  </button>
+                  <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="mic" /></button>
+                </li>
+              );
+            })}
+          </ol>
+        </Pop>
+      )}
     </>
   );
 }

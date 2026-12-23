@@ -4,6 +4,8 @@ import { AGENTS } from "./lessons/agents.ts";
 import { CAMP } from "./lessons/camp.ts";
 import { APPS } from "./lessons/apps.ts";
 import { DEEP } from "./lessons/deep.ts";
+import { EXPERT } from "./lessons/expert.ts";
+import { EXPERT_QUIZ } from "./bank/expert.ts";
 import { MOVE } from "./lessons/move.ts";
 import { NFT } from "./lessons/nft.ts";
 import { SAFE } from "./lessons/safe.ts";
@@ -49,11 +51,16 @@ export type Lesson = {
   /** People who know some crypto already don't get this one. */
   basic?: boolean;
   ideas: Idea[];
+  /** Every question there is. quizFor picks a few of them. Saves and battle links remember a question by its place here, so only add to the end. */
   quiz: Exercise[];
+  /** Where the questions for experts start, if there are any. */
+  expertFrom?: number;
 };
 
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
-export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS];
+export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS].map((stage) =>
+  stage.map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
+);
 
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */
 export type Know = "new" | "some" | "pro";
@@ -67,12 +74,31 @@ export const lessonsAt = (stage: number, know: Know) => COURSE[stage].filter((l)
 /** The pages of a lesson, at the right depth. */
 export function pagesFor(l: Lesson, know: Know): Idea[] {
   if (know === "new") return l.ideas;
-  const deep = know === "pro" && DEEP[l.id];
-  return deep ? [...deep, ...l.ideas.filter((i) => i.tag === "Watch out")] : l.ideas;
+  const deep = know === "pro" && (EXPERT[l.id] ?? DEEP[l.id]);
+  return deep ? [...deep, ...(EXPERT[l.id] ? [] : l.ideas.filter((i) => i.tag === "Watch out"))] : l.ideas;
 }
 
 export const LESSON_XP = 20;
 export const PERFECT_XP = 10;
 export const LESSONS = COURSE.flat();
+
+/** How many questions a lesson asks at a time. */
+export const PER_QUIZ = 5;
+/** The questions that suit someone's level, by their place in the lesson. */
+export const quizPool = (l: Lesson, know: Know): number[] =>
+  l.quiz.map((_, i) => i).filter((i) => l.expertFrom === undefined || (know === "pro" ? i >= l.expertFrom : i < l.expertFrom));
+/** How many they'll be asked. */
+export const quizSize = (l: Lesson, know: Know) => Math.min(PER_QUIZ, quizPool(l, know).length);
+/**
+ * Picks the questions for one sitting: up to two they got wrong before, then ones they've never seen,
+ * then the ones they saw longest ago. `asked` is in the order they saw them.
+ */
+export function quizFor(l: Lesson, know: Know, asked: number[], missed: number[], mix: <T>(a: T[]) => T[], fits: (q: Exercise) => boolean = () => true): number[] {
+  const pool = quizPool(l, know).filter((i) => fits(l.quiz[i]));
+  const again = missed.filter((i) => pool.includes(i)).slice(0, 2);
+  const fresh = mix(pool.filter((i) => !asked.includes(i) && !again.includes(i)));
+  const old = asked.filter((i) => pool.includes(i) && !again.includes(i));
+  return mix([...again, ...fresh, ...old].slice(0, PER_QUIZ));
+}
 /** Rough reading and quiz time. */
-export const minutesFor = (l: Lesson, know: Know = "new") => Math.ceil((pagesFor(l, know).length + l.quiz.length) / 2);
+export const minutesFor = (l: Lesson, know: Know = "new") => Math.ceil((pagesFor(l, know).length + quizSize(l, know)) / 2);

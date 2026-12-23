@@ -43,12 +43,18 @@ export type Save = {
   wallet: number;
   /** Quiz questions they got wrong, newest first. Kivo brings them up. */
   missed: Miss[];
+  /** Lesson id to the questions they have been asked, oldest first, so a retake starts with new ones. */
+  asked: Record<string, number[]>;
   /** Contests whose prize is already in the wallet. */
   paid: string[];
   log: { what: string; amount: number; day: string }[];
 };
 /** Remembers a wrong answer. */
-export const miss = (s: Save, m: Miss): Save => ({ ...s, missed: [m, ...s.missed.filter((x) => x.l !== m.l || x.q !== m.q)].slice(0, 12) });
+export const miss = (s: Save, m: Miss): Save => ({ ...s, missed: [m, ...s.missed.filter((x) => x.l !== m.l || x.q !== m.q)].slice(0, 40) });
+/** Forgets a wrong answer once they get it right on a later try. */
+export const fixed = (s: Save, m: Miss): Save => ({ ...s, missed: s.missed.filter((x) => x.l !== m.l || x.q !== m.q) });
+/** Remembers which questions a sitting used. */
+export const seen = (s: Save, l: string, qs: number[]): Save => ({ ...s, asked: { ...s.asked, [l]: [...(s.asked[l] ?? []).filter((q) => !qs.includes(q)), ...qs] } });
 /** Moves test dollars in or out, and writes it down. */
 export const move = (s: Save, what: string, amount: number): Save =>
   amount ? { ...s, wallet: s.wallet + amount, log: [{ what, amount, day: new Date().toISOString() }, ...s.log].slice(0, 30) } : s;
@@ -73,7 +79,7 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], paid: [], log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], asked: {}, paid: [], log: [] });
 /** Older saves are missing the newer parts. */
 const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };
@@ -105,6 +111,7 @@ export function merge(a: Save, b: Save): Save {
     stars: now.stars.map((n, i) => Math.max(n, old.stars[i] ?? 0)),
     lessons: [...new Set([...now.lessons, ...old.lessons])],
     badges: { ...now.badges, ...old.badges },
+    asked: Object.fromEntries([...new Set([...Object.keys(old.asked), ...Object.keys(now.asked)])].map((l) => [l, [...new Set([...(old.asked[l] ?? []), ...(now.asked[l] ?? [])])]])),
     perfect: Math.max(a.perfect, b.perfect),
     calls: Math.max(a.calls, b.calls),
     wins: Math.max(a.wins, b.wins),

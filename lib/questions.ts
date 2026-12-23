@@ -1,3 +1,7 @@
+import { COURSE, quizPool, type Know } from "./course.ts";
+import { CAMP } from "./lessons/camp.ts";
+import { WRONG } from "./roasts.ts";
+
 export type Question = {
   text: string;
   /** The first option is always the right one. The game shuffles them. */
@@ -665,6 +669,27 @@ export const STAGES: Stage[] = [
   { name: "Owning things", about: "NFTs, shops and certificates", overview: "What an NFT is on Sui, how a Kiosk keeps the creator's rules, and why some things should never be for sale.", questions: [55, 56, 57, 58, 59], seconds: 12 },
   { name: "AI with a wallet", about: "Agents, budgets and proof", overview: "What makes an AI an agent, how to give it money it can't misuse, and how to check what it did.", questions: [60, 61, 62, 63, 64], seconds: 12 },
 ];
+
+/** Lessons whose quizzes also feed battles. Links store the place in this list, so only add to the end. */
+const FED = [...CAMP.map((l) => l.id), ...COURSE.flat().filter((l) => l.expertFrom !== undefined).map((l) => l.id)];
+const lessonAt = (n: number) => COURSE.flat().find((l) => l.id === FED[Math.floor(n / 1000) - 1]);
+/** A battle question by number. Below 1000 it's in the list above. From there, 3007 is question 7 of the third lesson in FED. */
+export function questionAt(n: number): Question | undefined {
+  if (n < 1000) return QUESTIONS[n];
+  const l = lessonAt(n);
+  const q = l?.quiz[n % 1000];
+  if (!l || q?.kind !== "pick" || q.code) return undefined;
+  const line = (level: number) => WRONG[level][n % WRONG[level].length];
+  return { text: q.ask, options: q.options as Question["options"], why: q.why, source: l.source, roasts: [line(0), line(1), line(2)] };
+}
+/** What a level's battle can ask: its own list, and the choose-one questions of its lessons. */
+export const questionsFor = (stage: number, know: Know): number[] => {
+  const fed = COURSE[stage].flatMap((l) => {
+    const at = FED.indexOf(l.id);
+    return at < 0 || (l.expertFrom !== undefined && know !== "pro") ? [] : quizPool(l, know).map((i) => (at + 1) * 1000 + i).filter(questionAt);
+  });
+  return know === "pro" && COURSE[stage].some((l) => l.expertFrom !== undefined) ? fed : [...STAGES[stage].questions, ...fed];
+};
 
 export const BOSS = 5;
 /** The first level about code. */

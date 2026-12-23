@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HEARTS, oneOf, score, shuffle, type Answer, type Card } from "@/lib/game.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
-import { QUESTIONS } from "@/lib/questions.ts";
+import { questionAt } from "@/lib/questions.ts";
 import { RIGHT, TOO_SLOW } from "@/lib/roasts.ts";
 import { Avatar, FishPic, Icon, type Player } from "./bits.tsx";
 import { Quit } from "./Pop.tsx";
@@ -104,7 +104,7 @@ export function Battle(p: Props) {
 
   const n = p.cards.length;
   const card = p.cards[index];
-  const q = QUESTIONS[card.q];
+  const q = questionAt(card.q)!;
   const answer = answers[index] as Answer | undefined;
   const s = score(answers);
   const over = index === n - 1 || (p.hearts && s.hearts < 1);

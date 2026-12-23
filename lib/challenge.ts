@@ -3,7 +3,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFish, type Fish } from "./fish.ts";
 import { PER_RUN, score, type Answer } from "./game.ts";
-import { QUESTIONS } from "./questions.ts";
+import { questionAt } from "./questions.ts";
 
 export type Challenge = { questions: number[]; name: string; fish: Fish; points: number; right: number };
 
@@ -21,7 +21,7 @@ const cleanName = (v: unknown) =>
 
 function readQuestions(v: unknown): number[] | null {
   if (!Array.isArray(v) || v.length !== PER_RUN || new Set(v).size !== PER_RUN) return null;
-  return v.every((q) => Number.isInteger(q) && q >= 0 && q < QUESTIONS.length) ? v : null;
+  return v.every((q) => Number.isInteger(q) && q >= 0 && !!questionAt(q)) ? v : null;
 }
 
 /** Builds a challenge from what a player's page sent. The score is worked out here, not taken from the page. */

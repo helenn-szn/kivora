@@ -41,8 +41,8 @@ test("mistakes are remembered once each, newest first", () => {
   let s = load();
   for (const q of [1, 2, 1]) s = miss(s, { l: "a", q });
   assert.deepEqual(s.missed, [{ l: "a", q: 1 }, { l: "a", q: 2 }]);
-  for (let q = 0; q < 30; q++) s = miss(s, { l: "b", q });
-  assert.equal(s.missed.length, 12);
+  for (let q = 0; q < 60; q++) s = miss(s, { l: "b", q });
+  assert.equal(s.missed.length, 40);
 });
 
 test("the server: login, daily share, the backup model, and no key", async () => {

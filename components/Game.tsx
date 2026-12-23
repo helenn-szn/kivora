@@ -7,9 +7,9 @@ import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeI
 import { KIVO } from "@/lib/fish.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
-import { BOSS, QUESTIONS, STAGES } from "@/lib/questions.ts";
+import { BOSS, QUESTIONS, STAGES, questionsFor } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
-import { forget, join, load, meet, miss, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
+import { forget, join, load, meet, miss, fixed, seen, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
@@ -157,7 +157,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     play(330, 440);
     setView({ at: "battle", run: { ...run, id: Date.now() } });
   };
-  const dive = (stage: number) => begin({ stage, cards: deal(STAGES[stage].questions) });
+  const dive = (stage: number) => begin({ stage, cards: deal(questionsFor(stage, save.know)) });
 
   const learn = (stage: number, lesson: Lesson, call = false) => {
     if (call) wakeVoice();
@@ -395,10 +395,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         )}
         {view.at === "board" && (contests?.last ? <ContestBoard save={save} last={contests.last} onBack={() => setView({ at: "map" })} /> : <div className="home"><p className="mute center" role="status">Loading the board…</p><button className="btn" onClick={() => setView({ at: "map" })}>Back</button></div>)}
         {view.at === "lesson" && view.call && (
-          <LiveClass save={save} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
+          <LiveClass save={save} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} onFixed={(q) => update(fixed(last.current!, { l: view.lesson.id, q }))} onAsked={(qs) => update(seen(last.current!, view.lesson.id, qs))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
         {view.at === "lesson" && !view.call && (
-          <LessonView save={save} before={save.missed.filter((m) => m.l === view.lesson.id).map((m) => m.q)} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
+          <LessonView save={save} before={save.missed.filter((m) => m.l === view.lesson.id).map((m) => m.q)} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} onFixed={(q) => update(fixed(last.current!, { l: view.lesson.id, q }))} onAsked={(qs) => update(seen(last.current!, view.lesson.id, qs))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
         )}
         {view.at === "learned" && (
           <section className="mid res">

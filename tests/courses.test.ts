@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KNOW, LESSONS, pagesFor } from "../lib/course.ts";
 import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, nextCourse, pathFor, placeIn, restFor, settle, stageOpen, type Course } from "../lib/courses.ts";
+import { YEARS } from "../lib/lessons/camp.ts";
 import { DEEP } from "../lib/lessons/deep.ts";
+import { EXPERT } from "../lib/lessons/expert.ts";
 import { STAGES } from "../lib/questions.ts";
 import { join, load, type Save } from "../lib/save.ts";
 
@@ -47,7 +49,9 @@ test("what you know decides what you get", () => {
   for (const l of LESSONS) for (const k of KNOW) assert.ok(pagesFor(l, k.id).length >= 3, l.id);
   // Examples are real cases, so everyone gets them, and none of them is "like a" something.
   for (const p of LESSONS.flatMap((l) => l.ideas)) assert.doesNotMatch(p.example ?? "", /^(like|picture) /i, p.title);
-  assert.ok(Object.keys(DEEP).every((id) => LESSONS.some((l) => l.id === id)));
+  assert.ok([...Object.keys(DEEP), ...Object.keys(EXPERT)].every((id) => LESSONS.some((l) => l.id === id)));
+  // Every lesson on the Expert path has its own pages and questions.
+  for (const l of pathFor("pro").flatMap((x) => lessonsIn(x, "pro"))) assert.ok(EXPERT[l.id] && l.expertFrom && l.quiz.length - l.expertFrom >= 8, l.id);
   assert.equal(nextCourse({ ...load(), know: "pro" })?.id, "move");
   assert.equal(placeIn({ ...load(), know: "some" }, c).lesson?.id, "what-is-sui");
 });
@@ -58,10 +62,11 @@ test("days count down and stop at zero", () => {
   assert.equal(daysLeft(start, Date.parse("2026-03-01T00:00:00.000Z")), 0);
 });
 
-test("Basecamp is free, with one lesson a year", () => {
+test("Basecamp is free, with its own lessons for each year", () => {
   const c = COURSES.find((x) => x.id === "camp")!;
   assert.equal(dealFor(load(), c), "free");
-  assert.deepEqual(lessonsIn(c, "pro").map((l) => l.title), ["Paris 2024", "Dubai 2025", "Singapore 2026"]);
+  assert.deepEqual(YEARS.map((y) => lessonsIn(c, "pro").filter((l) => l.picture === y.picture).length), [3, 3, 6]);
+  assert.ok(lessonsIn(c, "new").filter((l) => l.picture === "singapore").every((l) => l.quiz.length >= 20));
   assert.equal(settle(done(load(), c)).wallet, load().wallet);
 });
 

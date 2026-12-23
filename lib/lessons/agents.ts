@@ -54,7 +54,7 @@ export const AGENTS: Lesson[] = [
       { title: "\"It says it did it\"", text: "An agent tells you the job is done. How do you know? Most agents keep a log, but whoever runs the agent also controls that log, and could change it." },
       { title: "Testimony isn't evidence", text: "At Basecamp 2026, Sui's Evan Cheng called those logs testimony. A witness tells you what happened. Evidence lets you see for yourself.", example: "\"I paid 3 USDC for the data\" is testimony. A transaction on Sui that shows 3 USDC leaving the vault is evidence." },
       { title: "What Sui adds", text: "A payment on Sui is recorded where nobody can quietly edit it: who paid, how much and when. It can't show what an agent was thinking. It can show what it did." },
-      { title: "When rules catch a cheat", text: "In one live test, agents bid in a sealed auction where each could bid once. One tried to bid again, and the second bid was blocked. Nobody had to be watching." },
+      { title: "When rules catch a cheat", text: "At Basecamp 2026, Sui's team showed Rooms, where agents with different owners meet under one set of rules. In the demo they bid in a sealed auction. One tried to bid again, and the second bid was blocked. Nobody had to be watching." },
       { title: "What to hand over", tag: "Watch out", text: "Good first jobs are small, easy to check and easy to undo. Never give an agent your recovery phrase, or anything you couldn't bear to lose. If you can't check the result, don't hand over the job." },
     ],
     quiz: [
