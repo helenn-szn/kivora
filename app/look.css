@@ -1,6 +1,6 @@
 /* The finish on top of globals.css: type, shape and light.
    One idea: every course is a lit stage, and the page around it stays quiet. */
-:root{--bg:#fff;--ink:#090c18;--mute:#5b6275;--mid:#3d4458;--line:#e7e9f0;--soft:#f3f4f8;--well:#eceef4;--card:#f5f6fa;--sea:#1b46f5;--deep:#1233c4;--up:none;--night:#070b1c;--r1:28px;--r2:20px}
+:root{--bg:#fff;--ink:#090c18;--mute:#4b5472;--mid:#333b56;--line:#dfe5f5;--soft:#f3f4f8;--well:#eceef4;--card:#fff;--sea:#1b46f5;--deep:#1233c4;--up:0 1px 2px #1a2f8a14,0 14px 30px -18px #1a2f8a40;--night:#070b1c;--r1:28px;--r2:20px}
 body{font-family:"Mona Sans Variable","Mona Sans",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you strong,.amount,.event b,.event strong{font-stretch:112%;letter-spacing:-.032em;font-weight:640}
 .brand{font-weight:720;letter-spacing:-.04em}
@@ -71,10 +71,26 @@ h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you stron
 .cpage{padding:16px 24px 0 0}.ctop2{border-radius:var(--r1);padding:28px 40px 40px}.ctop2.lit{min-height:480px}.lit .cin{max-width:none}.lit:is(.hero,.ctop2) .a-walrus .mark{height:82%;top:auto;bottom:0;left:24%}.lit:is(.hero,.ctop2) .a-seal .mark{width:40%;left:20%;top:34%}.ctop2 h1{font-size:60px}.ctop2.lit::before{background:linear-gradient(90deg,var(--g) 27%,color-mix(in srgb,var(--g) 60%,#0000) 44%,#0000 66%),linear-gradient(180deg,#0000 66%,color-mix(in srgb,var(--g) 85%,#0000))}.ctop2 .cin>p{max-width:23em}
 .split .pay{margin-top:58px}
 }
-[data-look=dark]{color-scheme:dark;--bg:#070a16;--ink:#f3f5fd;--mute:#98a1bd;--mid:#c3cadf;--line:#ffffff17;--soft:#141a2f;--well:#1b2240;--card:#10152a;--hi:#1a2858;--hiink:#b9caff;--deep:#9db5ff}
-[data-look=dark] :is(.btn.light,.cfoot b,.cwords b,.btn.ink){color:#090c18}[data-look=dark] :is(.askbtn,.handup,.btn.ink){background:#fff;color:#090c18}
 
 /* Rooms with a coloured floor keep white cards. Boxes inside any card sit one shade deeper. */
 .klass,.arena,.lesson{--card:#fff}.card,.fold,.kboard,.ktalk{--soft:#eceef5}.klass :is(.kboard,.ktalk),.lesson .card{--soft:#f1f3f9}.asking footer{background:var(--bg)}
 .vault .seal:not(.shut){background:var(--bg)}
 .ctop2 .btn.go{background:#fff;color:#090c18;box-shadow:none}.ctop2 .amount.purse{font-size:76px;color:#fff;line-height:1;margin-top:4px}.seg button{letter-spacing:-.01em}
+
+/* The room itself: blue light from above, falling over the four soft stripes */
+body{background:#e2e9ff}body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#ffffff00 0,#ffffff42 25%),radial-gradient(60% 420px at 70% 0,#7fa4ff,#7fa4ff00),linear-gradient(180deg,#a5bfff 0,#ccd9ff 320px,#e2e9ff 780px)}
+.i3{display:block;width:30px;height:30px;flex:none;object-fit:contain}.i3 svg{display:block;width:100%!important;height:100%!important}
+.streak{gap:7px;font-weight:640}.streak .i3{width:26px;height:26px}.pill .i3{width:24px;height:24px}.cash{display:grid;place-items:center;width:48px;height:48px;padding:0;background:#fff}.cash .i3{width:29px;height:29px}
+.setting button{gap:16px}.setting .i3{width:40px;height:40px;flex:none!important}.phone{background:#dcf7e6;width:50px;height:50px}.phone .i3{width:31px;height:31px}.vault .seal,.vault .shut{background:none!important;width:104px;height:104px}.vault .i3{width:104px;height:104px}.vault .seal:not(.shut) .i3{filter:grayscale(.85) opacity(.75)}
+.more{font-weight:620;color:var(--deep)}.tiles div+div{border-color:#8ea6e659}.tabs,.seg{--well:#dde5fb}.askbtn{background:var(--ink)}
+.cols .tiles,.under .tiles{background:#ffffffb8;border-radius:var(--r2);padding:16px 4px}
+.idcard+.ask{background:none}.klass{background:none!important}
+.dock{inset:auto 12px calc(10px + env(safe-area-inset-bottom));border:0;border-radius:26px;padding:6px 8px;background:#0a1650eb;box-shadow:0 14px 30px -8px #0a165080,inset 0 1px #ffffff26}.dock nav button{color:#b9c6f5;font-size:12px;border-radius:20px;gap:2px;min-height:56px}.dock .i3{width:29px;height:29px}.dock [aria-current]{color:#fff!important;background:#ffffff1f}.home{padding-bottom:130px}
+@media(min-width:960px){
+.side-nav{inset:14px auto 14px 14px;border-radius:var(--r1);width:232px;color:#fff;background:repeating-linear-gradient(90deg,#fff0 0,#ffffff0d 25%),radial-gradient(120% 40% at 60% 0,#4d7dff,#4d7dff00),linear-gradient(180deg,#1b45e6,#081a80 70%);box-shadow:0 24px 44px -24px #0a1c8ecc}
+.side-nav nav{gap:6px}.side-nav nav button{color:#d3dcff;min-height:52px;font-size:16px;font-weight:580}.side-nav nav button:hover,.whoami:hover{background:#ffffff1a}.side-nav [aria-current]{background:#ffffff2e!important;color:#fff!important;box-shadow:inset 0 1px #ffffff2e}.whoami{border-radius:999px}.whoami small{color:#c3ceff}
+.frame{padding-left:260px}.home{padding-bottom:64px}.cpage{padding-top:14px}.under .tiles{padding:14px 6px}
+}
+.num,.how b{background:var(--hi);color:var(--hiink)}.num.on{background:var(--sea);color:#fff}.num.ok{background:#d9f3e1}.mapbtn{background:#fff!important}
+@media(max-width:560px){.setting button{padding:14px 0}.setting .i3{width:36px;height:36px}}
+.asking{background:repeating-linear-gradient(90deg,#fff0 0,#ffffff42 25%),linear-gradient(180deg,#b9cdff,#e2e9ff 60%)}

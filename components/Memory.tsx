@@ -5,7 +5,7 @@ import { behind, keep, memoryOf, tuck, unlearn, unlock, unpack, type Locked, typ
 import { kit, shortAddress } from "@/lib/sui.ts";
 import { KEPT_DAYS, lockedFile, open } from "@/lib/vault.ts";
 import { ConnectWallet } from "./Connect.tsx";
-import { Icon } from "./bits.tsx";
+import { Icon, Icon3 } from "./bits.tsx";
 
 type Props = { player: string; locked?: Locked; /** The new place of the locked copy, or an empty one when it's off. */ onLocked: (l: Locked) => void; onBack: () => void };
 const when = (d: string | number) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -108,7 +108,7 @@ function Lock({ player, locked, mind, onLocked, onChange }: Props & { mind: Mind
   const wrong = closed && account && account.address !== locked!.address;
   return (
     <section className="card claim vault">
-      <span className={`seal ${on ? "shut" : ""}`}><Icon name="lock" /></span>
+      <span className={`seal ${on ? "shut" : ""}`}><Icon3 name="lock" /></span>
       <div>
         <h2>{closed ? "Open your memory" : on ? "Locked with your wallet" : "Lock it with your wallet"}</h2>
         <p>

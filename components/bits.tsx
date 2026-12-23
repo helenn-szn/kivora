@@ -53,6 +53,12 @@ export const Icon = ({ name, color = "currentColor" }: { name: keyof typeof PATH
   </svg>
 );
 
+/** The 3D icons in public/icons, for menus and headings. The scenes that made them are in art/icons.py. */
+export const Icon3 = ({ name }: { name: "home" | "cap" | "bolt" | "bars" | "wallet" | "flame" | "lock" | "bell" | "mic" }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img className="i3" src={`/icons/${name}.webp`} alt="" width={160} height={160} />
+);
+
 export const Stars = ({ n }: { n: number }) => (
   <div className="stars" role="img" aria-label={`${n} of 3 stars`}>
     {[0, 1, 2].map((i) => (

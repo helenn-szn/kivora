@@ -4,7 +4,7 @@ import { lessonsAt, minutesFor, quizSize, type Know, type Lesson } from "@/lib/c
 import { KIVO } from "@/lib/fish.ts";
 import { courseOf, stageOpen as isOpen, type Course } from "@/lib/courses.ts";
 import { STAGES } from "@/lib/questions.ts";
-import { FishPic, Icon, Stars } from "./bits.tsx";
+import { FishPic, Icon, Icon3, Stars } from "./bits.tsx";
 import { Pop } from "./Pop.tsx";
 
 export type Progress = {
@@ -133,7 +133,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
                 <span className={done ? "num ok" : p.next === l.id ? "num on" : "num"}>{done ? <Icon name="tick" color="#157a3e" /> : can ? i + 1 : <Icon name="lock" color="#7b83a0" />}</span>
                 <span><strong>{l.title}</strong><small>{l.goal}</small>{p.free === l.id && <em className="free">Free preview</em>}<small className="meta">{minutesFor(l, p.know)} min, {quizSize(l, p.know)} quiz questions</small></span>
               </button>
-              {can && <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => onCall(stage, l)}><Icon name="mic" /></button>}
+              {can && <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => onCall(stage, l)}><Icon3 name="mic" /></button>}
             </li>
           );
         })}

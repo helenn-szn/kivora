@@ -9,7 +9,7 @@ import { BOSS, STAGES } from "@/lib/questions.ts";
 import { LEVELS } from "@/lib/roasts.ts";
 import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
-import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
 import { Art } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
@@ -53,8 +53,8 @@ export function Home(p: Props) {
     <div className={`home t-${tab}`}>
       <header className="head">
         <h1>{TITLES[tab] || `Hi, ${save.name.trim() || "you"}`}</h1>
-        <span className="streak"><Icon name="flame" color="#f0541e" />{streak}<span className="sr"> days in a row</span></span>
-        <button className="cash" aria-label="Wallet" onClick={p.onWallet}><Icon name="wallet" /></button>
+        <span className="streak"><Icon3 name="flame" />{streak}<span className="sr"> days in a row</span></span>
+        <button className="cash" aria-label="Wallet" onClick={p.onWallet}><Icon3 name="wallet" /></button>
         <button className="mebtn" aria-label="Edit your player" onClick={p.onPlayer}><Avatar player={save} /></button>
       </header>
 
@@ -107,9 +107,9 @@ export function Home(p: Props) {
             <div><b>{save.wins}</b>friends beaten</div>
           </section>
           <section className="card setting">
-            <button onClick={p.onSound} role="switch" aria-checked={save.sound}><span><strong>Sounds</strong><small>Beeps, buzzers and victory notes</small></span><i className="sw" /></button>
-            <button onClick={p.onPlayer}><span><strong>Kivo&apos;s mood: {LEVELS[save.level]}</strong><small>Change how rude he is, your name and your picture</small></span><Icon name="right" /></button>
-            <button onClick={p.onMemory}><span><strong>What Kivo remembers</strong><small>{save.memory?.blob ? "Locked with your wallet, on Walrus" : "See it, clear it, or lock it with your wallet"}</small></span><Icon name="right" /></button>
+            <button onClick={p.onSound} role="switch" aria-checked={save.sound}><Icon3 name="bell" /><span><strong>Sounds</strong><small>Beeps, buzzers and victory notes</small></span><i className="sw" /></button>
+            <button onClick={p.onPlayer}><span className="i3"><FishPic fish={KIVO} mood={save.level ? "shout" : "flat"} /></span><span><strong>Kivo&apos;s mood: {LEVELS[save.level]}</strong><small>Change how rude he is, your name and your picture</small></span><Icon name="right" /></button>
+            <button onClick={p.onMemory}><Icon3 name="lock" /><span><strong>What Kivo remembers</strong><small>{save.memory?.blob ? "Locked with your wallet, on Walrus" : "See it, clear it, or lock it with your wallet"}</small></span><Icon name="right" /></button>
           </section>
           </div>
           <BadgeCard save={save} />

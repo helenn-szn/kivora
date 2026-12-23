@@ -8,7 +8,7 @@ import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
@@ -318,7 +318,7 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
                     <span className={done ? "num ok" : "num on"}>{done ? <Icon name="tick" color="#157a3e" /> : i + 1}</span>
                     <span><strong>{l.title}</strong><small>{l.goal}</small><small className="meta">{minutesFor(l, save.know)} min, {quizSize(l, save.know)} questions</small></span>
                   </button>
-                  <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="mic" /></button>
+                  <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon3 name="mic" /></button>
                 </li>
               );
             })}

@@ -15,7 +15,7 @@ import { forget, join, load, meet, miss, fixed, seen, move, playedToday, store, 
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
-import { Avatar, FishPic, Icon, Stars, type Player } from "./bits.tsx";
+import { Avatar, FishPic, Icon, Icon3, Stars, type Player } from "./bits.tsx";
 import { Ask } from "./Ask.tsx";
 import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
@@ -326,7 +326,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             <span className="xp"><i style={{ width: `${rankProgress(save.xp)}%` }} /></span>
           </span>
         </button>
-        <span className="pill"><Icon name="flame" color="#ffd33d" />{streak} {streak === 1 ? "day" : "days"}</span>
+        <span className="pill"><Icon3 name="flame" />{streak} {streak === 1 ? "day" : "days"}</span>
         <button className="ico" aria-label={save.sound ? "Turn sound off" : "Turn sound on"} onClick={() => update({ ...save, sound: !save.sound })}>
           <Icon name={save.sound ? "soundOn" : "soundOff"} />
         </button>
