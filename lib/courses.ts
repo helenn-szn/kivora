@@ -2,15 +2,26 @@
 import { lessonsAt, minutesFor, type Know, type Lesson } from "./course.ts";
 import { move, type Save } from "./save.ts";
 
-export type Course = { id: string; name: string; about: string; tag: string; stages: number[]; /** Colours, from globals.css. */ look: string };
+export type Course = { id: string; name: string; about: string; tag: string; stages: number[]; /** Colours, from globals.css. */ look: string; /** No deposit, and every lesson open from the start. */ free?: boolean };
 
 export const COURSES: Course[] = [
-  { id: "zero", name: "Sui from zero", about: "What Sui is, how it works, and how to use a wallet without losing it.", tag: "Start here", stages: [0, 1], look: "k1" },
-  { id: "files", name: "Files and secrets", about: "Store big files on Walrus, and lock them with Seal.", tag: "Next step", stages: [2, 3], look: "k2" },
-  { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Kivo waits at the end.", tag: "Next step", stages: [4, 5], look: "k3" },
-  { id: "move", name: "Write Sui code", about: "Read real code, fix it, and publish it safely.", tag: "For builders", stages: [6, 7], look: "k4" },
-  { id: "camp", name: "Sui Basecamp", about: "Paris, Dubai, Singapore. What was promised, and what came true.", tag: "2024 to 2026", stages: [8], look: "k5" },
+  { id: "zero", name: "Sui from zero", about: "What Sui is, how it works, and how to use a wallet without losing it.", tag: "The basics", stages: [0, 1], look: "k1" },
+  { id: "walrus", name: "Walrus", about: "Where big files go, what storing them costs, and who can see them.", tag: "Storage", stages: [2], look: "k2" },
+  { id: "seal", name: "Seal", about: "Lock a file so only the right people can open it.", tag: "Secrets", stages: [3], look: "k4" },
+  { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Kivo waits at the end.", tag: "Using Sui", stages: [4, 5], look: "k3" },
+  { id: "move", name: "Write Sui code", about: "Read real code, fix it, and publish it safely.", tag: "For builders", stages: [6, 7], look: "k1" },
+  { id: "camp", name: "Sui Basecamp", about: "Every one so far: what was promised, and what came true.", tag: "Free course", stages: [8], look: "k5", free: true },
 ];
+
+/** What to take, and in what order, for how much they know. */
+const PATHS: Record<Know, string[]> = {
+  new: ["zero", "walrus", "seal", "money"],
+  some: ["zero", "money", "walrus", "seal"],
+  pro: ["move", "seal", "walrus", "money"],
+};
+export const pathFor = (know: Know): Course[] => PATHS[know].map((id) => COURSES.find((c) => c.id === id)!);
+/** Everything that isn't on their path. */
+export const restFor = (know: Know): Course[] => COURSES.filter((c) => !PATHS[know].includes(c.id));
 
 export const courseOf = (stage: number) => COURSES.find((c) => c.stages.includes(stage))!;
 export const lessonsIn = (c: Course, know: Know): Lesson[] => c.stages.flatMap((s) => lessonsAt(s, know));
@@ -28,10 +39,10 @@ export function placeIn(s: Save, c: Course) {
 }
 /** The first lesson of every course is a free preview. */
 export const freeLesson = (c: Course, know: Know) => lessonsAt(c.stages[0], know)[0];
-/** The course to show first: the one they're on, or the best fit for what they know. */
+/** The course to show first: the one they're on, or the next on their path. */
 export const nextCourse = (s: Save): Course | undefined => {
-  const open = COURSES.filter((c) => !finished(s, c));
-  return open.find((c) => c.id === s.course) ?? (s.know === "pro" ? open.find((c) => c.id === "move") : undefined) ?? open[0];
+  const open = [...pathFor(s.know), ...restFor(s.know)].filter((c) => !finished(s, c));
+  return open.find((c) => c.id === s.course) ?? open[0];
 };
 
 // The commitment: money put down after the free lesson, and returned for finishing in time.
@@ -39,9 +50,9 @@ export const STAKE = 20;
 export const DAYS = 14;
 const DAY = 86400000;
 export const daysLeft = (since: string, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(since) + DAYS * DAY - now) / DAY));
-export type Deal = "none" | "on" | "back" | "lost";
+export type Deal = "free" | "none" | "on" | "back" | "lost";
 export const dealFor = (s: Save, c: Course): Deal =>
-  !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : daysLeft(s.deposits[c.id]) ? "on" : "lost";
+  c.free ? "free" : !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : daysLeft(s.deposits[c.id]) ? "on" : "lost";
 /** Money still waiting on a finished course. */
 export const atStake = (s: Save) => COURSES.filter((c) => dealFor(s, c) === "on").length * STAKE;
 export const commit = (s: Save, c: Course): Save => ({ ...move(s, `Put down for ${c.name}`, -STAKE), course: c.id, deposits: { ...s.deposits, [c.id]: new Date().toISOString() } });

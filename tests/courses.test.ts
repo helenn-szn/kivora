@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KNOW, LESSONS, pagesFor } from "../lib/course.ts";
-import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, nextCourse, placeIn, settle, stageOpen, type Course } from "../lib/courses.ts";
+import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, nextCourse, pathFor, placeIn, restFor, settle, stageOpen, type Course } from "../lib/courses.ts";
 import { DEEP } from "../lib/lessons/deep.ts";
 import { STAGES } from "../lib/questions.ts";
-import { load, type Save } from "../lib/save.ts";
+import { join, load, type Save } from "../lib/save.ts";
 
 test("every level belongs to exactly one course", () => {
   assert.deepEqual(COURSES.flatMap((c) => c.stages).sort((a, b) => a - b), STAGES.map((_, i) => i));
@@ -55,4 +55,23 @@ test("days count down and stop at zero", () => {
   const start = "2026-01-01T00:00:00.000Z";
   assert.equal(daysLeft(start, Date.parse(start)), DAYS);
   assert.equal(daysLeft(start, Date.parse("2026-03-01T00:00:00.000Z")), 0);
+});
+
+test("Basecamp is free, with one lesson a year", () => {
+  const c = COURSES.find((x) => x.id === "camp")!;
+  assert.equal(dealFor(load(), c), "free");
+  assert.deepEqual(lessonsIn(c, "pro").map((l) => l.title), ["Paris 2024", "Dubai 2025", "Singapore 2026"]);
+  assert.equal(settle(done(load(), c)).wallet, load().wallet);
+});
+
+test("whoever paid for Files and secrets keeps Walrus and Seal, for one deposit", () => {
+  const [walrus, seal] = ["walrus", "seal"].map((id) => COURSES.find((c) => c.id === id)!);
+  const s = join(load(), "me", { deposits: { files: new Date().toISOString() }, course: "files" });
+  assert.deepEqual([dealFor(s, walrus), dealFor(s, seal), atStake(s), s.course], ["on", "back", STAKE, "walrus"]);
+});
+
+test("each level gets its own path, and can still reach every course", () => {
+  assert.deepEqual(KNOW.map((k) => pathFor(k.id)[0].id), ["zero", "zero", "move"]);
+  assert.equal(new Set(KNOW.map((k) => pathFor(k.id).map((c) => c.id).join())).size, 3);
+  for (const k of KNOW) assert.equal(new Set([...pathFor(k.id), ...restFor(k.id)]).size, COURSES.length);
 });

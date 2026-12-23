@@ -1,20 +1,8 @@
 "use client";
-import { createDAppKit, DAppKitProvider, useCurrentAccount, useCurrentClient, useDAppKit, useWallets } from "@mysten/dapp-kit-react";
-import { SuiGrpcClient } from "@mysten/sui/grpc";
+import { DAppKitProvider, useCurrentAccount, useCurrentClient, useDAppKit, useWallets } from "@mysten/dapp-kit-react";
 import { useEffect, useState } from "react";
+import { kit, shortAddress } from "@/lib/sui.ts";
 import { Icon } from "./bits.tsx";
-
-// Testnet only for now. Mainnet joins this list when there's something of ours on it.
-const kit = createDAppKit({
-  networks: ["testnet"],
-  createClient: (network) => new SuiGrpcClient({ network, baseUrl: "https://fullnode.testnet.sui.io:443" }),
-  slushWalletConfig: { appName: "Kivora" },
-});
-declare module "@mysten/dapp-kit-react" {
-  interface Register {
-    dAppKit: typeof kit;
-  }
-}
 
 /** The player's own wallet on Sui's practice network. Loaded in the browser only, because that's where wallets live. */
 export default function SuiWallet() {
@@ -94,7 +82,7 @@ function Connected({ address }: { address: string }) {
     <>
       <div className="suib">
         <strong>{sui === null ? "…" : sui.toLocaleString("en", { maximumFractionDigits: 3 })} SUI</strong>
-        <button className="chip" onClick={copy} aria-label={`Copy your address, ${address}`}>{address.slice(0, 6)}…{address.slice(-4)}</button>
+        <button className="chip" onClick={copy} aria-label={`Copy your address, ${address}`}>{shortAddress(address)}</button>
       </div>
       {problem && <p className="err" role="alert">{problem}</p>}
       <a className="btn" href="https://faucet.sui.io/" target="_blank" rel="noreferrer" onClick={copy}>Get free test SUI</a>

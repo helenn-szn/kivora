@@ -10,13 +10,13 @@ Built for CLAY Hackathon III.
 
 - **The main course:** 19 lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
 - **Write Sui code:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
-- **Sui Basecamp:** 6 lessons on every Basecamp so far (Paris 2024, Dubai 2025, Singapore 2026): what was promised, and what came true
+- **Sui Basecamp:** a free course with one lesson for each year: Paris 2024, Dubai 2025 and Singapore 2026
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
 - **Three skill levels:** new, some crypto, or builder. They change which lessons and pages you get
 - **Surprise contests:** they drop at random for one hour, free to enter, with test-dollar prizes for the top three. A podium under Battle shows the week's winners. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`), so the app never holds an answer
-- **Sign up:** email and password, with a username nobody else has. Progress follows you to any device
+- **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
 - **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Calls with Kivo:** he teaches the lesson out loud with captions, then asks questions. Answer by speaking or tapping
 - **Battles:** a timed battle ends each level, with a boss fight in the final

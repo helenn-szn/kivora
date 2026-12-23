@@ -72,6 +72,13 @@ const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, star
 /** Older saves are missing the newer parts. */
 const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };
+  // "Files and secrets" became two courses. Whoever paid for it keeps both.
+  if (s.deposits.files) {
+    const { files, ...rest } = s.deposits;
+    s.deposits = { ...rest, walrus: files, seal: files };
+    s.refunds = [...s.refunds.filter((x) => x !== "files"), ...(s.refunds.includes("files") ? ["walrus", "seal"] : ["seal"])];
+  }
+  if (s.course === "files") s.course = "walrus";
   return { ...s, stars: fixStars(s.stars) };
 };
 

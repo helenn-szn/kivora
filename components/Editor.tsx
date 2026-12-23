@@ -107,9 +107,9 @@ export function Editor(p: Props) {
         {problem ? <p className="err" role="alert">{problem}</p> : <p className="mute">Your picture stays on this device. Battle links show your fish.</p>}
         {p.know && (
           <div>
-            <span className="f">How much do you know?</span>
-            <div className="seg" role="group" aria-label="How much do you know?">
-              {(["new", "some", "pro"] as const).map((k, i) => <button key={k} aria-pressed={p.know === k} onClick={() => p.onKnow?.(k)}>{["New", "Some", "A lot"][i]}</button>)}
+            <span className="f">Your level</span>
+            <div className="seg" role="group" aria-label="Your level">
+              {(["new", "some", "pro"] as const).map((k, i) => <button key={k} aria-pressed={p.know === k} onClick={() => p.onKnow?.(k)}>{["Beginner", "Intermediate", "Expert"][i]}</button>)}
             </div>
           </div>
         )}

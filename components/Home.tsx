@@ -1,6 +1,7 @@
 "use client";
-import { COURSES, DAYS, STAKE, atStake, daysLeft, dealFor, doneIn, freeLesson, lessonsIn, minutesIn, nextCourse, placeIn, type Course } from "@/lib/courses.ts";
+import { COURSES, DAYS, STAKE, atStake, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
 import type { Contests } from "@/lib/contest.ts";
+import { KNOW } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
 import { BOSS, STAGES } from "@/lib/questions.ts";
@@ -8,6 +9,7 @@ import { LEVELS } from "@/lib/roasts.ts";
 import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Scene } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
 import { Leaders } from "./Podium.tsx";
 import { Dock } from "./Side.tsx";
@@ -55,8 +57,11 @@ export function Home(p: Props) {
 
       {tab === "courses" && (
         <>
-          <p className="mute lead">The first lesson of every course is free. After that it&apos;s ${STAKE}, and you get it back when you finish in {DAYS} days.</p>
-          <div className="cgrid">{COURSES.map((c) => <CourseCard key={c.id} course={c} save={save} onOpen={() => p.onCourse(c)} />)}</div>
+          <p className="mute lead">The first lesson of every course is free. After that it&apos;s ${STAKE}, and you get it back when you finish in {DAYS} days. Sui Basecamp is free all the way through.</p>
+          <div className="ohead"><h2>Your path</h2><button className="more" onClick={p.onPlayer}>{KNOW.find((k) => k.id === save.know)!.name}</button></div>
+          <div className="cgrid four">{pathFor(save.know).map((c, i) => <CourseCard key={c.id} course={c} save={save} step={i + 1} onOpen={() => p.onCourse(c)} />)}</div>
+          <div className="ohead"><h2>More courses</h2></div>
+          <div className="cgrid">{restFor(save.know).map((c) => <CourseCard key={c.id} course={c} save={save} onOpen={() => p.onCourse(c)} />)}</div>
         </>
       )}
 
@@ -119,7 +124,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
   const free = c && freeLesson(c, save.know);
   const tried = free && save.lessons.includes(free.id);
   const call = save.mode === "call";
-  const camp = COURSES[COURSES.length - 1];
+  const camp = COURSES.find((x) => x.id === "camp")!;
   const says = brokenLink
     ? "That battle link is broken. Or somebody tried to cheat. I respect it."
     : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : save.xp ? "Oh. You again. Good. Sit." : "First lesson's on me. Don't make it weird.";
@@ -133,7 +138,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
           <><small>All done</small><h2>You finished every course</h2><div className="cta"><button className="btn light" onClick={() => onTab("battle")}>Go and win something</button></div></>
         ) : (
           <>
-            <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "none" ? tried ? `$${STAKE} to unlock` : "Free lesson" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : "Time's up"}</span>}</div>
+            <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "free" ? "Free course" : deal === "none" ? tried ? `$${STAKE} to unlock` : "Free lesson" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : "Time's up"}</span>}</div>
             <h2>{deal === "none" ? (tried ? "Liked it? Keep going" : free.title) : place.lesson?.title ?? `Battle: ${STAGES[place.stage].name}`}</h2>
             <div className="hprog"><div className="meter"><i style={{ width: `${(doneIn(save, c) / total) * 100}%` }} /></div><span>{doneIn(save, c)} of {total} lessons</span></div>
             {deal === "none" && tried ? (
@@ -165,7 +170,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
       </div>
       <div className="ohead"><h2>All courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
       <div className="rail">
-        {COURSES.slice(0, -1).map((x) => (
+        {[...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp).map((x) => (
           <button key={x.id} className={`mini ${x.look}`} onClick={() => onCourse(x)}><small>{x.tag}</small><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
         ))}
       </div>
@@ -173,16 +178,18 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
   );
 }
 
-function CourseCard({ course: c, save, onOpen }: { course: Course; save: Save; onOpen: () => void }) {
+function CourseCard({ course: c, save, step, onOpen }: { course: Course; save: Save; /** Where it comes on their path. */ step?: number; onOpen: () => void }) {
   const n = lessonsIn(c, save.know).length;
   const deal = dealFor(save, c);
   const tried = save.lessons.includes(freeLesson(c, save.know).id);
+  const all = finished(save, c);
   return (
-    <button className={`ccard ${c.look}`} onClick={onOpen}>
-      <span className="ctag">{deal === "back" ? "Finished" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : c.tag}</span>
+    <button className={`ccard ${c.look} ${c.free ? "art" : ""}`} onClick={onOpen}>
+      {c.free && <i className="strip">{lessonsIn(c, save.know).map((l) => <Scene key={l.id} name={l.picture} />)}</i>}
+      <span className="ctag">{deal === "back" ? "Finished" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : step === 1 ? "Start here" : step ? `Step ${step}` : c.tag}</span>
       <strong>{c.name}</strong>
       <span>{c.about}</span>
-      <span className="cfoot"><span>{deal === "none" ? `${n} lessons, ${minutesIn(c, save.know)} min` : `${doneIn(save, c)} of ${n} lessons`}</span><b>{deal === "back" ? "Done" : deal !== "none" ? "Continue" : tried ? "Unlock" : "Try free"}</b></span>
+      <span className="cfoot"><span>{deal === "none" || (deal === "free" && !doneIn(save, c)) ? `${n} lessons, ${minutesIn(c, save.know)} min` : `${doneIn(save, c)} of ${n} lessons`}</span><b>{deal === "free" ? (all ? "Done" : doneIn(save, c) ? "Continue" : "Start") : deal === "back" ? "Done" : deal !== "none" ? "Continue" : tried ? "Unlock" : "Try free"}</b></span>
     </button>
   );
 }

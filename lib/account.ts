@@ -7,13 +7,13 @@ const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemz
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_SRqvRiSMwPWbvoe03dFX-g_XWfKtbpm";
 export const db = createClient(URL, KEY);
 
-export type User = { id: string; email: string };
+export type User = { id: string; email: string; /** Set for players who log in with a Sui wallet. */ wallet?: string };
 const OFFLINE = "Couldn't reach Kivora. Check your internet and try again.";
 
 /** Calls back with who is logged in, now and whenever it changes. */
 export function watchUser(tell: (u: User | null) => void) {
   // Supabase asks that nothing else is called from inside this callback, hence the timeout.
-  const { data } = db.auth.onAuthStateChange((_, s) => void setTimeout(() => tell(s ? { id: s.user.id, email: s.user.email ?? "" } : null)));
+  const { data } = db.auth.onAuthStateChange((_, s) => void setTimeout(() => tell(s ? { id: s.user.id, email: s.user.email ?? "", wallet: s.user.app_metadata?.wallet } : null)));
   return () => data.subscription.unsubscribe();
 }
 
@@ -43,6 +43,23 @@ export async function logIn(email: string, password: string): Promise<string> {
 }
 export async function withGoogle(): Promise<string> {
   const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
+  return error ? say(error) : "";
+}
+const askWallet = (body: object) =>
+  fetch(`${URL}/functions/v1/wallet-login`, { method: "POST", headers: { apikey: KEY, "content-type": "application/json" }, body: JSON.stringify(body) });
+
+/** A one-time message for this wallet to sign. It lasts five minutes. */
+export async function walletMessage(address: string): Promise<{ code: string; message: string }> {
+  const r = await askWallet({ address });
+  if (!r.ok) throw new Error("no message");
+  return r.json();
+}
+/** Swaps the signed message for a login. New wallets get a new account. */
+export async function walletLogin(address: string, code: string, signature: string): Promise<string> {
+  const r = await askWallet({ address, code, signature });
+  if (!r.ok) return r.status === 401 ? "Sui couldn't confirm that signature. Check your wallet is on Testnet and try again." : r.status === 400 ? "That took a little too long. Try again." : "That didn't work. Try again in a moment.";
+  const { token } = await r.json();
+  const { error } = await db.auth.verifyOtp({ token_hash: token, type: "email" });
   return error ? say(error) : "";
 }
 export const logOut = () => db.auth.signOut({ scope: "local" });

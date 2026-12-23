@@ -1,14 +1,19 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { hasGoogle, logIn, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
-import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, type Course } from "@/lib/courses.ts";
-import { KNOW, type Know } from "@/lib/course.ts";
+import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
+import { KNOW, minutesFor, type Know } from "@/lib/course.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
+import { Scene } from "./Picture.tsx";
+
+// Wallets only exist in the browser, so this part loads there.
+const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <button type="button" className="btn light" disabled><Icon name="wallet" />Connect Sui wallet</button> });
 
 /** The first screen: a new account, or back into an old one. */
 export function Welcome({ problem }: { problem: string }) {
@@ -37,7 +42,9 @@ export function Welcome({ problem }: { problem: string }) {
             run((login ? logIn : signUp)(String(f.get("email")).trim(), String(f.get("password"))));
           }}
         >
-          {google && <><button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><Google />Continue with Google</button><span className="or">or</span></>}
+          <WalletLogin onSay={setSaid} />
+          {google && <button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><Google />Continue with Google</button>}
+          <span className="or">or use your email</span>
           <input type="email" name="email" aria-label="Email" placeholder="Email address" autoComplete="email" required />
           <input type="password" name="password" aria-label="Password" placeholder={login ? "Password" : "Password, 8 characters or more"} autoComplete={login ? "current-password" : "new-password"} minLength={login ? undefined : 8} maxLength={72} required />
           {(said || problem) && <p className="said" role="alert">{said || problem}</p>}
@@ -71,11 +78,12 @@ export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange
         {step === 0 && <Who save={save} name={name} onType={setName} onSay={setSays} onChange={onChange} onDone={async () => { const no = await onName(name.trim()); if (!no) setStep(1); return no; }} />}
         {step === 1 && (
           <>
-            <h1>How much do you already know?</h1>
-            <p className="mute">Your lessons change to fit. You can switch any time.</p>
+            <h1>What&apos;s your level?</h1>
+            <p className="mute">Your courses and lessons change to fit. You can switch any time.</p>
             <div className="pickone">
               {KNOW.map((k) => <button key={k.id} aria-pressed={know === k.id} onClick={() => { setKnow(k.id); onChange({ know: k.id }); }}><strong>{k.name}</strong><small>{k.about}</small></button>)}
             </div>
+            {know && <div className="plan" aria-live="polite"><span className="f">Your path</span><ol>{pathFor(know).map((c) => <li key={c.id}>{c.name}</li>)}</ol></div>}
             <button className="btn" disabled={!know} onClick={() => setStep(2)}>Continue</button>
           </>
         )}
@@ -201,7 +209,8 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
   const done = doneIn(save, c);
   const tried = save.lessons.includes(freeLesson(c, save.know).id);
   const [title, line, button, act] =
-    deal === "back" ? [`$${STAKE} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
+    deal === "free" ? finished(save, c) ? ["All done", "Kivo has nothing left to say. Enjoy the quiet.", "Again", onGo] : ["Free from start to finish", "No deposit, no time limit", done ? "Continue" : "Start", onGo]
+    : deal === "back" ? [`$${STAKE} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
     : deal === "on" ? [`$${STAKE} on this one`, `${daysLeft(save.deposits[c.id])} days left to finish and get it back`, "Continue", onGo]
     : deal === "lost" ? ["Time ran out", "The $20 is gone, but the course is still yours", finished(save, c) ? "Again" : "Continue", onGo]
     : tried ? [`Unlock it with $${STAKE}`, `Finish in ${DAYS} days and it all comes back`, "Unlock", onCommit]
@@ -223,11 +232,39 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
           <button className="btn" onClick={act}>{button}</button>
         </section>
         <div className="col">
-          <div className="ohead"><h2>What&apos;s inside</h2></div>
-          <Outline {...outline} course={c} />
+          {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2></div><Outline {...outline} course={c} /></>}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Basecamp, one card for each year, and then the battle. */
+function Events({ course: c, save, outline }: { course: Course; save: Save; outline: OutlineProps }) {
+  const [stage] = c.stages;
+  const lessons = lessonsIn(c, save.know);
+  const all = lessons.every((l) => save.lessons.includes(l.id));
+  return (
+    <>
+      <div className="ohead"><h2>Pick a year</h2></div>
+      <div className="events">
+        {lessons.map((l) => {
+          const done = save.lessons.includes(l.id);
+          return (
+            <div key={l.id} className="event">
+              <button onClick={() => outline.onLesson(stage, l)}>
+                <Scene name={l.picture} />
+                <strong>{l.title}{done && <Icon name="tick" color="#157a3e" />}</strong>
+                <span>{l.goal}</span>
+                <small>{minutesFor(l, save.know)} min, {l.quiz.length} quiz questions</small>
+              </button>
+              <button className="phone" aria-label={`Call Kivo about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="phone" /></button>
+            </div>
+          );
+        })}
+      </div>
+      <button className="card playnow" onClick={() => outline.onBattle(stage)}><span><strong>{all ? "Battle Kivo" : "Know this? Skip to the battle"}</strong><small>Five questions about all three years</small></span><Icon name="right" /></button>
+    </>
   );
 }
 

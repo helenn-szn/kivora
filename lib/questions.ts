@@ -555,7 +555,7 @@ export const STAGES: Stage[] = [
   { name: "The final", about: "Everything, against Kivo", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
   { name: "Reading Move", about: "Sui's coding language", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
   { name: "Building safely", about: "Checks, tests and publishing", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
-  { name: "Sui Basecamp", about: "Three years of big announcements", overview: "Sui's yearly event from the first one in Paris to Singapore in 2026: what was worth knowing, what came true, and how to read the hype.", questions: [43, 44, 45, 46, 47, 48, 49], seconds: 12 },
+  { name: "Sui Basecamp", about: "Three years of big announcements", overview: "Sui's yearly event, from Paris in 2024 to Singapore in 2026: what was worth knowing, and what came true.", questions: [43, 44, 45, 46, 47, 48, 49], seconds: 12 },
 ];
 
 export const BOSS = 5;
