@@ -7,39 +7,36 @@ import { Avatar, Icon } from "./bits.tsx";
 
 export type Climber = { name: string; points: number; img?: string; fish?: Fish; me?: boolean; prize?: number; /** Shown in place of points. */ line?: string };
 
-const FLOORS = [1, 2, 3, 4];
-const SPOTS = FLOORS.reduce((a, b) => a + b, 0);
+const Face = ({ p }: { p?: Climber }) =>
+  p?.fish ? <Avatar player={{ name: p.name, img: p.img ?? "", fish: p.fish }} /> : <span className="av ghost">?</span>;
 
-/** First place at the top, then two, three and four. Everyone after tenth goes in a list below. */
-export function Pyramid({ people, floors = 4 }: { people: Climber[]; floors?: number }) {
-  let next = 0;
+/** The top three stand on blocks, first in the middle. Everyone else is listed below. */
+export function Podium({ people }: { people: Climber[] }) {
   return (
     <>
-      <ol className="pyramid">
-        {FLOORS.slice(0, Math.max(floors, FLOORS.findIndex((_, i) => (i + 1) * (i + 2) / 2 >= Math.min(people.length, SPOTS)) + 1)).map((size, f) => (
-          <li key={size} className={`floor f${size}`}>
-            <ol start={next + 1}>
-              {Array.from({ length: size }, () => {
-                const at = next++;
-                const p = people[at] as Climber | undefined;
-                return (
-                  <li key={at} className={`${p?.me ? "mine" : ""} ${p ? "" : "gap"}`}>
-                    {f === 0 && <span className="crown"><Icon name="crown" /></span>}
-                    {p?.fish ? <Avatar player={{ name: p.name, img: p.img ?? "", fish: p.fish }} /> : <span className="av ghost">?</span>}
-                    <b>{at + 1}</b>
-                    <strong>{p ? p.name : "Free spot"}</strong>
-                    {p && <small>{p.line ?? p.points}</small>}
-                    {!!p?.prize && <em>${p.prize}</em>}
-                  </li>
-                );
-              })}
-            </ol>
-          </li>
-        ))}
+      <ol className="podium">
+        {[0, 1, 2].map((i) => {
+          const p = people[i] as Climber | undefined;
+          return (
+            <li key={i} className={`s${i + 1} ${p?.me ? "mine" : ""} ${p ? "" : "gap"}`}>
+              {i === 0 && <span className="trophy"><Icon name="trophy" /></span>}
+              <Face p={p} />
+              <strong>{p ? p.name : "Free spot"}</strong>
+              <em>{!p ? "Could be you" : p.prize ? `$${p.prize}${p.line ? "" : " prize"}` : `${p.points} points`}</em>
+              <div className="block"><b>{i + 1}</b></div>
+            </li>
+          );
+        })}
       </ol>
-      {people.length > SPOTS && (
-        <ol className="lboard card" start={SPOTS + 1}>
-          {people.slice(SPOTS).map((p, i) => <li key={p.name + i} className={p.me ? "me2" : ""}><b>{SPOTS + i + 1}</b><span>{p.name}</span><strong>{p.points}</strong></li>)}
+      {people.length > 3 && (
+        <ol className="rest" start={4}>
+          {people.slice(3).map((p, i) => (
+            <li key={p.name + i} className={p.me ? "mine" : ""}>
+              <b>{i + 4}</b><Face p={p} />
+              <span><strong>{p.name}</strong>{p.line && <small>{p.line}</small>}</span>
+              <em>{p.prize ? `$${p.prize}` : `${p.points}`}</em>
+            </li>
+          ))}
         </ol>
       )}
     </>
@@ -62,16 +59,16 @@ export function Leaders({ save }: { save: Save }) {
   const place = pals.findIndex((p) => p.me);
   const winners: Climber[] = weekWinners(save).map((w) => ({ ...w, ...(w.me ? me : {}), points: w.won, prize: w.won, line: `${w.wins} ${w.wins === 1 ? "win" : "wins"}` }));
   return (
-    <section className="card leaders">
+    <section className="stage leaders">
       <div className="chead"><h2>{friends ? "You and your friends" : "This week's winners"}</h2>{!friends && <span className="mute">Resets Monday</span>}</div>
       <div className="tabs" role="group" aria-label="Which leaderboard?">
         <button aria-pressed={!friends} onClick={() => setFriends(false)}>Contests</button>
         <button aria-pressed={friends} onClick={() => setFriends(true)}>Friends</button>
       </div>
-      <Pyramid people={friends ? pals : winners} floors={3} />
+      <Podium people={friends ? pals : winners} />
       <p className="mute center">
         {!friends ? winners.length ? "Test version. The other players are the computer." : "Nobody has won yet this week. That could be you."
-          : !save.rivals.length ? "Battle your friends to fill the pyramid."
+          : !save.rivals.length ? "Battle your friends to fill the podium."
           : place ? `${pals[place - 1].points - pals[place].points} more points and you pass ${pals[place - 1].name}.` : "You're on top. Kivo is disgusted."}
       </p>
     </section>

@@ -8,7 +8,7 @@ import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
-import { Leaders } from "./Pyramid.tsx";
+import { Leaders } from "./Podium.tsx";
 import { Dock } from "./Side.tsx";
 
 export type Tab = "home" | "courses" | "battle" | "progress";

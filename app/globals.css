@@ -160,16 +160,20 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .live{display:flex;align-items:center;gap:7px}.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff5a4d;animation:seek .8s ease-in-out infinite alternate}
 .prizes{list-style:none;margin:-4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prizes li{background:#ffffff26;border-radius:12px;padding:11px;text-align:center}.prizes span{display:block;font-size:14px;color:#ffffffe6}.prizes b{font-size:23px;font-weight:620;line-height:1.15}
 .ctitle{font-size:36px!important;font-weight:620!important;margin-top:22px}.center{text-align:center}
-.lboard{list-style:none;margin:0;padding:0}.lboard li{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px}.lboard li>b{width:22px;font-weight:600;color:var(--mute)}.lboard span:not(.av){flex:1;font-weight:500}.lboard .av{width:34px;height:34px;border:0}.lboard em{font-style:normal;font-size:14px;font-weight:600;color:var(--ok);background:#d9f3e1;border-radius:8px;padding:2px 9px}.lboard strong{font-weight:600;min-width:46px;text-align:right}.me2{background:#eaf0ff}
 
-/* The pyramid: four floors, darker towards the top */
-.pyramid,.pyramid ol{list-style:none;margin:0;padding:0}.pyramid{display:grid;justify-items:center;gap:6px;max-width:700px;width:100%;margin:auto}
-.floor{padding:14px 5% 12px;clip-path:polygon(var(--s) 0,calc(100% - var(--s)) 0,100% 100%,0 100%);background:var(--f);color:var(--k)}.floor>ol{display:flex;justify-content:center}
-.f1{--s:17%;--f:linear-gradient(#4a78ff,#1f4bff);--k:#fff;width:42%;padding-top:20px!important}.f2{--s:9%;--f:linear-gradient(#5f87ff,#3f69f8);--k:#fff;width:62%}.f3{--s:6%;--f:linear-gradient(#cddcff,#bacdff);--k:var(--ink);width:81%}.f4{--s:4.500%;--f:linear-gradient(#e6eeff,#dbe6ff);--k:var(--ink);width:100%}
-.floor ol li{flex:1;padding:0 3px;display:grid;justify-items:center;align-content:start;text-align:center;position:relative;line-height:1.2}.floor .av{width:46px;height:46px;border:2px solid #fff}.f1 .av{width:62px;height:62px}
-.floor li b{position:relative;margin-top:-10px;min-width:22px;padding:2px 6px;border-radius:11px;background:#fff;color:var(--ink);font-size:13px;font-weight:620;line-height:18px}.floor strong{font-size:13px;font-weight:580;margin-top:4px;max-width:100%;overflow-wrap:anywhere}.floor small{font-size:13px}.floor em{font-style:normal;font-size:13px;font-weight:620;background:#ffffff33;border-radius:8px;padding:1px 8px;margin-top:4px}
-.floor .mine .av{box-shadow:0 0 0 3px var(--ink)}.floor .mine b{background:var(--ink);color:#fff}.f3 em,.f4 em{background:#fff}.gap{opacity:.75}.floor .ghost{background:#ffffff59;color:inherit;font-size:19px}.crown{color:#ffd466;line-height:0;margin-bottom:-2px}.crown svg{width:28px}
-.leaders{display:grid;gap:14px}.leaders .chead{margin:0}.leaders .mute{min-height:22px}
+/* The podium: glassy blocks on a dark stage, brightest along the top edge */
+.stage{background:radial-gradient(90% 300px at 50% 0,#25356f,#0000),#10152b;color:#fff;border-radius:20px;padding:20px 16px 16px}
+.podium,.rest{list-style:none;margin:0;padding:0}.podium{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:560px;margin:auto;padding-top:14px;-webkit-mask-image:linear-gradient(#000 calc(100% - 70px),#0000);mask-image:linear-gradient(#000 calc(100% - 70px),#0000)}
+.podium li{flex:1;display:grid;justify-items:center;text-align:center;line-height:1.25}.s1{order:2;flex:1.120!important;z-index:1}.s2{order:1}.s3{order:3}
+.podium .av{width:52px;height:52px;border:0}.s1 .av{width:64px;height:64px}.podium strong{font-weight:560;font-size:15px;margin:8px 4px 6px;overflow-wrap:anywhere}.podium em{font-style:normal;font-size:14px;font-weight:560;padding:5px 11px;border-radius:10px;background:#ffffff1a;border:1px solid #ffffff1f;margin:0 3px 12px;white-space:nowrap}
+.trophy{color:#ffc531;line-height:0;margin-bottom:8px}.trophy svg{width:34px}
+.block{position:relative;width:100%;margin-top:20px;height:var(--h);display:grid;place-items:center;background:linear-gradient(90deg,#8fb0ff3d,#0000 16% 84%,#8fb0ff3d),linear-gradient(#5b82ff,#2a47b880 45%,#10152b00)}
+.block::before{content:"";position:absolute;inset:-20px 0 auto;height:20px;background:linear-gradient(#7d9dff,#c4d3ff);clip-path:var(--top)}
+.s1{--h:212px;--top:polygon(13% 0,87% 0,100% 100%,0 100%)}.s2{--h:152px;--top:polygon(15% 0,100% 0,100% 100%,0 100%)}.s3{--h:108px;--top:polygon(0 0,85% 0,100% 100%,0 100%)}
+.block b{font-size:54px;font-weight:640;line-height:1;background:linear-gradient(#fff 20%,#9db4ff);-webkit-background-clip:text;background-clip:text;color:transparent}.s1 .block b{font-size:68px}
+.stage .mine .av{box-shadow:0 0 0 3px #fff}.gap .av{background:#ffffff1f;color:#fff;font-size:20px}.gap strong{color:#c3cbe6}
+.rest{display:grid;gap:8px;margin-top:10px}.rest li{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid #ffffff1f;border-radius:14px;background:#ffffff0d}.rest .mine{background:#2f56e066;border-color:#7d9dff}.rest li>b{min-width:20px;font-weight:560}.rest .av{width:40px;height:40px;border:0}.rest span:not(.av){flex:1}.rest strong{display:block;font-weight:560;line-height:1.25}.rest small{font-size:14px;color:#c3cbe6}.rest em{font-style:normal;font-weight:600}
+.leaders{display:grid;gap:14px}.leaders .chead{margin:0;gap:10px}.leaders .chead .mute{white-space:nowrap;font-size:14px}.leaders h2{font-size:20px}.leaders .mute{color:#c3cbe6}.leaders .tabs{background:#ffffff14}.leaders .tabs button{color:#dbe2f7}.leaders .tabs [aria-pressed=true]{background:#ffffff2b;color:#fff;box-shadow:none}
 
 /* Tablets and laptops: a sidebar in place of the bottom menu, and pages in columns */
 .side-nav{display:none}.cols,.col,.cgrid{display:grid;gap:14px;align-content:start}
@@ -196,4 +200,3 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 }
 .ccard{align-content:start;grid-template-rows:auto auto 1fr auto}
 @media(min-width:1320px){.cgrid{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:700px){.floor{padding-top:18px;padding-bottom:16px}.floor .av{width:62px;height:62px}.f1 .av{width:84px;height:84px}.floor strong{font-size:15px}.floor small,.floor em{font-size:14px}}

@@ -4,7 +4,7 @@ import { CONTEST_SECONDS, CONTEST_SIZE, liveContest, minutesLeft, placeOf, potOf
 import { KIVO } from "@/lib/fish.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
-import { Pyramid, contestClimbers } from "./Pyramid.tsx";
+import { Podium, contestClimbers } from "./Podium.tsx";
 
 /** Redraws now and then, so a contest shows up by itself. */
 export function useNow() {
@@ -121,7 +121,7 @@ export function ContestBoard({ save, entry, onBack }: { save: Save; entry: Entry
         </div>
       </section>
       <div className="home">
-        <Pyramid people={contestClimbers(save)} />
+        <section className="stage"><Podium people={contestClimbers(save)} /></section>
         <p className="mute center">Test version. The other players are the computer.</p>
         <button className="btn" onClick={onBack}>Done</button>
       </div>
