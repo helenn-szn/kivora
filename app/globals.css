@@ -219,3 +219,4 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .you{flex-direction:column;justify-content:center;text-align:center;gap:20px}.you .av{width:210px;height:210px;border-width:6px}.you strong{font-size:48px}.you small{font-size:18px}
 .idcard .wart .kivo{width:72px;height:72px}.idcard .wart p{font-size:18px;padding:14px 18px}.idcard .wart{justify-content:center}.ask{width:100%;padding:48px 40px;align-content:center;gap:22px}.faces{grid-template-columns:repeat(8,1fr)}.faces small{font-size:12px}.faces .tool>svg{width:18px}}
 @media(min-width:900px) and (max-width:1199px){.faces{grid-template-columns:repeat(4,72px)}}
+.suiw{display:grid;gap:14px}.suiw .btn{width:100%}.suiw .btn img{width:26px;height:26px;border-radius:7px}.suib{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.suib strong{font-size:30px;font-weight:620;letter-spacing:-.03em}.suiw .chip svg{width:18px;margin-right:7px}

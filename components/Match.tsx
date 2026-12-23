@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { CONTEST_SECONDS, CONTEST_SIZE, minutesLeft, potOf, prizeFor, type Contests, type Foe, type Last, type Live } from "@/lib/contest.ts";
 import { KIVO } from "@/lib/fish.ts";
@@ -133,6 +134,8 @@ export function ContestBoard({ save, last, onBack }: { save: Save; last: Last; o
   );
 }
 
+const SuiWallet = dynamic(() => import("./SuiWallet.tsx"), { ssr: false, loading: () => <section className="card"><p className="mute">Loading your wallet…</p></section> });
+
 const when = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
 export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number; onAdd: () => void; onBack: () => void }) {
@@ -141,7 +144,7 @@ export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number
       <section className="ctop2 main">
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
-          <p className="wlabel">Your wallet</p>
+          <p className="wlabel">Your test dollars</p>
           <p className="amount small">${save.wallet}</p>
           <div className="facts"><span>${held} held for your courses</span></div>
         </div>
@@ -151,6 +154,7 @@ export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number
           <div><strong>Test dollars</strong><span className="mute">They aren&apos;t real, and you can&apos;t cash them out</span></div>
           <button className="btn" onClick={onAdd}>Add $50</button>
         </section>
+        <SuiWallet />
         <div className="ohead"><h2>History</h2></div>
         <section className="card hist">
           {!save.log.length && <p className="mute">Nothing yet. Start a course or win a contest.</p>}

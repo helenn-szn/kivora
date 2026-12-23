@@ -36,6 +36,10 @@ export function onThisClock(s: Contests & { now: number }, now = Date.now()): Co
 }
 export const getContests = async () => onThisClock(await call("contest_state"));
 
+/** Everyone, by XP. The top 50, and this player wherever they are. */
+export type Leader = { place: number; name: string; fish: Fish; points: number; me: boolean };
+export const getLeaders = () => call<Leader[]>("leaders");
+
 export const potOf = (c: { prizes: number[] }) => c.prizes.reduce((a, b) => a + b, 0);
 export const minutesLeft = (end: number, now = Date.now()) => Math.max(0, Math.ceil((end - now) / 60000));
 /** What a contest pays this player, or would if it closed now. */
