@@ -2,7 +2,8 @@
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 import { Transaction } from "@mysten/sui/transactions";
 import { chain, issuer } from "../../../lib/issuer.ts";
-import { lockAway, open } from "../../../lib/vault.ts";
+import { SealClient, SessionKey } from "@mysten/seal";
+import { KEY_SERVERS, LOCK, lockAway, open } from "../../../lib/vault.ts";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 const CODE = "oRzrCwcAAAUIAQAGAgYEAwoPBRkQBylBCGpABqoBRAzuAR8AAgEBAQYCAAIAAAMAAQABBQMEAAIEAgMAAgoCBggAAAEGCAABBQEKAglUeENvbnRleHQHYWRkcmVzcwZtZW1vcnkMc2VhbF9hcHByb3ZlBnNlbmRlcgh0b19ieXRlcwp0eF9jb250ZXh0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoCCglFTm90WW91cnMKAjQzT25seSB0aGUgd2FsbGV0IHRoYXQgbG9ja2VkIHRoaXMgbWVtb3J5IGNhbiBvcGVuIGl0AAAEAAEKCwALARECEQEhBAcFCQYBAAAADQD/wCcCAAA=";
@@ -36,7 +37,15 @@ export async function GET(request: Request) {
       const opened = Date.now() - at - locked;
       const theft = await open(thief.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
       const liar = await open(helen.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
-      return Response.json({ blob, locked, opened, same: back === text, early, theft, liar });
+      // The real attack: signs honestly as the thief, and asks Seal for Helen's key.
+      const c = chain;
+      const seal = new SealClient({ suiClient: c, serverConfigs: KEY_SERVERS, verifyKeyServers: false });
+      const session = await SessionKey.create({ address: thief.toSuiAddress(), packageId: LOCK, ttlMin: 10, suiClient: c, signer: thief });
+      const tx = new Transaction();
+      tx.moveCall({ target: `${LOCK}::memory::seal_approve`, arguments: [tx.pure.vector("u8", [...Buffer.from(helen.toSuiAddress().slice(2), "hex")])] });
+      const txBytes = await tx.build({ client: c, onlyTransactionKind: true });
+      const attack = await seal.fetchKeys({ ids: [helen.toSuiAddress().slice(2)], txBytes, sessionKey: session, threshold: 1 }).then(() => "GOT IN", (e) => `${e?.constructor?.name}: ${e}`);
+      return Response.json({ attack, blob, locked, opened, same: back === text, early, theft, liar });
     }
     return Response.json({ me, sui });
   } catch (e) {

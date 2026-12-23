@@ -95,7 +95,8 @@ function Lock({ player, locked, mind, onLocked, onChange }: Props & { mind: Mind
       keep(unlock(memoryOf(player), unpack(text), locked!.blob));
       onChange();
     } catch (e) {
-      const why = (e as Error).message;
+      // Seal sometimes throws nothing at all when it says no.
+      const why = e instanceof Error ? e.message : "";
       console.error("memory", e);
       if (why === "gone") setGone(true);
       setProblem(why === "unsigned" ? "You didn't sign, so it's still locked. It's free to sign." : why === "gone" ? "The locked copy ran out, because it wasn't used for a long time. You can lock a new one." : "Couldn't open it just now. Try again in a moment.");

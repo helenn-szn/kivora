@@ -6,7 +6,7 @@ import { Transaction } from "@mysten/sui/transactions";
 /** The rule Seal checks before it hands out a key. The code is in move-memory/. */
 export const LOCK = "0x93d20f0c8c9d35ea838527ee6ce4d66d8065e7db2c0b7375b8aaa5040e00a912";
 /** Any two of these three can open a file together. One alone can't, and one can be down. The first is run by five companies. */
-const KEY_SERVERS = [
+export const KEY_SERVERS = [
   { objectId: "0xb012378c9f3799fb5b1a7083da74a4069e3c3f1c93de0b27212a5799ce1e1e98", aggregatorUrl: "https://seal-aggregator-testnet.mystenlabs.com", weight: 1 },
   { objectId: "0x73d05d62c18d9374e3ea529e8e0ed6161da1a141a94d3f76ae3fe4e99356db75", weight: 1 },
   { objectId: "0x4cded1abeb52a22b6becb42a91d3686a4c901cf52eee16234214d0b5b2da4c46", weight: 1 },
