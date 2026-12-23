@@ -35,11 +35,10 @@ function Medal({ badge }: { badge: Badge }) {
     };
   }, [badge]);
   return (
-    <div className={`medal ${now}`} style={{ "--pic": `url(${pic(badge)})`, "--spin": `url(${spin(badge)})` } as CSSProperties}>
+    <div className={`medal ${now}`} style={{ "--spin": `url(${spin(badge)})` } as CSSProperties}>
       <i className="halo" />
       <div>
         <Sticker badge={badge} on />
-        <i className="gleam" />
         {now === "spin" && <i className="turn" onAnimationEnd={(e) => e.animationName === "turn-y" && setNow("still")} />}
       </div>
     </div>
@@ -75,15 +74,11 @@ function BadgeSheet({ save, at, onMove, onClose }: { save: Save; at: number; onM
   const n = BADGES.length;
   const b = BADGES[at];
   const day = save.badges[b.id];
-  const [way, setWay] = useState(1);
   const from = useRef(0);
-  const turn = (step: number) => {
-    setWay(step);
-    onMove((at + step + n) % n);
-  };
+  const turn = (step: number) => onMove((at + step + n) % n);
   const side = (step: number) => BADGES[(at + step + n) % n];
   return (
-    <Pop label="Badges" className={day ? "badgebox got" : "badgebox"} style={{ "--c1": b.colors[0], "--c2": b.colors[1], "--way": way } as CSSProperties} onClose={onClose}>
+    <Pop label="Badges" className={day ? "badgebox got" : "badgebox"} style={{ "--c1": b.colors[0], "--c2": b.colors[1] } as CSSProperties} onClose={onClose}>
       {(close) => (
         <>
           <div className="show" onPointerDown={(e) => (from.current = e.clientX)} onPointerUp={(e) => { const d = e.clientX - from.current; if (Math.abs(d) > 40) turn(d < 0 ? 1 : -1); }}>
