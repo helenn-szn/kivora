@@ -23,7 +23,7 @@ type Props = {
 };
 
 /** Crops a picture to a small square, so it fits and carries no hidden details such as location. */
-async function toSquare(file: File): Promise<string> {
+export async function toSquare(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();

@@ -204,3 +204,18 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid #0000001a;font-size:14px;overflow-wrap:anywhere}.acct .err{flex-basis:100%}
 .opts button.sent{outline:2px solid currentColor;outline-offset:-2px}
 .hero .inso{margin:0 0 14px}
+/* Setting up: your player card on one side, the questions on the other */
+.setup{padding:0;max-width:none;min-height:100dvh}
+.idcard{padding:20px 20px 24px;display:grid;gap:18px}.you{display:flex;align-items:center;gap:16px}.you .av{width:88px;height:88px;border:4px solid #fff}
+.you strong{display:block;font-size:30px;font-weight:620;letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}.you .blank{opacity:.6}.you small{font-size:15px;color:#ffffffd9}
+.idcard .wart{margin:0;padding:0;gap:12px}.idcard .wart .kivo{width:44px;height:44px}.idcard .wart p{font-size:15px;max-width:none;padding:10px 14px}
+.ask{padding:22px 20px 40px;max-width:560px;margin:auto}.ask,.ask form{display:grid;gap:18px;align-content:start}.ask .steps{padding:0;margin:0;max-width:none}.ask h1{margin-bottom:-10px}.ask .btn{width:100%}
+.namebox{display:grid;gap:8px}.namebox>div:not(.row){position:relative}.namebox input{width:100%;height:60px;font-size:20px;font-weight:560;padding:0 52px 0 18px;border:2px solid var(--line);border-radius:14px;background:#fff}
+.namebox input:focus{border-color:var(--sea);outline:0}.namebox .no input{border-color:var(--red)}.namebox .yes input{border-color:var(--ok)}.namebox svg{position:absolute;right:17px;top:19px;width:22px;color:var(--ok)}.namebox p{font-size:15px}.namebox .row{align-items:center}.namebox .chip{background:#e6ecff;color:#1535ab}
+.faces{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.faces legend{padding:0 0 8px}.faces button,.faces label{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;align-content:center;cursor:pointer}
+.faces .av{width:100%;height:100%;border:0}.faces [aria-pressed=true],.faces .on{box-shadow:0 0 0 3px #f4f5f7,0 0 0 6px var(--sea)}.faces .tool{background:#fff;border:2px solid var(--line);color:var(--ink)}.faces .on{border:0}.faces .tool>svg{width:22px}.faces small{font-size:13px;font-weight:560}
+.faces label:focus-within{outline:3px solid var(--sea);outline-offset:3px}.faces input{position:absolute;opacity:0;width:1px;height:1px}
+@media(min-width:900px){.setup{display:grid;grid-template-columns:1fr 1fr}.idcard{padding:36px 48px;grid-template-rows:auto 1fr auto;position:sticky;top:0;height:100dvh}.idcard .brand{font-size:24px}
+.you{flex-direction:column;justify-content:center;text-align:center;gap:20px}.you .av{width:210px;height:210px;border-width:6px}.you strong{font-size:48px}.you small{font-size:18px}
+.idcard .wart .kivo{width:72px;height:72px}.idcard .wart p{font-size:18px;padding:14px 18px}.idcard .wart{justify-content:center}.ask{width:100%;padding:48px 40px;align-content:center;gap:22px}.faces{grid-template-columns:repeat(8,1fr)}.faces small{font-size:12px}.faces .tool>svg{width:18px}}
+@media(min-width:900px) and (max-width:1199px){.faces{grid-template-columns:repeat(4,72px)}}

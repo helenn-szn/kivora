@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { hasGoogle, logIn, signUp, withGoogle } from "@/lib/account.ts";
+import { hasGoogle, logIn, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
 import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, type Course } from "@/lib/courses.ts";
 import { KNOW, type Know } from "@/lib/course.ts";
-import { KIVO } from "@/lib/fish.ts";
+import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
+import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { FishPic, Icon } from "./bits.tsx";
-import { Editor, Modes, Rude } from "./Editor.tsx";
+import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 
 /** The first screen: a new account, or back into an old one. */
@@ -52,31 +53,133 @@ export function Welcome({ problem }: { problem: string }) {
 export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [know, setKnow] = useState<Know | null>(null);
-  const said = KNOW.find((k) => k.id === know);
+  const [name, setName] = useState(save.name);
+  const [says, setSays] = useState("");
+  const line = [says, KNOW.find((k) => k.id === know)?.reply ?? "Be honest. I'll find out anyway.", "Last question. Choose how you want to suffer."][step];
   return (
     <div className="setup">
-      <div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
-      {step === 0 && <Editor title="Who's asking?" about="This is how Kivo and other players will see you." player={save} onChange={onChange} done="Continue" onDone={async (name) => { const no = await onName(name); if (!no) setStep(1); return no; }} />}
-      {step === 1 && (
-        <section className="mid"><div className="card">
-          <h1>How much do you already know?</h1>
-          <p className="mute">Your lessons change to fit. You can switch any time.</p>
-          <div className="pickone">
-            {KNOW.map((k) => <button key={k.id} aria-pressed={know === k.id} onClick={() => { setKnow(k.id); onChange({ know: k.id }); }}><strong>{k.name}</strong><small>{k.about}</small></button>)}
-          </div>
-          {said && <div className="note" aria-live="polite"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>{said.reply}</p></div>}
-          <button className="btn" disabled={!know} onClick={() => setStep(2)}>Continue</button>
-        </div></section>
-      )}
-      {step === 2 && (
-        <section className="mid"><div className="card">
-          <h1>Set up your teacher</h1>
-          <Modes mode={save.mode} onMode={(mode) => onChange({ mode })} />
-          <Rude level={save.level} onLevel={(level) => onChange({ level })} />
-          <button className="btn" onClick={onDone}>Let&apos;s go</button>
-        </div></section>
-      )}
+      <aside className="idcard main">
+        <span className="brand">Kivora</span>
+        <div className="you">
+          <Avatar player={save} big />
+          <div><strong className={name.trim() ? "" : "blank"}>{name.trim() || "Your name"}</strong><small>{rankFor(save.xp)}</small></div>
+        </div>
+        <div className="wart" aria-live="polite"><span className="kivo"><FishPic fish={KIVO} mood={step === 1 && know ? "smug" : "flat"} /></span><p>{line}</p></div>
+      </aside>
+      <section className="ask">
+        <div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+        {step === 0 && <Who save={save} name={name} onType={setName} onSay={setSays} onChange={onChange} onDone={async () => { const no = await onName(name.trim()); if (!no) setStep(1); return no; }} />}
+        {step === 1 && (
+          <>
+            <h1>How much do you already know?</h1>
+            <p className="mute">Your lessons change to fit. You can switch any time.</p>
+            <div className="pickone">
+              {KNOW.map((k) => <button key={k.id} aria-pressed={know === k.id} onClick={() => { setKnow(k.id); onChange({ know: k.id }); }}><strong>{k.name}</strong><small>{k.about}</small></button>)}
+            </div>
+            <button className="btn" disabled={!know} onClick={() => setStep(2)}>Continue</button>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <h1>Set up your teacher</h1>
+            <Modes mode={save.mode} onMode={(mode) => onChange({ mode })} />
+            <Rude level={save.level} onLevel={(level) => onChange({ level })} />
+            <button className="btn" onClick={onDone}>Let&apos;s go</button>
+          </>
+        )}
+      </section>
     </div>
+  );
+}
+
+const MOST = 14;
+/** Names close to the one they wanted. */
+const ideasFor = (name: string) => {
+  const n = 10 + Math.floor(Math.random() * 89);
+  return [`${name}${n}`, `its${name}`, `hey${name}`, `the${name}`, `${name}onsui`, `${name}_${n}`].filter((x) => x.length <= MOST);
+};
+/** Six different fish, with the player's own first. */
+const sixFish = (mine: Fish): Fish[] => [mine, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter((c) => c !== mine.c)).slice(0, 5).map((c) => ({ ...randomFish(), c }))];
+const same = (a: Fish, b: Fish) => a.c === b.c && a.w === b.w && a.e === b.e && a.x === b.x;
+
+type WhoProps = { save: Save; name: string; onType: (n: string) => void; onSay: (s: string) => void; onChange: (s: Partial<Save>) => void; onDone: () => Promise<string> };
+
+/** The name and the face. The name is checked while they type. */
+function Who({ save, name, onType, onSay, onChange, onDone }: WhoProps) {
+  const [fish, setFish] = useState(() => sixFish(save.fish));
+  const [check, setCheck] = useState<{ name: string; taken: boolean; ideas: string[] } | null>(null);
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const want = name.trim();
+  const known = check?.name === want ? check : null;
+
+  useEffect(() => {
+    if (!want) return;
+    let old = false;
+    const t = setTimeout(async () => {
+      const ideas = ideasFor(want);
+      const taken = await namesTaken([want, ...ideas]);
+      if (!old) setCheck({ name: want, taken: taken.includes(want), ideas: ideas.filter((x) => !taken.includes(x)).slice(0, 3) });
+    }, 350);
+    return () => {
+      old = true;
+      clearTimeout(t);
+    };
+  }, [want]);
+  const says = !want ? "Well? I need something to call you." : known?.taken ? `There's already a ${want}. One was enough.` : known ? "Fine. I'll try to remember it." : "Go on. I'm waiting.";
+  useEffect(() => onSay(says), [says]);
+
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setProblem(await onDone());
+        setBusy(false);
+      }}
+    >
+      <h1>Who&apos;s asking?</h1>
+      <p className="mute">Pick a name and a face. Other players see both.</p>
+      <div className="namebox">
+        <label className="f" htmlFor="name">Name</label>
+        <div className={known ? (known.taken ? "no" : "yes") : ""}>
+          <input id="name" type="text" maxLength={MOST} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="What should Kivo call you?" value={name} aria-describedby="namesays" onChange={(e) => { onType(e.target.value); setProblem(""); }} />
+          {known && !known.taken && <Icon name="tick" />}
+        </div>
+        <p id="namesays" className={problem || known?.taken ? "err" : "mute"} aria-live="polite">{problem || (!known ? `Up to ${MOST} letters` : known.taken ? "Someone already has that name." : "It's yours if you want it.")}</p>
+        {known?.taken && known.ideas.length > 0 && (
+          <div className="row"><span className="mute">Free:</span>{known.ideas.map((x) => <button key={x} type="button" className="chip" onClick={() => onType(x)}>{x}</button>)}</div>
+        )}
+      </div>
+      <fieldset className="faces">
+        <legend className="f">Face</legend>
+        {fish.map((f, i) => (
+          <button key={i} type="button" aria-label={`Fish ${i + 1}`} aria-pressed={!save.img && same(f, save.fish)} onClick={() => onChange({ fish: f, img: "" })}><Avatar player={{ name: "", img: "", fish: f }} /></button>
+        ))}
+        <button type="button" className="tool" onClick={() => { const six = sixFish(randomFish()); setFish(six); onChange({ fish: six[0], img: "" }); }}><Icon name="again" /><small>More</small></button>
+        <label className={`tool ${save.img ? "on" : ""}`}>
+          {save.img ? <Avatar player={save} /> : <><Icon name="photo" /><small>Photo</small></>}
+          <input
+            type="file"
+            accept="image/*"
+            aria-label="Use my picture"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                onChange({ img: await toSquare(file) });
+                setProblem("");
+              } catch {
+                setProblem("That file didn't open. Try a JPG or PNG picture.");
+              }
+            }}
+          />
+        </label>
+      </fieldset>
+      {save.img && <p className="mute">Your picture stays on this device. Other players see your fish.</p>}
+      <button className="btn" disabled={busy || !want || known?.taken}>{busy ? "Saving…" : "Continue"}</button>
+    </form>
   );
 }
 

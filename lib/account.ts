@@ -64,6 +64,12 @@ export async function claimName(id: string, name: string, fish: Fish): Promise<s
   return error.code === "23505" ? "Someone already has that name. Pick another." : status ? "That name didn't save. Try another." : OFFLINE;
 }
 
+/** Which of these names other players already have. Empty when it can't be checked: claimName has the last word. */
+export async function namesTaken(names: string[]): Promise<string[]> {
+  const { data } = await db.rpc("names_taken", { names });
+  return data ?? [];
+}
+
 /** The saved progress, or null for a new player. Throws when it can't be reached. */
 export async function pull(id: string): Promise<Partial<Save> | null> {
   const { data, error } = await db.from("saves").select("data").eq("id", id).maybeSingle();

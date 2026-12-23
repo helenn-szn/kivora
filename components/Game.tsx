@@ -237,6 +237,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     setSave(last.current);
     setProblem("");
     setContests(null);
+    who.current = null;
+    setUser(null);
     setTab("home");
     setView({ at: "map" });
     await logOut();
