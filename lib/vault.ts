@@ -18,7 +18,8 @@ const AGGREGATOR = "https://aggregator.walrus-testnet.walrus.space";
 export const KEPT_DAYS = 53;
 
 const client = new SuiGrpcClient({ network: "testnet", baseUrl: "https://fullnode.testnet.sui.io:443" });
-const seal = new SealClient({ suiClient: client, serverConfigs: KEY_SERVERS, verifyKeyServers: false, timeout: 15000 });
+// A new one each time. It holds on to the keys it was given, and the next person on this device mustn't get them.
+const seal = () => new SealClient({ suiClient: client, serverConfigs: KEY_SERVERS, verifyKeyServers: false, timeout: 15000 });
 
 /** Rounds the size up, so the size of the file doesn't show how much is in it. */
 const pad = (text: string) => {
@@ -30,7 +31,7 @@ const pad = (text: string) => {
 
 /** Locks some text for one wallet and puts it on Walrus. Needs no signature and no coins. Gives back the file's ID. */
 export async function lockAway(address: string, text: string): Promise<string> {
-  const { encryptedObject } = await seal.encrypt({ threshold: NEEDED, packageId: LOCK, id: address.slice(2), data: pad(text) });
+  const { encryptedObject } = await seal().encrypt({ threshold: NEEDED, packageId: LOCK, id: address.slice(2), data: pad(text) });
   const r = await fetch(`${PUBLISHER}/v1/blobs?epochs=${KEPT_DAYS}`, { method: "PUT", body: encryptedObject, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`walrus ${r.status}`);
   const kept = await r.json();
@@ -50,7 +51,7 @@ export async function open(address: string, blob: string, sign: (message: Uint8A
   const tx = new Transaction();
   tx.moveCall({ target: `${LOCK}::memory::seal_approve`, arguments: [tx.pure.vector("u8", [...address.slice(2).match(/../g)!].map((h) => parseInt(h, 16)))] });
   const txBytes = await tx.build({ client, onlyTransactionKind: true });
-  return new TextDecoder().decode(await seal.decrypt({ data, sessionKey, txBytes })).trimEnd();
+  return new TextDecoder().decode(await seal().decrypt({ data, sessionKey, txBytes })).trimEnd();
 }
 
 export const lockedFile = (blob: string) => `https://walruscan.com/testnet/blob/${blob}`;

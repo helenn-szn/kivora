@@ -30,11 +30,13 @@ export async function GET(request: Request) {
       const text = JSON.stringify({ notes: ["What is gas? é 🐡"] });
       const blob = await lockAway(helen.toSuiAddress(), text);
       const locked = Date.now() - at;
+      // The thief goes first, before anyone has a key.
+      const early = await open(thief.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
       const back = await open(helen.toSuiAddress(), blob, async (m) => (await helen.signPersonalMessage(m)).signature);
       const opened = Date.now() - at - locked;
       const theft = await open(thief.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
       const liar = await open(helen.toSuiAddress(), blob, async (m) => (await thief.signPersonalMessage(m)).signature).catch((e) => String(e));
-      return Response.json({ blob, locked, opened, same: back === text, theft, liar });
+      return Response.json({ blob, locked, opened, same: back === text, early, theft, liar });
     }
     return Response.json({ me, sui });
   } catch (e) {
