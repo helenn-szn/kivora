@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CONTEST_SECONDS, CONTEST_SIZE, board, find, liveContest, minutesLeft, placeOf, potOf, prizeFor, type Contest, type Entry, type Foe } from "@/lib/contest.ts";
+import { CONTEST_SECONDS, CONTEST_SIZE, liveContest, minutesLeft, placeOf, potOf, prizeFor, type Contest, type Entry, type Foe } from "@/lib/contest.ts";
 import { KIVO } from "@/lib/fish.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Pyramid, contestClimbers } from "./Pyramid.tsx";
 
 /** Redraws now and then, so a contest shows up by itself. */
 export function useNow() {
@@ -67,14 +68,15 @@ export function ContestCard({ save, onEnter, onBoard, onDrop }: { save: Save; on
   );
 }
 
-/** One line on the home page. */
+/** One line on the home page, only while a contest is open. */
 export function ContestLine({ save, onOpen }: { save: Save; onOpen: () => void }) {
   const now = useNow();
   const c = liveContest(save.dropped, now);
-  const mine = c && save.contest?.id === c.id;
+  if (!c) return null;
+  const mine = save.contest?.id === c.id;
   return (
-    <button className={`card playnow ${c && !mine ? "on" : ""}`} onClick={onOpen}>
-      <span><strong>{!c ? "Surprise contests" : mine ? "You're in the contest" : `Live contest: $${potOf(c)} in prizes`}</strong><small>{!c ? "They drop with no warning. Free to enter." : mine ? `Results in ${minutesLeft(c.end, now)} min` : `Free to enter. ${minutesLeft(c.end, now)} min left`}</small></span>
+    <button className={`card playnow ${!mine ? "on" : ""}`} onClick={onOpen}>
+      <span><strong>{mine ? "You're in the contest" : `Live contest: $${potOf(c)} in prizes`}</strong><small>{mine ? `Results in ${minutesLeft(c.end, now)} min` : `Free to enter. ${minutesLeft(c.end, now)} min left`}</small></span>
       <Icon name="right" />
     </button>
   );
@@ -108,7 +110,6 @@ export function ContestBoard({ save, entry, onBack }: { save: Save; entry: Entry
   const place = placeOf(entry);
   const prize = prizeFor(entry);
   const over = now >= entry.end;
-  const { prizes } = find(entry.id);
   return (
     <div className="cpage">
       <section className="ctop2 main">
@@ -120,13 +121,7 @@ export function ContestBoard({ save, entry, onBack }: { save: Save; entry: Entry
         </div>
       </section>
       <div className="home">
-        <section className="card">
-          <ol className="lboard">
-            {board(entry, save.name.trim() || "You").map((r, i) => (
-              <li key={r.name + i} className={r.me ? "me2" : ""}><b>{i + 1}</b>{r.me && <Avatar player={save} />}<span>{r.name}</span>{prizes[i] && r.points > 0 && <em>${prizes[i]}</em>}<strong>{r.points}</strong></li>
-            ))}
-          </ol>
-        </section>
+        <Pyramid people={contestClimbers(save)} />
         <p className="mute center">Test version. The other players are the computer.</p>
         <button className="btn" onClick={onBack}>Done</button>
       </div>

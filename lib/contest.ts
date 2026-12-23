@@ -9,11 +9,12 @@ export const CONTEST_SIZE = 10;
 /** Short on purpose: enough to read and answer, not enough to look it up. */
 export const CONTEST_SECONDS = 8;
 const MINUTE = 60000;
+const DAY = 86400000;
 export const OPEN_FOR = 60 * MINUTE;
 
 export type Contest = { id: string; start: number; end: number; prizes: number[] };
 export type Entry = { id: string; end: number; points: number; right: number; paid?: boolean };
-export type Row = { name: string; points: number; me?: boolean };
+export type Row = { name: string; points: number; me?: boolean; fish?: Fish };
 
 /** Random numbers that come out the same for everyone who starts from the same text. */
 function seeded(text: string) {
@@ -65,7 +66,8 @@ export function testPlayers(id: string): Row[] {
   return Array.from({ length: 9 }, (_, i) => {
     const skill = 0.25 + next() * 0.6;
     const answers: Answer[] = Array.from({ length: CONTEST_SIZE }, () => ({ picked: next() < skill ? 0 : 1, left: 1 + next() * 5 }));
-    return { name: `Test player ${i + 1}`, points: score(answers).points };
+    const pick = (n: number) => Math.floor(next() * n);
+    return { name: `Test ${i + 1}`, points: score(answers).points, fish: { c: pick(7), w: pick(5), e: pick(3), x: pick(6) } };
   });
 }
 export const board = (e: Entry, name: string): Row[] => [{ name, points: e.points, me: true } as Row, ...testPlayers(e.id)].sort((a, b) => b.points - a.points);
@@ -77,7 +79,36 @@ export const prizeFor = (e: Entry) => (e.points ? find(e.id).prizes[placeOf(e) -
 export function payContest(s: Save, now = Date.now()): Save {
   const e = s.contest;
   if (!e || e.paid || now < e.end) return s;
-  return { ...move(s, `Contest, place ${placeOf(e)}`, prizeFor(e)), contest: { ...e, paid: true } };
+  return { ...move(s, `Contest, place ${placeOf(e)}`, prizeFor(e)), contest: { ...e, paid: true }, results: [...s.results, e].slice(-60) };
+}
+
+/** Monday, 00:00 UTC. */
+export const weekStart = (now = Date.now()) => {
+  const midnight = now - (now % DAY);
+  return midnight - ((new Date(now).getUTCDay() + 6) % 7) * DAY;
+};
+export type Winner = { name: string; won: number; wins: number; fish?: Fish; me?: boolean };
+
+/** Everyone who won a prize this week, biggest winnings first. Only contests that have closed count. */
+export function weekWinners(s: Save, now = Date.now()): Winner[] {
+  const from = weekStart(now);
+  const days = Array.from({ length: 7 }, (_, i) => from + i * DAY).filter((d) => d <= now);
+  const drops = days.flatMap((d) => dropsOn(new Date(d).toISOString().slice(0, 10)).map((c) => c.id));
+  const tests = s.results.filter((e) => e.id.startsWith("test-") && e.end - OPEN_FOR >= from).map((e) => e.id);
+  const all = new Map<string, Winner>();
+  for (const id of [...drops, ...tests]) {
+    const c = find(id);
+    if (c.end > now) continue;
+    const mine = s.results.find((e) => e.id === id);
+    const rows = mine ? board(mine, "") : testPlayers(id).sort((a, b) => b.points - a.points);
+    rows.slice(0, 3).forEach((p, i) => {
+      if (!p.points) return;
+      const key = p.me ? "me" : p.name;
+      const w = all.get(key) ?? { name: p.name, won: 0, wins: 0, fish: p.fish, me: p.me };
+      all.set(key, { ...w, won: w.won + c.prizes[i], wins: w.wins + 1 });
+    });
+  }
+  return [...all.values()].sort((a, b) => b.won - a.won || b.wins - a.wins);
 }
 
 /** A quick free match against one other person. */

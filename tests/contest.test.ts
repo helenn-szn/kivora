@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONTEST_SIZE, OPEN_FOR, contestCards, dropsOn, find, liveContest, payContest, placeOf, prizeFor, testDrop, testPlayers } from "../lib/contest.ts";
+import { CONTEST_SIZE, OPEN_FOR, contestCards, dropsOn, find, liveContest, payContest, placeOf, prizeFor, testDrop, testPlayers, weekStart, weekWinners } from "../lib/contest.ts";
 import { load } from "../lib/save.ts";
 
 const days = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
@@ -48,4 +48,17 @@ test("a prize is paid once, and only after the contest closes", () => {
   const paid = payContest(s, end);
   assert.equal(paid.wallet, s.wallet + prizes[0]);
   assert.equal(payContest(paid, end + 1).wallet, paid.wallet);
+});
+
+test("the week starts on Monday, and only closed contests make winners", () => {
+  const now = Date.parse("2027-01-07T12:00:00Z"); // a Thursday
+  assert.equal(new Date(weekStart(now)).toISOString(), "2027-01-04T00:00:00.000Z");
+  assert.equal(new Date(weekStart(Date.parse("2027-01-10T23:00:00Z"))).toISOString(), "2027-01-04T00:00:00.000Z");
+  assert.deepEqual(weekWinners(load(), Date.parse("2027-01-04T00:00:00Z")), []);
+  const c = dropsOn("2027-01-04")[0];
+  const s = { ...load(), results: [{ id: c.id, end: c.end, points: 9999, right: 10 }] };
+  assert.equal(weekWinners(s, now).find((w) => w.me)?.won, c.prizes[0]);
+  assert.equal(weekWinners(s, c.end - 1).find((w) => w.me), undefined);
+  const paid = dropsOn("2027-01-04").concat(dropsOn("2027-01-05"), dropsOn("2027-01-06"), dropsOn("2027-01-07")).filter((d) => d.end <= now);
+  assert.equal(weekWinners(s, now).reduce((n, w) => n + w.won, 0), paid.reduce((n, d) => n + d.prizes[0] + d.prizes[1] + d.prizes[2], 0));
 });

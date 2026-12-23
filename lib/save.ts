@@ -41,6 +41,8 @@ export type Save = {
   wallet: number;
   /** The last contest they entered, and one dropped by hand for testing. */
   contest?: Entry;
+  /** Contests that have closed, for the weekly winners. */
+  results: Entry[];
   dropped?: string;
   log: { what: string; amount: number; day: string }[];
 };
@@ -69,7 +71,7 @@ export const fixStars = (old: number[]) => {
 };
 
 export function load(): Save {
-  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, joined: false, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, log: [] };
+  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, joined: false, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, results: [], log: [] };
   try {
     const saved = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
     return { ...saved, stars: fixStars(saved.stars) };

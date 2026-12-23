@@ -4,10 +4,11 @@ import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
 import { BOSS, STAGES } from "@/lib/questions.ts";
 import { LEVELS } from "@/lib/roasts.ts";
-import { streakNow, type Rival, type Save } from "@/lib/save.ts";
+import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
+import { Leaders } from "./Pyramid.tsx";
 import { Dock } from "./Side.tsx";
 
 export type Tab = "home" | "courses" | "battle" | "progress";
@@ -61,8 +62,6 @@ export function Home(p: Props) {
           <div className="col">
           <ContestCard save={save} onEnter={p.onContest} onBoard={p.onBoard} onDrop={p.onDrop} />
           <button className="card playnow" onClick={p.onMatch}><span><strong>Play a stranger</strong><small>A quick match for XP and pride. Always free.</small></span><Icon name="right" /></button>
-          </div>
-          <div className="col">
           <section className="card">
             <h2>Play a friend</h2>
             <ol className="how">
@@ -72,8 +71,8 @@ export function Home(p: Props) {
             </ol>
             <button className="btn" onClick={p.onBattle}><Icon name="play" />Start a battle</button>
           </section>
-          <Podium save={save} />
           </div>
+          <Leaders save={save} />
         </div>
       )}
 
@@ -182,41 +181,5 @@ function CourseCard({ course: c, save, onOpen }: { course: Course; save: Save; o
       <span>{c.about}</span>
       <span className="cfoot"><span>{deal === "none" ? `${n} lessons, ${minutesIn(c, save.know)} min` : `${doneIn(save, c)} of ${n} lessons`}</span><b>{deal === "back" ? "Done" : deal !== "none" ? "Continue" : tried ? "Unlock" : "Try free"}</b></span>
     </button>
-  );
-}
-
-/** You and the friends you've really battled. Nobody here is made up. */
-function Podium({ save }: { save: Save }) {
-  const me: Rival & { me?: boolean } = { name: save.name.trim() || "You", fish: save.fish, points: save.best, me: true };
-  const all = [me, ...save.rivals].sort((a, b) => b.points - a.points);
-  const place = all.indexOf(me);
-  const above = all[place - 1];
-  const spots = [all[1], all[0], all[2]];
-  return (
-    <section className="card podium">
-      <h2>You and your friends</h2>
-      <p className="mute">
-        {!save.rivals.length
-          ? "When you play a friend's battle link, they'll appear here."
-          : above ? `You need ${above.points - me.points} more points to catch ${above.name}.` : "You're on top. Kivo is disgusted."}
-      </p>
-      <ol>
-        {spots.map((r, i) => {
-          const rank = [2, 1, 3][i];
-          return (
-            <li key={rank} className={`p${rank} ${r === me ? "mine" : ""} ${r ? "" : "empty"}`}>
-              {r ? <Avatar player={{ name: r.name, img: r === me ? save.img : "", fish: r.fish }} /> : <span className="av ghost">?</span>}
-              <span className="nm">{r ? r.name : "Invite"}</span>
-              <div><b>{rank}</b>{r ? `${r.points} pts` : "Free spot"}</div>
-            </li>
-          );
-        })}
-      </ol>
-      {all.length > 3 && (
-        <ol className="others" start={4}>
-          {all.slice(3, 10).map((r, i) => <li key={r.name + i}><b>{i + 4}</b><Avatar player={{ name: r.name, img: r === me ? save.img : "", fish: r.fish }} /><span>{r.name}</span><strong>{r.points} pts</strong></li>)}
-        </ol>
-      )}
-    </section>
   );
 }
