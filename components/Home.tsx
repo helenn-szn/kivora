@@ -1,62 +1,48 @@
 "use client";
+import { COURSES, DAYS, STAKE, atStake, daysLeft, doneIn, finished, lessonsIn, minutesIn, placeIn, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
-import { BOSS } from "@/lib/questions.ts";
+import { BOSS, STAGES } from "@/lib/questions.ts";
 import { LEVELS } from "@/lib/roasts.ts";
 import { streakNow, type Rival, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
-import { Outline, type OutlineProps } from "./Path.tsx";
 
-export type Tab = "learn" | "battle" | "progress";
+export type Tab = "home" | "courses" | "battle" | "progress";
 type Props = {
   tab: Tab;
   onTab: (t: Tab) => void;
   save: Save;
   brokenLink?: boolean;
-  outline: OutlineProps;
-  next: { text: string; go: () => void; call?: () => void };
-  /** Where the player is in the course. */
-  level: { number: number; done: number; total: number };
+  /** Opens a course page. */
+  onCourse: (c: Course) => void;
+  /** Carries on with a course, by reading or on a call. */
+  onGo: (c: Course, call: boolean) => void;
   onBattle: () => void;
   onPlayer: () => void;
   onSound: () => void;
 };
 
-const TITLES: Record<Tab, string> = { learn: "Learn Sui", battle: "Battle", progress: "Progress" };
+const TITLES: Record<Tab, string> = { home: "", courses: "Courses", battle: "Battle", progress: "Progress" };
+const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Battle", "bolt"], ["progress", "Progress", "bars"]] as const;
 
 export function Home(p: Props) {
   const { tab, save } = p;
   const streak = streakNow(save);
-  const [label, title] = p.next.text.includes(": ") ? [p.next.text.slice(0, p.next.text.indexOf(": ")), p.next.text.slice(p.next.text.indexOf(": ") + 2)] : [p.next.text];
-  const started = p.level.done > 0;
-  const says = p.brokenLink
-    ? "That battle link is broken. Or somebody tried to cheat. I respect it."
-    : save.stars[BOSS] ? "You beat me. Don't tell anyone." : save.xp ? "Oh. You again. Good. Sit." : "I'm Kivo, your teacher. I don't do gold stars. Fine, I do. Three of them.";
   return (
     <div className={`home t-${tab}`}>
       <header className="head">
-        <h1>{TITLES[tab]}</h1>
-        <span className="streak"><Icon name="flame" color="#e8501f" />{streak} {streak === 1 ? "day" : "days"}</span>
+        <h1>{TITLES[tab] || `Hi, ${save.name.trim() || "you"}`}</h1>
+        <span className="streak"><Icon name="flame" color="#f0541e" />{streak} {streak === 1 ? "day" : "days"}</span>
         <button className="mebtn" aria-label="Edit your player" onClick={p.onPlayer}><Avatar player={save} /></button>
       </header>
 
-      {tab === "learn" && (
+      {tab === "home" && <Overview {...p} />}
+
+      {tab === "courses" && (
         <>
-          <section className="hero">
-            <small>{title ? `${started ? "Pick up at" : "Start with"} level ${p.level.number}` : "Course finished"}</small>
-            <h2>{title ?? p.next.text}</h2>
-            <div className="hprog"><div className="meter"><i style={{ width: `${(p.level.done / p.level.total) * 100}%` }} /></div><span>{p.level.done} of {p.level.total} lessons</span></div>
-            <div className="cta">
-              <button className="btn" aria-label={p.next.text} onClick={p.next.go}><Icon name="play" />{title ? label : "Go again"}</button>
-              {p.next.call && <button className="btn ghosty" onClick={p.next.call}><Icon name="phone" />Call Kivo</button>}
-            </div>
-          </section>
-          <section className="note">
-            <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
-            <p>{says}</p>
-          </section>
-          <Outline {...p.outline} />
+          <p className="mute lead">Pick one. Put ${STAKE} down, finish in {DAYS} days, get it back.</p>
+          {COURSES.map((c) => <CourseCard key={c.id} course={c} save={save} onOpen={() => p.onCourse(c)} />)}
         </>
       )}
 
@@ -101,15 +87,77 @@ export function Home(p: Props) {
 
       <div className="dock">
         <nav aria-label="Main">
-          {(["learn", "battle", "progress"] as const).map((t) => (
-            <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => p.onTab(t)}>
-              <Icon name={t === "learn" ? "book" : t === "battle" ? "bolt" : "bars"} />
-              {t === "learn" ? "Learn" : t === "battle" ? "Battle" : "Progress"}
-            </button>
+          {NAV.map(([t, text, icon]) => (
+            <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => p.onTab(t)}><Icon name={icon} />{text}</button>
           ))}
         </nav>
       </div>
     </div>
+  );
+}
+
+/** The first page after signing in: carry on, what's at stake, and what's new. */
+function Overview({ save, brokenLink, onCourse, onGo, onTab }: Props) {
+  const active = COURSES.find((c) => c.id === save.course && !finished(save, c));
+  const place = active && placeIn(save, active);
+  const started = active && save.deposits[active.id];
+  const total = active ? lessonsIn(active).length : 0;
+  const call = save.mode === "call";
+  const camp = COURSES[COURSES.length - 1];
+  const says = brokenLink
+    ? "That battle link is broken. Or somebody tried to cheat. I respect it."
+    : !active ? "No course yet? Bold. Pick one before I pick for you." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : save.xp ? "Oh. You again. Good. Sit." : "Your money's down. Now I'm interested.";
+  return (
+    <>
+      {active && place && started ? (
+        <section className={`hero ${active.look}`}>
+          <div className="hrow"><small>{active.name}</small><span className="left">{daysLeft(started) ? `${daysLeft(started)} days left` : "Time's up"}</span></div>
+          <h2>{place.lesson?.title ?? `Battle: ${STAGES[place.stage].name}`}</h2>
+          <div className="hprog"><div className="meter"><i style={{ width: `${(doneIn(save, active) / total) * 100}%` }} /></div><span>{doneIn(save, active)} of {total} lessons</span></div>
+          <div className="cta">
+            <button className="btn light" onClick={() => onGo(active, call)}><Icon name={call && place.lesson ? "phone" : "play"} />{!place.lesson ? "Start the battle" : call ? "Take the call" : "Read lesson"}</button>
+            {place.lesson && <button className="btn ghosty" aria-label={call ? "Read it instead" : "Call Kivo instead"} onClick={() => onGo(active, !call)}><Icon name={call ? "book" : "phone"} />{call ? "Read" : "Call"}</button>}
+          </div>
+        </section>
+      ) : (
+        <section className="hero k1">
+          <small>Your next move</small>
+          <h2>Pick a course and put your money where your mouth is</h2>
+          <div className="cta"><button className="btn light" onClick={() => onTab("courses")}>See the courses</button></div>
+        </section>
+      )}
+      <section className="note">
+        <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
+        <p>{says}</p>
+      </section>
+      <section className="tiles">
+        <div className="money"><b>${atStake(save)}</b>on the line</div>
+        <div><b>{save.lessons.length}</b>lessons done</div>
+        <div><b>{save.xp}</b>XP</div>
+      </section>
+      <div className="ohead"><h2>What&apos;s new on Sui</h2></div>
+      <CourseCard course={camp} save={save} onOpen={() => onCourse(camp)} />
+      <div className="ohead"><h2>All courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
+      <div className="rail">
+        {COURSES.slice(0, -1).map((c) => (
+          <button key={c.id} className={`mini ${c.look}`} onClick={() => onCourse(c)}><small>{c.tag}</small><strong>{c.name}</strong><span>{lessonsIn(c).length} lessons</span></button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function CourseCard({ course: c, save, onOpen }: { course: Course; save: Save; onOpen: () => void }) {
+  const n = lessonsIn(c).length;
+  const done = doneIn(save, c);
+  const since = save.deposits[c.id];
+  return (
+    <button className={`ccard ${c.look}`} onClick={onOpen}>
+      <span className="ctag">{finished(save, c) ? "Finished" : since ? `${daysLeft(since)} days left` : c.tag}</span>
+      <strong>{c.name}</strong>
+      <span>{c.about}</span>
+      <span className="cfoot"><span>{since ? `${done} of ${n} lessons` : `${n} lessons, ${minutesIn(c)} min`}</span><b>{finished(save, c) ? "Done" : since ? "Continue" : `$${STAKE} to start`}</b></span>
+    </button>
   );
 }
 

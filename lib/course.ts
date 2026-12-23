@@ -1,5 +1,6 @@
 // The course. Each lesson teaches a few ideas, then quizzes them.
 // Every lesson links to the official guide its facts came from.
+import { CAMP } from "./lessons/camp.ts";
 import { APPS } from "./lessons/apps.ts";
 import { MOVE } from "./lessons/move.ts";
 import { SEAL } from "./lessons/seal.ts";
@@ -43,8 +44,8 @@ export type Lesson = {
   quiz: Exercise[];
 };
 
-/** One list of lessons per level: the main course, Kivo's Cave (none), then the builder path. */
-export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP];
+/** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
+export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP];
 
 export const LESSON_XP = 20;
 export const PERFECT_XP = 10;

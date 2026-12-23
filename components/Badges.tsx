@@ -22,7 +22,10 @@ const ICONS: Record<BadgeIcon, string> = {
 export function Sticker({ badge, on }: { badge: Badge; on: boolean }) {
   return (
     <svg viewBox="0 0 100 100" className={on ? "sticker" : "sticker off"} aria-hidden="true">
-      <path d={MEDAL} fill={on ? "#14161c" : "#eceef2"} stroke={on ? "#14161c" : "#eceef2"} strokeWidth="10" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id={`b-${badge.id}`} x1="0" y1="0" x2=".6" y2="1"><stop stopColor={badge.colors[0]} /><stop offset="1" stopColor={badge.colors[1]} /></linearGradient>
+      </defs>
+      <path d={MEDAL} fill={on ? `url(#b-${badge.id})` : "#eceef2"} stroke={on ? `url(#b-${badge.id})` : "#eceef2"} strokeWidth="10" strokeLinejoin="round" />
       <path d={ICONS[badge.icon]} transform="translate(30.800 30.800) scale(1.600)" fill="none" stroke={on ? "#fff" : "#8b91a0"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

@@ -1,7 +1,7 @@
-import { COURSE, LESSONS, minutesFor, type Lesson } from "@/lib/course.ts";
+import { COURSE, minutesFor, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
-import { useState } from "react";
-import { BUILDER, STAGES } from "@/lib/questions.ts";
+import { courseOf, stageOpen as isOpen, type Course } from "@/lib/courses.ts";
+import { STAGES } from "@/lib/questions.ts";
 import { FishPic, Icon, Stars } from "./bits.tsx";
 
 export type Progress = {
@@ -18,7 +18,7 @@ type Props = {
   onBattle: (stage: number) => void;
 };
 
-const stageOpen = (p: Progress, stage: number) => stage === 0 || stage === BUILDER || p.stars[stage - 1] > 0;
+const stageOpen = (p: Progress, stage: number) => isOpen(p.stars, stage);
 
 function lessonOpen(p: Progress, stage: number, i: number) {
   const lessons = COURSE[stage];
@@ -31,10 +31,11 @@ const battleName = (p: Progress, stage: number) =>
 // How far each step swings left or right.
 const SWING = [0, 58, 24, -44, -10, 40];
 
-export function CourseMap({ progress: p, onLesson, onBattle }: Props) {
+function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course: Course }) {
   return (
     <div className="map">
-      {STAGES.map((g, stage) => {
+      {course.stages.map((stage) => {
+        const g = STAGES[stage];
         const open = stageOpen(p, stage);
         return (
           <section className="zone" key={g.name}>
@@ -74,27 +75,13 @@ export function CourseMap({ progress: p, onLesson, onBattle }: Props) {
 
 export type OutlineProps = Props & { onCall: (stage: number, lesson: Lesson) => void };
 
-export function Outline({ progress: p, onLesson, onBattle, onCall }: OutlineProps) {
-  const total = LESSONS.length;
-  const hours = Math.round(LESSONS.reduce((n, l) => n + minutesFor(l), 0) / 30) / 2;
-  const [builder, setBuilder] = useState(p.current >= BUILDER);
-  const shown = STAGES.map((_, i) => i).filter((i) => (i >= BUILDER) === builder);
-  const level = (stage: number) => <Level key={stage} stage={stage} progress={p} onLesson={onLesson} onBattle={onBattle} onCall={onCall} />;
+export function Outline(p: OutlineProps & { course: Course }) {
   return (
     <div className="outline">
-      <header className="ohead">
-        <h2>Course outline</h2>
-        <span className="mute">{total} lessons, about {hours} hours</span>
-      </header>
-      <div className="tabs" role="group" aria-label="Which path?">
-        <button aria-pressed={!builder} onClick={() => setBuilder(false)}>Main course</button>
-        <button aria-pressed={builder} onClick={() => setBuilder(true)}>Builder path</button>
-      </div>
-      {builder && <p className="partp">For people who want to read and write the code. It&apos;s open from the start, but finish How Sui works first.</p>}
-      {shown.map(level)}
+      {p.course.stages.map((stage) => <Level key={stage} {...p} stage={stage} />)}
       <details className="fold">
         <summary><strong>Course map</strong><Icon name="down" /></summary>
-        <CourseMap progress={p} onLesson={onLesson} onBattle={onBattle} />
+        <CourseMap course={p.course} progress={p.progress} onLesson={p.onLesson} onBattle={p.onBattle} />
       </details>
     </div>
   );
@@ -109,7 +96,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
   return (
     <details className={`card lvl ${open ? "" : "shut"}`} open={stage === p.current}>
       <summary>
-        <span className={state === "Done" ? "num ok" : "num"}>{state === "Done" ? <Icon name="tick" color="#157a3e" /> : stage < BUILDER ? stage + 1 : stage - BUILDER + 1}</span>
+        <span className={state === "Done" ? "num ok" : "num"}>{state === "Done" ? <Icon name="tick" color="#157a3e" /> : courseOf(stage).stages.indexOf(stage) + 1}</span>
         <span>
           <strong>{g.name}</strong>
           <small>{g.about}. {lessons.length ? `${lessons.length} lessons, ${lessons.reduce((n, l) => n + minutesFor(l), 0)} min` : "5 questions"}</small>

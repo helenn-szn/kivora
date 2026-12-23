@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { randomFish } from "@/lib/fish.ts";
 import { LEVELS } from "@/lib/roasts.ts";
-import { Avatar, type Player } from "./bits.tsx";
+import { Avatar, Icon, type Player } from "./bits.tsx";
 
 type Props = {
   title: string;
@@ -13,6 +13,10 @@ type Props = {
   onLevel: (n: number) => void;
   done: string;
   onDone: () => void;
+  mode?: "read" | "call";
+  onMode?: (m: "read" | "call") => void;
+  /** Signing up needs a name. */
+  needName?: boolean;
 };
 
 /** Crops a picture to a small square, so it fits and carries no hidden details such as location. */
@@ -70,6 +74,14 @@ export function Editor(p: Props) {
           </div>
         </div>
         {problem ? <p className="err">{problem}</p> : <p className="mute">Your picture stays on this device. Battle links show your fish.</p>}
+        {p.mode && (
+          <fieldset className="modes">
+            <legend className="f">How do you want your lessons?</legend>
+            {([["read", "book", "Read", "Short pages, at your own speed"], ["call", "phone", "Call", "Kivo teaches out loud and yells"]] as const).map(([id, icon, name, about]) => (
+              <button key={id} type="button" aria-pressed={p.mode === id} onClick={() => p.onMode?.(id)}><Icon name={icon} /><strong>{name}</strong><small>{about}</small></button>
+            ))}
+          </fieldset>
+        )}
         {p.level !== undefined && (
           <div>
             <span className="f">How rude should Kivo be?</span>
@@ -80,7 +92,7 @@ export function Editor(p: Props) {
             </div>
           </div>
         )}
-        <button className="btn" onClick={p.onDone}>{p.done}</button>
+        <button className="btn" disabled={p.needName && !p.player.name.trim()} onClick={p.onDone}>{p.done}</button>
       </div>
     </section>
   );

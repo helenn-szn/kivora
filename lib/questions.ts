@@ -483,6 +483,41 @@ export const QUESTIONS: Question[] = [
       "They stole EVERYTHING, but the damn title was perfect.",
     ],
   },
+  {
+    text: "What are the 82 million phones in the Samsung news?",
+    options: ["Phones that could use it","Phones already using it","Phones sold in a day","Phones given away free"],
+    why: "They're US Galaxy phones that qualify. It isn't a count of users.",
+    source: "https://www.sui.io/basecamp",
+    roasts: ["Could use. Not do use.","That's how headlines get you.","Could! It says COULD, damn it!"],
+  },
+  {
+    text: "What is hBTC?",
+    options: ["A coin on Sui backed by Bitcoin","A faster version of Bitcoin","A Bitcoin mining machine","A fee you pay to Hashi"],
+    why: "The Bitcoin stays on its own network, and hBTC is the matching coin on Sui.",
+    source: "https://www.sui.io/blog/hashi-mainnet-is-live",
+    roasts: ["It's the ticket, not the coat.","One coat, one ticket. Try again.","It's a damn coat check. How is this hard?"],
+  },
+  {
+    text: "What stops an AI agent from overspending on Sui?",
+    options: ["Limits written in code","Its good manners","A human on every payment","A strongly worded email"],
+    why: "The limit sits outside the AI, so it can't talk its way past.",
+    source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
+    roasts: ["Something firmer than that.","You'd hand it your card and a smile, wouldn't you?","It would rob you blind and say thank you, damn it."],
+  },
+  {
+    text: "What does Sui record for a tunnel?",
+    options: ["Its opening and final result","Every step inside it","Only the date","Nothing at all"],
+    why: "Like a bar tab: opened once, settled once.",
+    source: "https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-to-a-blockchain",
+    roasts: ["Think of a bar tab.","Do they charge you per sip? No.","It's a TAB. You've had a damn tab before."],
+  },
+  {
+    text: "Why can you send USDC on Sui without holding SUI?",
+    options: ["Those transfers have no network fee","USDC secretly turns into SUI","Samsung pays you in SUI","The validators forgot to charge"],
+    why: "Since May 2026, certain dollar coins move on Sui with no network fee.",
+    source: "https://www.sui.io/blog/sui-launches-gasless-stablecoin-transfers",
+    roasts: ["Much simpler than that.","Free. The word is free.","It's FREE! Free, damn it! Say it with me!"],
+  },
 ];
 
 export type Stage = {
@@ -506,8 +541,9 @@ export const STAGES: Stage[] = [
   { name: "The final", about: "Everything, against Kivo", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
   { name: "Reading Move", about: "Sui's coding language", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
   { name: "Building safely", about: "Checks, tests and publishing", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
+  { name: "Basecamp 2026", about: "Dollars, Bitcoin, AI and speed", overview: "Four things from Sui's yearly event that are worth knowing, and how to read the hype around them.", questions: [43, 44, 45, 46, 47], seconds: 12 },
 ];
 
 export const BOSS = 5;
-/** The builder path starts here. It's open from day one, for people who came to code. */
+/** The first level about code. */
 export const BUILDER = 6;

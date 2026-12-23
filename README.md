@@ -9,10 +9,13 @@ Built for CLAY Hackathon III.
 ## What works today
 
 - **The main course:** 19 lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
-- **The builder path:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
+- **Write Sui code:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
+- **Sui Basecamp 2026:** 4 lessons on what Sui announced at its yearly event
+- **A $20 commitment per course:** the screens and the 14-day rule are here, but no real money moves yet
+- **Sign up:** the screens are here, but accounts aren't connected yet
 - **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Calls with Kivo:** he teaches the lesson out loud with captions, then asks questions. Answer by speaking or tapping
-- **Battles:** a timed battle ends each level, with a boss fight in Kivo's Cave
+- **Battles:** a timed battle ends each level, with a boss fight in the final
 - **Battle links:** finish five questions, share the link on X, and your friend gets the same five. The podium shows friends you've really battled
 - Nine badges, stars, XP, ranks and a daily streak
 - Three roast levels: Mild, Rude and Full Madness (which swears)

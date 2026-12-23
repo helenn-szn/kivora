@@ -33,6 +33,6 @@ test("speech is split into sentences without breaking prices, and Sui is said pr
 });
 
 test("old five-level progress keeps its boss star", () => {
-  assert.deepEqual(fixStars([3, 2, 1, 1, 2]), [3, 2, 1, 1, 0, 2, 0, 0]);
-  assert.deepEqual(fixStars([1, 0, 0, 0, 0, 0, 0, 0]), [1, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(fixStars([3, 2, 1, 1, 2]), [3, 2, 1, 1, 0, 2, 0, 0, 0]);
+  assert.deepEqual(fixStars([1, 0, 0, 0, 0, 0, 0, 0]), [1, 0, 0, 0, 0, 0, 0, 0, 0]);
 });

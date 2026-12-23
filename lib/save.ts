@@ -25,6 +25,13 @@ export type Save = {
   rivals: Rival[];
   /** Badge id to the day it was earned. */
   badges: Record<string, string>;
+  /** Has signed up, and has picked a name and a lesson mode. */
+  joined: boolean;
+  ready: boolean;
+  mode: "read" | "call";
+  /** The course they're on, and the day they put money down for each course. */
+  course: string;
+  deposits: Record<string, string>;
 };
 export type Rival = { name: string; fish: Fish; points: number };
 
@@ -41,12 +48,14 @@ const dayString = (ago = 0) => {
   return d.toDateString();
 };
 
-/** Saves from before The Current and the builder path had five levels, with the boss last. */
-export const fixStars = (s: number[]) =>
-  s.length === 5 ? [...s.slice(0, 4), 0, s[4], 0, 0] : STAGES.map((_, i) => s[i] ?? 0);
+/** Saves from before Money and apps had five levels, with the boss last. */
+export const fixStars = (old: number[]) => {
+  const s = old.length === 5 ? [...old.slice(0, 4), 0, old[4]] : old;
+  return STAGES.map((_, i) => s[i] ?? 0);
+};
 
 export function load(): Save {
-  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {} };
+  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, joined: false, ready: false, mode: "read", course: "", deposits: {} };
   try {
     const saved = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
     return { ...saved, stars: fixStars(saved.stars) };

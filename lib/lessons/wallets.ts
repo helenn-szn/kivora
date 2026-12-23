@@ -54,7 +54,7 @@ export const WALLETS: Lesson[] = [
       { title: "You get storage money back", text: "Delete something you stored and Sui refunds nearly all of its storage fee. Sometimes the refund is bigger than the work fee, so you end up with more SUI than before.", example: "Like the deposit on a glass bottle." },
       { title: "The budget is your seat belt", text: "Every transaction carries a gas budget: the most you're willing to spend. Fees are counted in MIST, and 1 SUI is 1,000,000,000 MIST." },
       { title: "Validators set the price together", tag: "Why it works this way", text: "At the start of each epoch, validators say what price they'd accept, and the network works out one reference price from their answers. It stays the same until the next epoch." },
-      { title: "Somebody else can pay", text: "In a sponsored transaction, you sign for the action and an app signs to pay the gas. New users can start with no SUI at all." },
+      { title: "Somebody else can pay", text: "In a sponsored transaction, you sign for the action and an app signs to pay the gas. New users can start with no SUI at all. Since May 2026, sending certain dollar coins costs no fee either." },
       { title: "Set it too low and lose it", tag: "Watch out", text: "If your budget can't cover the work, the transaction fails and the budget is still spent. Wallets normally estimate it for you, so leave it alone unless you know why you're changing it." },
     ],
     quiz: [

@@ -40,7 +40,7 @@ export const SUI: Lesson[] = [
       { kind: "pick", ask: "Ada sends a ticket to Ben while Chi sends a coin to Dan. How can Sui handle them?", options: ["Side by side, as they touch different objects", "One after the other, as with every transaction", "Only once the current epoch has ended", "Only if all four people agree"], why: "Each transaction names its objects, so Sui can see that they don't clash." },
       { kind: "match", ask: "Match each word with its meaning", pairs: [["Epoch", "About 24 hours"], ["Validator", "Checks and agrees"], ["SUI", "The coin"], ["TPS", "Transactions per second"]], why: "Validators do the work, epoch by epoch, and SUI pays for it." },
       { kind: "true", ask: "The group of validators can change halfway through an epoch.", answer: false, why: "The group is fixed during an epoch. It can change when a new one begins." },
-      { kind: "pick", ask: "Which of these is NOT a job of the SUI coin?", options: ["Buying storage time on Walrus", "Paying transaction fees on Sui", "Being staked with validators", "Being used as money in apps"], why: "Walrus storage is paid for in a different coin, WAL. You'll meet it in The Wreck." },
+      { kind: "pick", ask: "Which of these is NOT a job of the SUI coin?", options: ["Buying storage time on Walrus", "Paying transaction fees on Sui", "Being staked with validators", "Being used as money in apps"], why: "Walrus storage is paid for in a different coin, WAL. You'll meet it in Files and secrets." },
     ],
   },
   {
