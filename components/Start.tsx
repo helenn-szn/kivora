@@ -10,7 +10,7 @@ import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
-import { Art } from "./CourseArt.tsx";
+import { Art, ownerNote } from "./CourseArt.tsx";
 import { Scene } from "./Picture.tsx";
 import { Sticker } from "./Badges.tsx";
 import { BADGES } from "@/lib/badges.ts";
@@ -260,6 +260,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
         </section>
         <div className="col">
           {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2><MapButton {...outline} course={c} /></div><Outline {...outline} course={c} /></>}
+          {ownerNote(c.id) && <p className="mute small">{ownerNote(c.id)}</p>}
         </div>
       </div>
     </div>

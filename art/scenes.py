@@ -75,6 +75,10 @@ def studio(wall,floor,world='#ffffff',cam=(0,-13.5,3.1),look=(0,0,1.75),lens=62,
     cd=bpy.data.cameras.new('c'); cd.lens=lens; o=bpy.data.objects.new('c',cd); bpy.context.collection.objects.link(o); o.location=cam; o.rotation_euler=(Vector(look)-Vector(cam)).to_track_quat('-Z','Y').to_euler(); s.camera=o
 GOLD=lambda:mat('#ffbd3d',.24,.72,coat=.5); WHITE=lambda:mat('#f7f8fc',.22,coat=.6)
 
+def together(before,loc,sc):
+    """Moves everything made since `before` as one piece."""
+    e=group([o for o in bpy.context.scene.objects if o not in before and not o.parent],loc,(0,0,0),sc); return e
+
 def link(x,y,z,m,flat,s=1):
     a=[(-.62,0),(-.36,.42),(.36,.42),(.62,0),(.36,-.42),(-.36,-.42)]
     P=[(x+p*s,y+(q*s if flat else 0),z+(0 if flat else q*s)) for p,q in a]; return tube(P,.15*s,m,True)
@@ -102,6 +106,7 @@ def safe():
     group(a,(3.55,.4,1.05),(0,8,-22)); b=[box(0,0,0,1.5,.22,1,msg,.1),box(0,-.15,.1,1,.06,.13,mat('#fff',.4),.03),box(-.2,-.15,-.15,.6,.06,.13,mat('#fff',.4),.03)]; group(b,(-3.5,.5,.85),(0,-9,20))
 def walrus():
     studio('#6f5fd8','#5746bd','#e4deff')
+    old=set(bpy.context.scene.objects)
     sh=[mat('#f1eeff',.2,coat=.8),mat('#a99bff',.14,coat=1),GOLD()]
     # An open grid of trays, with the pieces of one file spread through it.
     frame=mat('#3b2c93',.25,coat=.7)
@@ -110,6 +115,8 @@ def walrus():
     full={(0,0):0,(1,0):1,(3,0):2,(0,1):2,(2,1):0,(3,1):1,(1,2):0,(2,2):2,(0,2):1}
     for (c,r),k in full.items():
         x=-2.2+c*1.47; z=.72+r*1.3; o=box(x,-.12,z-.03,1.0,.95,.98,sh[k],.16,(0,0,(c*7+r*5)%11-5))
+    # Off to one side: the app puts Walrus's own mascot in front.
+    together(old,(2.75,.7,0),.86)
 def lockbody(col,m2,s=1):
     b=[box(0,0,.95,2.5,1.05,1.95,col,.28)]
     pts=[(-.78,0,1.9),(-.78,0,2.55)]+[(-.78*math.cos(R(a)),0,2.55+.78*math.sin(R(a))) for a in range(20,180,20)]+[(.78,0,2.55),(.78,0,1.9)]
@@ -117,6 +124,7 @@ def lockbody(col,m2,s=1):
     return b
 def seal():
     studio('#c98f5c','#ab7142','#fff0dc')
+    old=set(bpy.context.scene.objects)
     env=mat('#fff9ef',.35,coat=.3); fl=mat('#f3e3c9',.35,coat=.3)
     g=[box(0,0,0,4.6,.26,3.0,env,.12)]
     g.append(poly([(-2.2,1.42),(2.2,1.42),(.18,-.22),(-.18,-.22)],.06,fl,(0,-.18,0),bev=.04))
@@ -125,6 +133,8 @@ def seal():
     group(g,(-.5,.2,1.72),(-7,-5,14))
     k=GOLD(); q=[tor(0,0,0,.5,.15,k,(90,0,0)),cyl(0,0,-1.25,.13,1.6,k,.03),box(.26,0,-1.72,.42,.2,.17,k,.04),box(.22,0,-1.38,.34,.2,.17,k,.04)]
     group(q,(3.35,-.3,2.15),(0,-12,-24))
+    # Off to one side, like the shelves: Seal's own logo goes beside it.
+    together(old,(3.05,.2,.1),.6)
 def money():
     studio('#3a9c97','#25807c','#dafff8')
     g=GOLD(); e=mat('#f0a02a',.3,.7,coat=.4)
