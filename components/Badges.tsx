@@ -91,7 +91,7 @@ function BadgeSheet({ save, at, onMove, onClose }: { save: Save; at: number; onM
           <p>{day ? b.about : b.how}</p>
           <span className={day ? "earned" : "earned no"}>{day ? `Earned ${dayOf(day)}` : "Not earned yet"}</span>
         </div>
-        <button className="btn ink" onClick={() => box.current?.close()}>Done</button>
+        <button className="btn" onClick={() => box.current?.close()}>Done</button>
       </div>
     </dialog>
   );

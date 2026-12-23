@@ -1,8 +1,10 @@
 import { COURSE, LESSONS, minutesFor, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { useState } from "react";
-import { BUILDER, STAGES } from "@/lib/questions.ts";
+import { BOSS, BUILDER, STAGES } from "@/lib/questions.ts";
+import { worldStyle } from "@/lib/worlds.ts";
 import { FishPic, Icon, Stars } from "./bits.tsx";
+import { LevelArt } from "./Scene.tsx";
 
 export type Progress = {
   stars: number[];
@@ -37,7 +39,7 @@ export function DiveMap({ progress: p, onLesson, onBattle }: Props) {
       {STAGES.map((g, stage) => {
         const open = stageOpen(p, stage);
         return (
-          <section className="zone" key={g.name}>
+          <section className="zone" key={g.name} style={worldStyle(stage)}>
             <header>
               <div>
                 <h2>{g.name}</h2>
@@ -83,16 +85,16 @@ export function Outline({ progress: p, onLesson, onBattle, onCall }: OutlineProp
   const level = (stage: number) => <Level key={stage} stage={stage} progress={p} onLesson={onLesson} onBattle={onBattle} onCall={onCall} />;
   return (
     <div className="outline">
-      <section className="card about">
+      <section className="about">
         <div>
           <h2>Course outline</h2>
-          <p>Go from &quot;what&apos;s a blockchain?&quot; to designing your own app on Sui. Then learn to read and fix its code.</p>
-          <p className="mute">{total} lessons, about {hours} hours. Read each one, or call Kivo and let him teach you.</p>
+          <p>From &quot;what&apos;s a blockchain?&quot; to your own app on Sui.</p>
+          <p className="mute">{total} lessons, about {hours} hours. Read them, or call Kivo.</p>
         </div>
         <div className="round" role="img" aria-label={`${count} of ${total} lessons done`}>
           <svg viewBox="0 0 80 80" aria-hidden="true">
-            <circle cx="40" cy="40" r="33" fill="none" stroke="#e4e6eb" strokeWidth="9" />
-            <circle cx="40" cy="40" r="33" fill="none" stroke="#2457ff" strokeWidth="9" strokeLinecap="round" strokeDasharray={207.3} strokeDashoffset={207.3 * (1 - count / total)} opacity={count ? 1 : 0} />
+            <circle cx="40" cy="40" r="33" fill="none" stroke="#fff" strokeWidth="9" />
+            <circle cx="40" cy="40" r="33" fill="none" stroke="#15161a" strokeWidth="9" strokeLinecap="round" strokeDasharray={207.3} strokeDashoffset={207.3 * (1 - count / total)} opacity={count ? 1 : 0} />
           </svg>
           <b>{count}/{total}</b>
         </div>
@@ -118,16 +120,21 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
   const state = p.stars[stage] ? "Done" : !open ? "Locked" : lessons.some((l) => p.lessons.includes(l.id)) ? "In progress" : "Open";
   const reading = [...new Map(lessons.map((l) => [l.source, l])).values()];
   return (
-    <details className={`card lvl ${open ? "" : "shut"}`} open={stage === p.current}>
+    <details className="lvl" style={worldStyle(stage)} open={stage === p.current}>
       <summary>
-        <span className={state === "Done" ? "num ok" : "num"}>{state === "Done" ? <Icon name="tick" color="#157a3e" /> : stage < BUILDER ? stage + 1 : stage - BUILDER + 1}</span>
-        <span>
+        <LevelArt stage={stage} />
+        <span className="lname">
+          <small>{stage === BOSS ? "Boss" : `Level ${stage < BUILDER ? stage + 1 : stage - BUILDER + 1}`}</small>
           <strong>{g.name}</strong>
-          <small>{g.about}. {lessons.length ? `${lessons.length} lessons, ${lessons.reduce((n, l) => n + minutesFor(l), 0)} min` : "5 questions"}</small>
+          <span>{g.about}</span>
         </span>
-        <span className={`chips s${state[0]}`}>{state}</span>
-        <Icon name="down" />
+        <span className="lfoot">
+          <span className="chips">{state === "Done" ? <Icon name="tick" /> : state === "Locked" && <Icon name="lock" />}{state}</span>
+          <span>{lessons.length ? `${lessons.filter((l) => p.lessons.includes(l.id)).length}/${lessons.length} lessons, ${lessons.reduce((n, l) => n + minutesFor(l), 0)} min` : "5 questions"}</span>
+          <Icon name="down" />
+        </span>
       </summary>
+      <div className="panel">
       <p>{g.overview}</p>
       <ol>
         {lessons.map((l, i) => {
@@ -159,6 +166,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
           </ul>
         </details>
       )}
+      </div>
     </details>
   );
 }

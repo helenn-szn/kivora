@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "A full Sui course taught by a rude pufferfish. Read it, or call him and let him yell.",
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#e9eaee" };
+export const viewport: Viewport = { themeColor: "#1668f2" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
