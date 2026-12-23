@@ -14,15 +14,16 @@ const Links = ({ tab, onTab }: NavProps) =>
 /** The menu on phones. */
 export const Dock = (p: NavProps) => <div className="dock"><nav aria-label="Main"><Links {...p} /></nav></div>;
 
-type SideProps = NavProps & { save: Save; onWallet: () => void; onPlayer: () => void; at: string };
+type SideProps = NavProps & { save: Save; onWallet: () => void; onPlayer: () => void; onAsk: () => void; at: string };
 
 /** The menu on wide screens. It stays on every page except lessons, calls and battles. */
-export function Side({ save, onWallet, onPlayer, at, ...nav }: SideProps) {
+export function Side({ save, onWallet, onPlayer, onAsk, at, ...nav }: SideProps) {
   return (
     <aside className="side-nav">
       <span className="brand">Kivora</span>
       <nav aria-label="Main">
         <Links {...nav} />
+        <button onClick={onAsk}><Icon name="phone" />Ask Kivo</button>
         <button aria-current={at === "wallet" ? "page" : undefined} onClick={onWallet}><Icon name="wallet" />Wallet<b>${save.wallet}</b></button>
       </nav>
       <button className="whoami" aria-current={at === "player" ? "page" : undefined} onClick={onPlayer}>

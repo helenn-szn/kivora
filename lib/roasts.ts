@@ -62,6 +62,9 @@ export const WRONG: string[][] = [
   ["We literally just did this, damn it.", "What the hell was that? I drew you a picture!", "Bullshit answer. It's coming back later, and so am I.", "I've explained this to a parking meter. The damn meter got it."],
 ];
 
+// For a question they also got wrong some other day.
+export const AGAIN = ["You got this one wrong last time too. I remember everything.", "This one AGAIN? I had it framed the first time.", "The same damn question beat you TWICE? It's one sentence!"];
+
 // Lines for calls. YELL is shouted out loud, so keep it short and punchy.
 export const CALL_HELLO: string[][] = [
   ["Kivo speaking. Oh. It's you. Sit down, class has started.", "Hello? Yes, this is your teacher. Try to keep up."],

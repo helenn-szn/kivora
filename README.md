@@ -11,6 +11,7 @@ Built for CLAY Hackathon III.
 - **The main course:** 19 lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
 - **Write Sui code:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
 - **Sui Basecamp:** a free course with one lesson for each year: Paris 2024, Dubai 2025 and Singapore 2026
+- **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)

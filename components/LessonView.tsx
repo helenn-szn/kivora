@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import { pagesFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { oneOf } from "@/lib/game.ts";
-import { RIGHT, WRONG } from "@/lib/roasts.ts";
+import { AGAIN, RIGHT, WRONG } from "@/lib/roasts.ts";
 import { FishPic } from "./bits.tsx";
 import { Code, ExerciseView } from "./Exercises.tsx";
 import { Picture } from "./Picture.tsx";
@@ -14,11 +14,16 @@ type Props = {
   level: number;
   play: (...notes: number[]) => void;
   onLeave: () => void;
+  /** Questions in this lesson they got wrong before, and a way to report a new one. */
+  before: number[];
+  onMiss: (question: number) => void;
   onDone: (perfect: boolean) => void;
 };
 
 /** Small ideas first, then the quiz. A question you miss comes back at the end. */
-export function LessonView({ lesson, know, level, play, onLeave, onDone }: Props) {
+export function LessonView({ lesson, know, level, play, before, onMiss, onLeave, onDone }: Props) {
+  // As it was when the lesson started, so a question missed twice today isn't "last time".
+  const [old] = useState(before);
   const pages = pagesFor(lesson, know);
   const ideas = pages.length;
   const [step, setStep] = useState(0);
@@ -61,10 +66,11 @@ export function LessonView({ lesson, know, level, play, onLeave, onDone }: Props
       play(440, 554, 659);
     } else {
       setMistakes(mistakes + 1);
+      onMiss(queue[at - 1]);
       setQueue([...queue, queue[at - 1]]);
       play(220, 155);
     }
-    setReply({ right, line: oneOf((right ? RIGHT : WRONG)[level]) });
+    setReply({ right, line: !right && at <= lesson.quiz.length && old.includes(queue[at - 1]) ? AGAIN[level] : oneOf((right ? RIGHT : WRONG)[level]) });
   }
 
   const mood: Mood = reply ? (reply.right ? "smug" : "shout") : slip ? "shout" : "flat";
@@ -114,6 +120,7 @@ export function LessonView({ lesson, know, level, play, onLeave, onDone }: Props
               onDone={answered}
               onSlip={() => {
                 setMistakes(mistakes + 1);
+                onMiss(queue[at - 1]);
                 setSlip(oneOf(["Those two have never met.", "No. They hate each other.", "Try a pair that makes sense."]));
                 play(220, 155);
               }}

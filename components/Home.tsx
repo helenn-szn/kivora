@@ -36,6 +36,8 @@ type Props = {
   onMatch: () => void;
   onBattle: () => void;
   onPlayer: () => void;
+  /** Opens a live chat with Kivo's AI. */
+  onAsk: () => void;
   onSound: () => void;
 };
 
@@ -116,7 +118,7 @@ export function Home(p: Props) {
 }
 
 /** The first page after signing in: carry on, what's at stake, and what's new. */
-function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet, contests }: Props) {
+function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet, onAsk, contests }: Props) {
   const c = nextCourse(save);
   const place = c && placeIn(save, c);
   const deal = c && dealFor(save, c);
@@ -155,6 +157,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
       <section className="note">
         <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
         <p>{says}</p>
+        <button className="askbtn" onClick={onAsk}><Icon name="phone" />Ask Kivo</button>
       </section>
       <section className="tiles">
         <button className="money" onClick={onWallet}><b>${save.wallet}</b>in your wallet</button>

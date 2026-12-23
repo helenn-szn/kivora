@@ -1,6 +1,7 @@
 // Progress lives in this browser, and in the player's account once they sign up.
 import { randomFish, type Fish } from "./fish.ts";
 import type { Know } from "./course.ts";
+import type { Miss } from "./kivo.ts";
 import { STAGES } from "./questions.ts";
 
 export type Save = {
@@ -40,10 +41,14 @@ export type Save = {
   know: Know;
   /** Test dollars, and where they came from and went. */
   wallet: number;
+  /** Quiz questions they got wrong, newest first. Kivo brings them up. */
+  missed: Miss[];
   /** Contests whose prize is already in the wallet. */
   paid: string[];
   log: { what: string; amount: number; day: string }[];
 };
+/** Remembers a wrong answer. */
+export const miss = (s: Save, m: Miss): Save => ({ ...s, missed: [m, ...s.missed.filter((x) => x.l !== m.l || x.q !== m.q)].slice(0, 12) });
 /** Moves test dollars in or out, and writes it down. */
 export const move = (s: Save, what: string, amount: number): Save =>
   amount ? { ...s, wallet: s.wallet + amount, log: [{ what, amount, day: new Date().toISOString() }, ...s.log].slice(0, 30) } : s;
@@ -68,7 +73,7 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, paid: [], log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], paid: [], log: [] });
 /** Older saves are missing the newer parts. */
 const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };

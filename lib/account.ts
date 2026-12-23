@@ -1,6 +1,7 @@
 // Accounts and saved progress, kept in Supabase. This key is made to be public: each player can only reach their own rows.
 import { createClient } from "@supabase/supabase-js";
 import type { Fish } from "./fish.ts";
+import type { Ask } from "./kivo.ts";
 import type { Save } from "./save.ts";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
@@ -85,6 +86,18 @@ export async function claimName(id: string, name: string, fish: Fish): Promise<s
 export async function namesTaken(names: string[]): Promise<string[]> {
   const { data } = await db.rpc("names_taken", { names });
   return data ?? [];
+}
+
+/** Asks Kivo's live AI. */
+export async function askKivo(ask: Ask): Promise<{ said: string; left: number } | { problem: string }> {
+  try {
+    const { data } = await db.auth.getSession();
+    if (!data.session) return { problem: "login" };
+    const r = await fetch("/api/kivo", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify(ask) });
+    return await r.json();
+  } catch {
+    return { problem: "down" };
+  }
 }
 
 /** The saved progress, or null for a new player. Throws when it can't be reached. */

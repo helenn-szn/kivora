@@ -16,6 +16,7 @@ type Props = {
   voice: string;
   onVoice: (name: string) => void;
   play: (...notes: number[]) => void;
+  onMiss: (question: number) => void;
   onLeave: () => void;
   onDone: (perfect: boolean) => void;
 };
@@ -31,7 +32,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  * A phone call with Kivo. He teaches the lesson out loud, then asks questions,
  * and yells at wrong answers. Page: -1 ringing, then one per idea, then one per question.
  */
-export function Call({ lesson, know, level, voice, onVoice, play, onLeave, onDone }: Props) {
+export function Call({ lesson, know, level, voice, onVoice, play, onMiss, onLeave, onDone }: Props) {
   const quiz = useMemo(() => callQuiz(lesson), [lesson]);
   const pages = pagesFor(lesson, know);
   const ideas = pages.length;
@@ -139,6 +140,7 @@ export function Call({ lesson, know, level, voice, onVoice, play, onLeave, onDon
     if (right) play(440, 554, 659);
     else {
       setMistakes(mistakes + 1);
+      onMiss(lesson.quiz.indexOf(ex!));
       setQueue([...queue, queue[at]]);
       navigator.vibrate?.(250);
     }
@@ -175,7 +177,7 @@ export function Call({ lesson, know, level, voice, onVoice, play, onLeave, onDon
   return (
     <section className={`call ${yelling ? "rage" : ""}`} aria-label="Call with Kivo">
       <header className="ctop">
-        <div className={`face ${!paused && page >= 0 ? "live" : ""}`}><FishPic fish={KIVO} mood={mood} /></div>
+        <div className={`face ${!paused && page >= 0 ? "chatty" : ""}`}><FishPic fish={KIVO} mood={mood} /></div>
         <div>
           <strong>Kivo</strong>
           <span>{page < 0 ? "Calling…" : paused ? "On hold" : clock(seconds)}</span>

@@ -9,11 +9,12 @@ import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, ty
 import { award } from "@/lib/badges.ts";
 import { BOSS, QUESTIONS, STAGES } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
-import { forget, join, load, meet, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
+import { forget, join, load, meet, miss, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
 import { Avatar, FishPic, Icon, Stars, type Player } from "./bits.tsx";
+import { Ask } from "./Ask.tsx";
 import { Call } from "./Call.tsx";
 import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
@@ -32,6 +33,7 @@ type View =
   | { at: "player" }
   | { at: "course"; course: Course }
   | { at: "commit"; course: Course }
+  | { at: "ask" }
   | { at: "wallet"; back: View }
   | { at: "finding"; foe: Foe }
   | { at: "rules"; contest: Live }
@@ -189,7 +191,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     const xp = (first ? LESSON_XP : LESSON_XP / 2) + (perfect ? PERFECT_XP : 0);
     const after = { ...playedToday(save!), xp: save!.xp + xp };
     if (first) after.lessons = [...save!.lessons, lesson.id];
-    if (perfect) after.perfect++;
+    if (perfect) {
+      after.perfect++;
+      after.missed = after.missed.filter((m) => m.l !== lesson.id);
+    }
     if (call) after.calls++;
     update(after);
     play(523, 659, 784, 1047);
@@ -243,6 +248,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     setView({ at: "map" });
     await logOut();
   };
+  const ask = () => {
+    wakeVoice();
+    setView({ at: "ask" });
+  };
   const setPlayer = (p: Player) => update({ ...save, ...p });
 
   // Lessons, calls, battles and one-question pages get the whole screen.
@@ -262,6 +271,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           }}
           onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
           onPlayer={() => setView({ at: "player" })}
+          onAsk={ask}
         />
       )}
       <header className="hud" hidden={!["battle", "contest", "result", "learned"].includes(view.at)}>
@@ -313,6 +323,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             }}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
+            onAsk={ask}
             onSound={() => update({ ...save, sound: !save.sound })}
           />
         )}
@@ -346,6 +357,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             }}
           />
         )}
+        {view.at === "ask" && <Ask save={save} onLeave={() => setView({ at: "map" })} />}
         {view.at === "wallet" && <Wallet save={save} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
         {view.at === "finding" && (
           <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), foe: view.foe })} />
@@ -378,10 +390,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         )}
         {view.at === "board" && (contests?.last ? <ContestBoard save={save} last={contests.last} onBack={() => setView({ at: "map" })} /> : <div className="home"><p className="mute center" role="status">Loading the board…</p><button className="btn" onClick={() => setView({ at: "map" })}>Back</button></div>)}
         {view.at === "lesson" && view.call && (
-          <Call key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
+          <Call onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
         {view.at === "lesson" && !view.call && (
-          <LessonView key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
+          <LessonView before={save.missed.filter((m) => m.l === view.lesson.id).map((m) => m.q)} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
         )}
         {view.at === "learned" && (
           <section className="mid res">
