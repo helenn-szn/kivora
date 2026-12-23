@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type Ref } from "react";
-import type { Idea, Lesson, PictureName } from "@/lib/course.ts";
+import { pagesFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { oneOf } from "@/lib/game.ts";
 import { RIGHT, WRONG } from "@/lib/roasts.ts";
@@ -10,6 +10,7 @@ import { Picture } from "./Picture.tsx";
 
 type Props = {
   lesson: Lesson;
+  know: Know;
   level: number;
   play: (...notes: number[]) => void;
   onLeave: () => void;
@@ -17,8 +18,9 @@ type Props = {
 };
 
 /** Small ideas first, then the quiz. A question you miss comes back at the end. */
-export function LessonView({ lesson, level, play, onLeave, onDone }: Props) {
-  const ideas = lesson.ideas.length;
+export function LessonView({ lesson, know, level, play, onLeave, onDone }: Props) {
+  const pages = pagesFor(lesson, know);
+  const ideas = pages.length;
   const [step, setStep] = useState(0);
   const [queue, setQueue] = useState(() => lesson.quiz.map((_, i) => i));
   const [mistakes, setMistakes] = useState(0);
@@ -89,7 +91,7 @@ export function LessonView({ lesson, level, play, onLeave, onDone }: Props) {
         {learning && (
           <>
             {step === 0 && <p className="mute">{lesson.title}</p>}
-            <IdeaView idea={lesson.ideas[step]} picture={lesson.picture} heading={top} />
+            <IdeaView idea={pages[step]} picture={lesson.picture} heading={top} />
             <button className="btn" onClick={forward}>Continue</button>
           </>
         )}

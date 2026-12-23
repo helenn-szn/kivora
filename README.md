@@ -11,7 +11,9 @@ Built for CLAY Hackathon III.
 - **The main course:** 19 lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
 - **Write Sui code:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
 - **Sui Basecamp 2026:** 4 lessons on what Sui announced at its yearly event
-- **A $20 commitment per course:** the screens and the 14-day rule are here, but no real money moves yet
+- **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
+- **Three skill levels:** new, some crypto, or builder. They change which lessons and pages you get
+- **Matches for test dollars:** the other player is the computer until accounts are connected
 - **Sign up:** the screens are here, but accounts aren't connected yet
 - **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Calls with Kivo:** he teaches the lesson out loud with captions, then asks questions. Answer by speaking or tapping

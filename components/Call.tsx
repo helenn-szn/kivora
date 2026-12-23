@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Exercise, Lesson } from "@/lib/course.ts";
+import { pagesFor, type Exercise, type Know, type Lesson } from "@/lib/course.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
 import { CALL_HELLO, NOT_CLEAR, QUIZ_TIME, RIGHT, STILL_THERE, YELL } from "@/lib/roasts.ts";
@@ -11,6 +11,7 @@ import { IdeaView } from "./LessonView.tsx";
 
 type Props = {
   lesson: Lesson;
+  know: Know;
   level: number;
   voice: string;
   onVoice: (name: string) => void;
@@ -30,9 +31,10 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  * A phone call with Kivo. He teaches the lesson out loud, then asks questions,
  * and yells at wrong answers. Page: -1 ringing, then one per idea, then one per question.
  */
-export function Call({ lesson, level, voice, onVoice, play, onLeave, onDone }: Props) {
+export function Call({ lesson, know, level, voice, onVoice, play, onLeave, onDone }: Props) {
   const quiz = useMemo(() => callQuiz(lesson), [lesson]);
-  const ideas = lesson.ideas.length;
+  const pages = pagesFor(lesson, know);
+  const ideas = pages.length;
   const [page, setPage] = useState(-1);
   const [queue, setQueue] = useState(() => quiz.map((_, i) => i));
   const [mistakes, setMistakes] = useState(0);
@@ -49,7 +51,7 @@ export function Call({ lesson, level, voice, onVoice, play, onLeave, onDone }: P
   /** Stops Kivo mid-sentence, so he never talks over an answer. */
   const hush = useRef(() => {});
 
-  const idea = page >= 0 && page < ideas ? lesson.ideas[page] : null;
+  const idea = page >= 0 && page < ideas ? pages[page] : null;
   const at = page - ideas;
   const ex = at >= 0 ? quiz[queue[at]] : null;
   const last = at === queue.length - 1 && !!reply?.right;

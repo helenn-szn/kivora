@@ -1,11 +1,11 @@
 // The courses people pick from. Each one is a group of levels.
-import { COURSE, minutesFor, type Lesson } from "./course.ts";
-import type { Save } from "./save.ts";
+import { lessonsAt, minutesFor, type Know, type Lesson } from "./course.ts";
+import { move, type Save } from "./save.ts";
 
-export type Course = { id: string; name: string; about: string; tag: string; stages: number[]; /** Art and colours, from globals.css. */ look: string };
+export type Course = { id: string; name: string; about: string; tag: string; stages: number[]; /** Colours, from globals.css. */ look: string };
 
 export const COURSES: Course[] = [
-  { id: "zero", name: "Sui from zero", about: "What Sui is, how it works, and how to use a wallet without losing it.", tag: "Beginner", stages: [0, 1], look: "k1" },
+  { id: "zero", name: "Sui from zero", about: "What Sui is, how it works, and how to use a wallet without losing it.", tag: "Start here", stages: [0, 1], look: "k1" },
   { id: "files", name: "Files and secrets", about: "Store big files on Walrus, and lock them with Seal.", tag: "Next step", stages: [2, 3], look: "k2" },
   { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Kivo waits at the end.", tag: "Next step", stages: [4, 5], look: "k3" },
   { id: "move", name: "Write Sui code", about: "Read real code, fix it, and publish it safely.", tag: "For builders", stages: [6, 7], look: "k4" },
@@ -13,23 +13,42 @@ export const COURSES: Course[] = [
 ];
 
 export const courseOf = (stage: number) => COURSES.find((c) => c.stages.includes(stage))!;
-export const lessonsIn = (c: Course): Lesson[] => c.stages.flatMap((s) => COURSE[s]);
-export const minutesIn = (c: Course) => lessonsIn(c).reduce((n, l) => n + minutesFor(l), 0);
+export const lessonsIn = (c: Course, know: Know): Lesson[] => c.stages.flatMap((s) => lessonsAt(s, know));
+export const minutesIn = (c: Course, know: Know) => lessonsIn(c, know).reduce((n, l) => n + minutesFor(l, know), 0);
 /** The first level of a course is always open. The rest open one after another. */
 export const stageOpen = (stars: number[], stage: number) => courseOf(stage).stages[0] === stage || stars[stage - 1] > 0;
 
-export const doneIn = (s: Save, c: Course) => lessonsIn(c).filter((l) => s.lessons.includes(l.id)).length;
-export const finished = (s: Save, c: Course) => doneIn(s, c) === lessonsIn(c).length && c.stages.every((n) => s.stars[n] > 0);
+export const doneIn = (s: Save, c: Course) => lessonsIn(c, s.know).filter((l) => s.lessons.includes(l.id)).length;
+export const finished = (s: Save, c: Course) => doneIn(s, c) === lessonsIn(c, s.know).length && c.stages.every((n) => s.stars[n] > 0);
 /** Where to carry on: the first level that isn't beaten, and its next lesson. */
 export function placeIn(s: Save, c: Course) {
-  const stage = c.stages.find((n) => !s.stars[n] || COURSE[n].some((l) => !s.lessons.includes(l.id))) ?? c.stages[c.stages.length - 1];
-  return { stage, lesson: COURSE[stage].find((l) => !s.lessons.includes(l.id)) };
+  const next = (n: number) => lessonsAt(n, s.know).find((l) => !s.lessons.includes(l.id));
+  const stage = c.stages.find((n) => !s.stars[n] || next(n)) ?? c.stages[c.stages.length - 1];
+  return { stage, lesson: next(stage) };
 }
+/** The first lesson of every course is a free preview. */
+export const freeLesson = (c: Course, know: Know) => lessonsAt(c.stages[0], know)[0];
+/** The course to show first: the one they're on, or the best fit for what they know. */
+export const nextCourse = (s: Save): Course | undefined => {
+  const open = COURSES.filter((c) => !finished(s, c));
+  return open.find((c) => c.id === s.course) ?? (s.know === "pro" ? open.find((c) => c.id === "move") : undefined) ?? open[0];
+};
 
-// The commitment: money you put down before a course, and get back for finishing it in time.
+// The commitment: money put down after the free lesson, and returned for finishing in time.
 export const STAKE = 20;
 export const DAYS = 14;
 const DAY = 86400000;
 export const daysLeft = (since: string, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(since) + DAYS * DAY - now) / DAY));
+export type Deal = "none" | "on" | "back" | "lost";
+export const dealFor = (s: Save, c: Course): Deal =>
+  !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : daysLeft(s.deposits[c.id]) ? "on" : "lost";
 /** Money still waiting on a finished course. */
-export const atStake = (s: Save) => COURSES.filter((c) => s.deposits[c.id] && !finished(s, c)).length * STAKE;
+export const atStake = (s: Save) => COURSES.filter((c) => dealFor(s, c) === "on").length * STAKE;
+export const commit = (s: Save, c: Course): Save => ({ ...move(s, `Put down for ${c.name}`, -STAKE), course: c.id, deposits: { ...s.deposits, [c.id]: new Date().toISOString() } });
+/** Pays back every course finished in time. */
+export const settle = (s: Save): Save =>
+  COURSES.filter((c) => dealFor(s, c) === "on" && finished(s, c)).reduce((now, c) => ({ ...move(now, `Finished ${c.name}`, STAKE), refunds: [...now.refunds, c.id] }), s);
+
+// Matches against strangers. Both players put in the same, and the higher score takes the pot.
+export const STAKES = [0, 1, 5, 10];
+export const matchPay = (stake: number, mine: number, theirs: number) => (mine > theirs ? stake * 2 : mine === theirs ? stake : 0);

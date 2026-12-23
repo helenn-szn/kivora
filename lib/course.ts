@@ -2,6 +2,7 @@
 // Every lesson links to the official guide its facts came from.
 import { CAMP } from "./lessons/camp.ts";
 import { APPS } from "./lessons/apps.ts";
+import { DEEP } from "./lessons/deep.ts";
 import { MOVE } from "./lessons/move.ts";
 import { SEAL } from "./lessons/seal.ts";
 import { SHIP } from "./lessons/ship.ts";
@@ -40,6 +41,8 @@ export type Lesson = {
   goal: string;
   picture: PictureName;
   source: string;
+  /** People who know some crypto already don't get this one. */
+  basic?: boolean;
   ideas: Idea[];
   quiz: Exercise[];
 };
@@ -47,8 +50,24 @@ export type Lesson = {
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
 export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP];
 
+/** How much the player knew when they arrived. It decides which lessons and pages they get. */
+export type Know = "new" | "some" | "pro";
+export const KNOW: { id: Know; name: string; about: string; reply: string }[] = [
+  { id: "new", name: "I'm new", about: "Start from the very beginning, with everyday examples", reply: "Good. Nothing to unlearn." },
+  { id: "some", name: "I know some crypto", about: "Skip the basics and get to what's different on Sui", reply: "We'll see how much of it was true." },
+  { id: "pro", name: "I build things", about: "Technical pages, straight to the point", reply: "Then I expect better answers." },
+];
+/** The lessons in a level, without the basics for people who don't need them. */
+export const lessonsAt = (stage: number, know: Know) => COURSE[stage].filter((l) => know === "new" || !l.basic);
+/** The pages of a lesson, at the right depth. */
+export function pagesFor(l: Lesson, know: Know): Idea[] {
+  if (know === "new") return l.ideas;
+  const deep = know === "pro" && DEEP[l.id];
+  return (deep ? [...deep, ...l.ideas.filter((i) => i.tag === "Watch out")] : l.ideas).map((i) => ({ ...i, example: undefined }));
+}
+
 export const LESSON_XP = 20;
 export const PERFECT_XP = 10;
 export const LESSONS = COURSE.flat();
 /** Rough reading and quiz time. */
-export const minutesFor = (l: Lesson) => Math.ceil((l.ideas.length + l.quiz.length) / 2);
+export const minutesFor = (l: Lesson, know: Know = "new") => Math.ceil((pagesFor(l, know).length + l.quiz.length) / 2);

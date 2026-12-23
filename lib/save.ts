@@ -1,5 +1,6 @@
 // Progress lives in this browser until accounts arrive.
 import { randomFish, type Fish } from "./fish.ts";
+import type { Know } from "./course.ts";
 import { STAGES } from "./questions.ts";
 
 export type Save = {
@@ -32,7 +33,16 @@ export type Save = {
   /** The course they're on, and the day they put money down for each course. */
   course: string;
   deposits: Record<string, string>;
+  /** Courses that paid the money back. */
+  refunds: string[];
+  know: Know;
+  /** Test dollars, and where they came from and went. */
+  wallet: number;
+  log: { what: string; amount: number; day: string }[];
 };
+/** Moves test dollars in or out, and writes it down. */
+export const move = (s: Save, what: string, amount: number): Save =>
+  amount ? { ...s, wallet: s.wallet + amount, log: [{ what, amount, day: new Date().toISOString() }, ...s.log].slice(0, 30) } : s;
 export type Rival = { name: string; fish: Fish; points: number };
 
 /** Keeps each friend's best score. */
@@ -55,7 +65,7 @@ export const fixStars = (old: number[]) => {
 };
 
 export function load(): Save {
-  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, joined: false, ready: false, mode: "read", course: "", deposits: {} };
+  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, joined: false, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, log: [] };
   try {
     const saved = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
     return { ...saved, stars: fixStars(saved.stars) };

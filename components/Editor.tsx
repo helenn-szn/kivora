@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { randomFish } from "@/lib/fish.ts";
+import type { Know } from "@/lib/course.ts";
 import { LEVELS } from "@/lib/roasts.ts";
 import { Avatar, Icon, type Player } from "./bits.tsx";
 
@@ -10,9 +11,11 @@ type Props = {
   player: Player;
   onChange: (p: Player) => void;
   level?: number;
-  onLevel: (n: number) => void;
+  onLevel?: (n: number) => void;
   done: string;
   onDone: () => void;
+  know?: Know;
+  onKnow?: (k: Know) => void;
   mode?: "read" | "call";
   onMode?: (m: "read" | "call") => void;
   /** Signing up needs a name. */
@@ -34,6 +37,27 @@ async function toSquare(file: File): Promise<string> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export function Modes({ mode, onMode }: { mode: "read" | "call"; onMode: (m: "read" | "call") => void }) {
+  return (
+    <fieldset className="modes">
+      <legend className="f">How do you want your lessons?</legend>
+      {([["read", "book", "Read", "Short pages, at your own speed"], ["call", "phone", "Call", "Kivo teaches out loud and yells"]] as const).map(([id, icon, name, about]) => (
+        <button key={id} type="button" aria-pressed={mode === id} onClick={() => onMode(id)}><Icon name={icon} /><strong>{name}</strong><small>{about}</small></button>
+      ))}
+    </fieldset>
+  );
+}
+export function Rude({ level, onLevel }: { level: number; onLevel: (n: number) => void }) {
+  return (
+    <div>
+      <span className="f">How rude should Kivo be?</span>
+      <div className="seg" role="group" aria-label="How rude should Kivo be?">
+        {LEVELS.map((l, i) => <button key={l} aria-pressed={i === level} onClick={() => onLevel(i)}>{l}</button>)}
+      </div>
+    </div>
+  );
 }
 
 export function Editor(p: Props) {
@@ -74,24 +98,18 @@ export function Editor(p: Props) {
           </div>
         </div>
         {problem ? <p className="err">{problem}</p> : <p className="mute">Your picture stays on this device. Battle links show your fish.</p>}
-        {p.mode && (
-          <fieldset className="modes">
-            <legend className="f">How do you want your lessons?</legend>
-            {([["read", "book", "Read", "Short pages, at your own speed"], ["call", "phone", "Call", "Kivo teaches out loud and yells"]] as const).map(([id, icon, name, about]) => (
-              <button key={id} type="button" aria-pressed={p.mode === id} onClick={() => p.onMode?.(id)}><Icon name={icon} /><strong>{name}</strong><small>{about}</small></button>
-            ))}
-          </fieldset>
-        )}
-        {p.level !== undefined && (
+        {p.know && (
           <div>
-            <span className="f">How rude should Kivo be?</span>
-            <div className="seg" role="group" aria-label="How rude should Kivo be?">
-              {LEVELS.map((l, i) => (
-                <button key={l} aria-pressed={i === p.level} onClick={() => p.onLevel(i)}>{l}</button>
-              ))}
+            <span className="f">How much do you know?</span>
+            <div className="seg" role="group" aria-label="How much do you know?">
+              {(["new", "some", "pro"] as const).map((k, i) => <button key={k} aria-pressed={p.know === k} onClick={() => p.onKnow?.(k)}>{["New", "Some", "A lot"][i]}</button>)}
             </div>
           </div>
         )}
+        {p.mode && (
+          <Modes mode={p.mode} onMode={(m) => p.onMode?.(m)} />
+        )}
+        {p.level !== undefined && <Rude level={p.level} onLevel={(n) => p.onLevel?.(n)} />}
         <button className="btn" disabled={p.needName && !p.player.name.trim()} onClick={p.onDone}>{p.done}</button>
       </div>
     </section>

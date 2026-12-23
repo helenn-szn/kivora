@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Challenge } from "@/lib/challenge.ts";
-import { COURSE, LESSON_XP, PERFECT_XP, type Lesson } from "@/lib/course.ts";
-import { COURSES, courseOf, finished, placeIn, type Course } from "@/lib/courses.ts";
+import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
+import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, matchPay, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
-import { BOSS, STAGES } from "@/lib/questions.ts";
+import { BOSS, QUESTIONS, STAGES } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
-import { load, meet, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
+import { load, meet, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
@@ -18,15 +18,18 @@ import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import type { Progress } from "./Path.tsx";
-import { Commit, CoursePage, Welcome } from "./Start.tsx";
+import { Finding, Wallet, computerPlayer, type MatchDeal } from "./Match.tsx";
+import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
-type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge };
+type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge; match?: MatchDeal };
 type View =
   | { at: "map" }
   | { at: "player" }
   | { at: "course"; course: Course }
   | { at: "commit"; course: Course }
+  | { at: "wallet"; back: View }
+  | { at: "finding"; match: MatchDeal }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
   | { at: "invite"; rival: Challenge }
@@ -48,7 +51,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   if (!save) return <main aria-busy="true" />;
 
   const update = (now: Save) => {
-    const s = award(now);
+    const s = award(settle(now));
     setSave(s);
     store(s);
   };
@@ -69,29 +72,25 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     else play(330, 440);
     setView({ at: "lesson", stage, lesson, call });
   };
-  const nextIn = (stage: number) => COURSE[stage].find((l) => !save.lessons.includes(l.id));
+  const nextIn = (stage: number) => lessonsAt(stage, save.know).find((l) => !save.lessons.includes(l.id));
+  /** The first lesson of a course is free. Everything else needs the money down. */
+  const paid = (stage: number, then: () => void, lesson?: Lesson) => {
+    const c = courseOf(stage);
+    if (dealFor(save, c) !== "none" || lesson?.id === freeLesson(c, save.know).id) then();
+    else setView({ at: "commit", course: c });
+  };
   /** Goes on with this level: its next lesson, or its battle. A call leads to another call. */
   const goOn = (stage: number, call = false) => {
     const l = nextIn(stage);
-    if (l) learn(stage, l, call);
-    else dive(stage);
+    paid(stage, () => (l ? learn(stage, l, call) : dive(stage)), l);
   };
-  /** Opens the next thing in a course. The money has to be down first. */
   const go = (c: Course, call: boolean) => {
-    if (!save.deposits[c.id]) return setView({ at: "commit", course: c });
-    const { stage, lesson } = placeIn(save, c);
-    if (lesson) learn(stage, lesson, call);
-    else dive(stage);
-  };
-  /** Runs something in a course, or asks for the commitment if there isn't one. */
-  const paid = (stage: number, then: () => void) => {
-    const c = courseOf(stage);
-    if (save.deposits[c.id]) then();
-    else setView({ at: "commit", course: c });
+    if (save.course !== c.id) update({ ...save, course: c.id });
+    goOn(placeIn(save, c).stage, call);
   };
   const progressIn = (c: Course): Progress => {
     const { stage, lesson } = placeIn(save, c);
-    return { stars: save.stars, lessons: save.lessons, current: stage, next: lesson?.id };
+    return { stars: save.stars, lessons: save.lessons, know: save.know, free: dealFor(save, c) === "none" ? freeLesson(c, save.know).id : undefined, current: stage, next: lesson?.id };
   };
   const backTo = (stage: number) => () => setView({ at: "course", course: courseOf(stage) });
 
@@ -111,8 +110,9 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   function finish(run: Run, answers: Answer[]) {
     const s = score(answers);
     const stars = run.stage === undefined ? 0 : starsFor(s);
-    const after = { ...playedToday(save!), xp: save!.xp + xpFor(s.points) };
-    if (run.stage !== undefined) after.stars = save!.stars.map((n, i) => (i === run.stage ? Math.max(n, stars) : n));
+    let after = { ...playedToday(save!), xp: save!.xp + xpFor(s.points) };
+    if (run.match) after = move(after, s.points === run.match.foe.points ? "Match drawn" : "Match won", matchPay(run.match.stake, s.points, run.match.foe.points));
+    else if (run.stage !== undefined) after.stars = save!.stars.map((n, i) => (i === run.stage ? Math.max(n, stars) : n));
     else {
       after.best = Math.max(save!.best, s.points);
       if (run.rival) {
@@ -153,7 +153,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       <main>
         {view.at === "map" && !save.joined && <Welcome onDone={() => update({ ...save, joined: true })} />}
         {view.at === "map" && save.joined && !save.ready && (
-          <Editor title="Who's asking?" about="This is how Kivo and your friends will see you." player={save} onChange={setPlayer} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} needName done="Continue" onDone={() => update({ ...save, ready: true })} />
+          <Setup save={save} onChange={(x) => update({ ...save, ...x })} onDone={() => update({ ...save, ready: true })} />
         )}
         {view.at === "map" && save.joined && save.ready && (
           <Home
@@ -166,6 +166,9 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             brokenLink={brokenLink}
             onCourse={(course) => setView({ at: "course", course })}
             onGo={go}
+            onCommit={(course) => setView({ at: "commit", course })}
+            onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
+            onMatch={(stake) => setView({ at: "finding", match: { stake, foe: computerPlayer() } })}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onSound={() => update({ ...save, sound: !save.sound })}
@@ -177,33 +180,47 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             save={save}
             outline={{
               progress: progressIn(view.course),
-              onLesson: (stage, l) => paid(stage, () => learn(stage, l)),
+              onLesson: (stage, l) => paid(stage, () => learn(stage, l), l),
               onBattle: (stage) => paid(stage, () => dive(stage)),
-              onCall: (stage, l) => paid(stage, () => learn(stage, l, true)),
+              onCall: (stage, l) => paid(stage, () => learn(stage, l, true), l),
             }}
             onBack={() => setView({ at: "map" })}
             onCommit={() => setView({ at: "commit", course: view.course })}
+            onTry={() => go(view.course, save.mode === "call")}
             onGo={() => go(view.course, save.mode === "call")}
           />
         )}
         {view.at === "commit" && (
           <Commit
             course={view.course}
+            save={save}
             onBack={() => setView({ at: "course", course: view.course })}
+            onAdd={() => setView({ at: "wallet", back: view })}
             onPay={() => {
-              const { id } = view.course;
-              update({ ...save, course: id, deposits: { ...save.deposits, [id]: new Date().toISOString() } });
+              update(commit(save, view.course));
               play(440, 660, 880);
               setTab("home");
               setView({ at: "map" });
             }}
           />
         )}
+        {view.at === "wallet" && <Wallet save={save} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
+        {view.at === "finding" && (
+          <Finding
+            save={save}
+            deal={view.match}
+            onBack={() => setView({ at: "map" })}
+            onStart={() => {
+              update(move(save, "Match entry", -view.match.stake));
+              begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), match: view.match });
+            }}
+          />
+        )}
         {view.at === "lesson" && view.call && (
-          <Call key={view.lesson.id} lesson={view.lesson} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
+          <Call key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
         {view.at === "lesson" && !view.call && (
-          <LessonView key={view.lesson.id} lesson={view.lesson} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
+          <LessonView key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
         )}
         {view.at === "learned" && (
           <section className="mid res">
@@ -213,15 +230,15 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
               <p>{view.perfect ? "Not one mistake. I feel sick." : "You got there. Eventually."}{view.rankUp ? ` You're now a ${view.rankUp}!` : ""}</p>
               <div className="tot two">
                 <div><b>+{view.xp}</b>XP</div>
-                <div><b>{COURSE[view.stage].filter((l) => save.lessons.includes(l.id)).length}/{COURSE[view.stage].length}</b>lessons in {STAGES[view.stage].name}</div>
+                <div><b>{lessonsAt(view.stage, save.know).filter((l) => save.lessons.includes(l.id)).length}/{lessonsAt(view.stage, save.know).length}</b>lessons in {STAGES[view.stage].name}</div>
               </div>
-              <button className="btn" onClick={() => goOn(view.stage, view.call)}>{nextIn(view.stage) ? `Next${view.call ? " call" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
+              <button className="btn" onClick={() => goOn(view.stage, view.call)}>{dealFor(save, courseOf(view.stage)) === "none" ? "Unlock the course" : nextIn(view.stage) ? `Next${view.call ? " call" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
               <button className="btn alt" onClick={backTo(view.stage)}>Back to the course</button>
             </div>
           </section>
         )}
         {view.at === "player" && (
-          <Editor title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} done="Done" onDone={() => setView({ at: "map" })} />
+          <Editor title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} done="Done" onDone={() => setView({ at: "map" })} />
         )}
         {view.at === "invite" && (
           <Editor
@@ -243,7 +260,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             player={save}
             playerName={name}
             hearts={view.run.stage !== undefined}
-            underName={view.run.rival ? `${view.run.rival.points} to beat` : "Set the score"}
+            underName={view.run.match ? (view.run.match.stake ? `$${view.run.match.stake * 2} pot` : "Free match") : view.run.rival ? `${view.run.rival.points} to beat` : "Set the score"}
             hello={view.run.stage === BOSS ? "So you made it. Seven seconds. No mercy." : oneOf(["Go on, then. Impress me.", "This should be short."])}
             level={save.level}
             play={play}
@@ -285,7 +302,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
           <h1>{!stars ? "Kivo wins" : stage === BOSS ? "You beat Kivo!" : all ? "Course finished" : "Level cleared"}</h1>
           <div className="rfish"><FishPic fish={KIVO} mood={stars ? "flat" : "smug"} /></div>
           <p>{line}{promoted}</p>
-          {all && save.deposits[course.id] && <p className="earned">You kept your word. Your $20 comes back.</p>}
+          {all && dealFor(save, course) === "back" && <p className="earned">${STAKE} is back in your wallet</p>}
           <div className="tot">
             <div><b>{s.right}/5</b>right</div>
             <div><b>x{s.best}</b>best combo</div>
@@ -300,7 +317,26 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
     );
   }
 
-  const rival = run.rival;
+  const { rival, match } = run;
+  if (match) {
+    const pay = matchPay(match.stake, s.points, match.foe.points);
+    const win = s.points > match.foe.points;
+    const draw = s.points === match.foe.points;
+    return (
+      <section className="mid res">
+        <div className="card">
+          <h1>{draw ? "A draw. How boring." : win ? (pay ? `You won $${pay}` : "You won") : `${match.foe.name} wins`}</h1>
+          <div className="duo">
+            <div className={win ? "win" : ""}><Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of 5 right</div>
+            <div className={!win && !draw ? "win" : ""}><Avatar player={{ name: "", img: "", fish: match.foe.fish }} />{match.foe.name}<b>{match.foe.points}</b>{match.foe.right} of 5 right</div>
+          </div>
+          <p>{line}{promoted}</p>
+          {match.stake > 0 && <p className="mute">Wallet: ${save.wallet} in test dollars</p>}
+          <button className="btn" onClick={onMap}>Play again</button>
+        </div>
+      </section>
+    );
+  }
   const won = rival && s.points > rival.points;
   return (
     <section className="mid res">

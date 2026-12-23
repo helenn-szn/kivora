@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { DAYS, STAKE, daysLeft, doneIn, finished, lessonsIn, minutesIn, type Course } from "@/lib/courses.ts";
+import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, type Course } from "@/lib/courses.ts";
+import { KNOW, type Know } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import type { Save } from "@/lib/save.ts";
 import { FishPic, Icon } from "./bits.tsx";
+import { Editor, Modes, Rude } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 
 /** The first screen. Accounts aren't connected yet, so nothing typed here is kept or sent. */
@@ -14,8 +16,8 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       <span className="brand">Kivora</span>
       <div className="wart"><span className="kivo"><FishPic fish={KIVO} /></span><p>Learn Sui from me. I will not be nice about it.</p></div>
       <div>
-        <h1>{login ? "Back again? Log in." : "Learn Sui. Or lose $20."}</h1>
-        <p>{login ? "Your courses are where you left them. So am I." : "Real lessons, a rude teacher, and money you only get back if you finish."}</p>
+        <h1>{login ? "Back again? Log in." : "Learn Sui properly"}</h1>
+        <p>{login ? "Your courses are where you left them. So am I." : "Real lessons, real games, and one very rude teacher. Your first lesson is free."}</p>
         <form className="wform" onSubmit={(e) => { e.preventDefault(); onDone(); }}>
           <button type="button" className="btn light" onClick={onDone}><Google />Continue with Google</button>
           <span className="or">or</span>
@@ -29,6 +31,38 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** Three short steps after signing up: who you are, what you know, how you want to learn. */
+export function Setup({ save, onChange, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onDone: () => void }) {
+  const [step, setStep] = useState(0);
+  const [know, setKnow] = useState<Know | null>(null);
+  const said = KNOW.find((k) => k.id === know);
+  return (
+    <div className="setup">
+      <div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+      {step === 0 && <Editor title="Who's asking?" about="This is how Kivo and other players will see you." player={save} onChange={onChange} needName done="Continue" onDone={() => setStep(1)} />}
+      {step === 1 && (
+        <section className="mid"><div className="card">
+          <h1>How much do you already know?</h1>
+          <p className="mute">Your lessons change to fit. You can switch any time.</p>
+          <div className="pickone">
+            {KNOW.map((k) => <button key={k.id} aria-pressed={know === k.id} onClick={() => { setKnow(k.id); onChange({ know: k.id }); }}><strong>{k.name}</strong><small>{k.about}</small></button>)}
+          </div>
+          {said && <div className="note" aria-live="polite"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>{said.reply}</p></div>}
+          <button className="btn" disabled={!know} onClick={() => setStep(2)}>Continue</button>
+        </div></section>
+      )}
+      {step === 2 && (
+        <section className="mid"><div className="card">
+          <h1>Set up your teacher</h1>
+          <Modes mode={save.mode} onMode={(mode) => onChange({ mode })} />
+          <Rude level={save.level} onLevel={(level) => onChange({ level })} />
+          <button className="btn" onClick={onDone}>Let&apos;s go</button>
+        </div></section>
+      )}
+    </div>
+  );
+}
+
 const Google = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path fill="#4285f4" d="M22.500 12.200c0-.8-.1-1.500-.2-2.200H12v4.300h5.900a5 5 0 0 1-2.200 3.300v2.800h3.600c2.100-2 3.200-4.800 3.200-8.200Z" />
@@ -38,31 +72,35 @@ const Google = () => (
   </svg>
 );
 
-type PageProps = { course: Course; save: Save; outline: OutlineProps; onBack: () => void; onCommit: () => void; onGo: () => void };
+type PageProps = { course: Course; save: Save; outline: OutlineProps; onBack: () => void; onCommit: () => void; onTry: () => void; onGo: () => void };
 
 /** One course: what it is, what's inside, and the way in. */
-export function CoursePage({ course: c, save, outline, onBack, onCommit, onGo }: PageProps) {
-  const since = save.deposits[c.id];
-  const n = lessonsIn(c).length;
+export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, onGo }: PageProps) {
+  const deal = dealFor(save, c);
+  const n = lessonsIn(c, save.know).length;
   const done = doneIn(save, c);
+  const tried = save.lessons.includes(freeLesson(c, save.know).id);
+  const [title, line, button, act] =
+    deal === "back" ? [`$${STAKE} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
+    : deal === "on" ? [`$${STAKE} on this one`, `${daysLeft(save.deposits[c.id])} days left to finish and get it back`, "Continue", onGo]
+    : deal === "lost" ? ["Time ran out", "The $20 is gone, but the course is still yours", finished(save, c) ? "Again" : "Continue", onGo]
+    : tried ? [`Unlock it with $${STAKE}`, `Finish in ${DAYS} days and it all comes back`, "Unlock", onCommit]
+    : ["First lesson free", `Like it? The rest unlocks with $${STAKE} you get back`, "Try it", onTry] as const;
   return (
     <div className="cpage">
-      <section className={"ctop2 main"}>
+      <section className="ctop2 main">
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{c.name}</h1>
           <p>{c.about}</p>
-          <div className="facts"><span>{n} lessons</span><span>{minutesIn(c)} min</span><span>{c.tag}</span></div>
-          {since && <div className="hprog"><div className="meter"><i style={{ width: `${(done / n) * 100}%` }} /></div><span>{done} of {n}</span></div>}
+          <div className="facts"><span>{n} lessons</span><span>{minutesIn(c, save.know)} min</span><span>{c.tag}</span></div>
+          {deal !== "none" && <div className="hprog"><div className="meter"><i style={{ width: `${(done / n) * 100}%` }} /></div><span>{done} of {n}</span></div>}
         </div>
       </section>
       <div className="home">
         <section className="card pay">
-          <div>
-            <strong>{finished(save, c) ? "You finished. $20 earned back." : since ? `$${STAKE} on the line` : `$${STAKE} to start`}</strong>
-            <span className="mute">{finished(save, c) ? "Kivo is pretending not to care." : since ? daysLeft(since) ? `${daysLeft(since)} days left to finish and get it back` : "Time ran out. You can still finish the course." : `Finish in ${DAYS} days and you get it all back`}</span>
-          </div>
-          <button className="btn" onClick={since ? onGo : onCommit}>{finished(save, c) ? "Again" : since ? "Continue" : "Start"}</button>
+          <div><strong>{title}</strong><span className="mute">{line}</span></div>
+          <button className="btn" onClick={act}>{button}</button>
         </section>
         <div className="ohead"><h2>What&apos;s inside</h2></div>
         <Outline {...outline} course={c} />
@@ -71,24 +109,25 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onGo }:
   );
 }
 
-/** The commitment. Until the Testnet contract is connected this only writes down the date. */
-export function Commit({ course: c, onBack, onPay }: { course: Course; onBack: () => void; onPay: () => void }) {
+/** The commitment, after the free lesson. It moves test dollars until the Testnet contract is connected. */
+export function Commit({ course: c, save, onBack, onPay, onAdd }: { course: Course; save: Save; onBack: () => void; onPay: () => void; onAdd: () => void }) {
+  const short = save.wallet < STAKE;
   return (
-    <section className={"commit main"}>
+    <section className="commit main">
       <div className="cin">
         <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
-        <div className="note"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>People quit free things. You won&apos;t quit this one.</p></div>
+        <div className="note"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>People quit free things. Let&apos;s make this one count.</p></div>
         <p className="amount">${STAKE}</p>
-        <h1>says you&apos;ll finish {c.name}</h1>
+        <h1>A promise to finish {c.name}</h1>
         <ol>
-          <li><b>Today</b>You put ${STAKE} down.</li>
-          <li><b>{DAYS} days</b>Finish {lessonsIn(c).length} lessons and beat Kivo.</li>
-          <li><b>Finish</b>You get all ${STAKE} back.</li>
-          <li><b>Quit</b>You don&apos;t.</li>
+          <li><b>Now</b>${STAKE} leaves your wallet and is held for you.</li>
+          <li><b>{DAYS} days</b>Finish the lessons and win the battles.</li>
+          <li><b>Done</b>All ${STAKE} comes back to you.</li>
+          <li><b>Late</b>You lose the ${STAKE}, but keep the course.</li>
         </ol>
-        <button className="btn light" onClick={onPay}>Put ${STAKE} down</button>
+        <button className="btn light" onClick={short ? onAdd : onPay}>{short ? "Add test dollars first" : `Commit $${STAKE}`}</button>
         <button className="swap" onClick={onBack}>Not yet</button>
-        <p className="test">Test version. No real money moves.</p>
+        <p className="test">You have ${save.wallet} in test dollars. No real money moves.</p>
       </div>
     </section>
   );

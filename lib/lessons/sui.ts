@@ -3,6 +3,7 @@ import type { Lesson } from "../course.ts";
 export const SUI: Lesson[] = [
   {
     id: "blockchain",
+    basic: true,
     title: "What is a blockchain?",
     goal: "Explain why strangers can trust one shared record",
     picture: "record",

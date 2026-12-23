@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COURSES, DAYS, STAKE, atStake, daysLeft, finished, lessonsIn, placeIn, stageOpen } from "../lib/courses.ts";
+import { KNOW, LESSONS, pagesFor } from "../lib/course.ts";
+import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, matchPay, nextCourse, placeIn, settle, stageOpen, type Course } from "../lib/courses.ts";
+import { DEEP } from "../lib/lessons/deep.ts";
 import { STAGES } from "../lib/questions.ts";
-import { load } from "../lib/save.ts";
+import { load, type Save } from "../lib/save.ts";
 
 test("every level belongs to exactly one course", () => {
   assert.deepEqual(COURSES.flatMap((c) => c.stages).sort((a, b) => a - b), STAGES.map((_, i) => i));
@@ -16,16 +18,43 @@ test("a course opens at its first level, and the rest open in order", () => {
   }
 });
 
-test("the money is at stake until the lessons and the battles are done", () => {
+const done = (s: Save, c: Course): Save => ({ ...s, lessons: lessonsIn(c, s.know).map((l) => l.id), stars: s.stars.map((_, i) => (c.stages.includes(i) ? 1 : 0)) });
+
+test("the money goes out once, and comes back once for finishing in time", () => {
   const c = COURSES[0];
-  const s = { ...load(), deposits: { [c.id]: new Date().toISOString() } };
+  const s = commit(load(), c);
+  assert.equal(s.wallet, load().wallet - STAKE);
   assert.equal(atStake(s), STAKE);
-  const read = { ...s, lessons: lessonsIn(c).map((l) => l.id) };
-  assert.equal(finished(read, c), false);
-  assert.equal(placeIn(read, c).lesson, undefined);
-  const won = { ...read, stars: read.stars.map((_, i) => (c.stages.includes(i) ? 1 : 0)) };
-  assert.ok(finished(won, c));
+  assert.equal(settle(s), s);
+  const won = settle(done(s, c));
+  assert.equal(won.wallet, load().wallet);
+  assert.equal(dealFor(won, c), "back");
   assert.equal(atStake(won), 0);
+  assert.equal(settle(won).wallet, won.wallet);
+});
+
+test("finishing late doesn't pay, and finishing without a deposit pays nothing", () => {
+  const c = COURSES[0];
+  const late = { ...commit(load(), c), deposits: { [c.id]: "2020-01-01T00:00:00.000Z" } };
+  assert.equal(settle(done(late, c)).wallet, late.wallet);
+  assert.equal(dealFor(late, c), "lost");
+  assert.equal(settle(done(load(), c)).wallet, load().wallet);
+});
+
+test("what you know decides what you get", () => {
+  const c = COURSES[0];
+  assert.ok(lessonsIn(c, "some").length < lessonsIn(c, "new").length);
+  for (const l of LESSONS) for (const k of KNOW) assert.ok(pagesFor(l, k.id).length >= 3, l.id);
+  assert.ok(LESSONS.every((l) => pagesFor(l, "some").every((p) => !p.example)));
+  assert.ok(Object.keys(DEEP).every((id) => LESSONS.some((l) => l.id === id)));
+  assert.equal(nextCourse({ ...load(), know: "pro" })?.id, "move");
+  assert.equal(placeIn({ ...load(), know: "some" }, c).lesson?.id, "what-is-sui");
+});
+
+test("a match pays the winner, splits a draw, and never makes money", () => {
+  assert.equal(matchPay(5, 300, 200), 10);
+  assert.equal(matchPay(5, 200, 200), 5);
+  assert.equal(matchPay(5, 100, 200), 0);
 });
 
 test("days count down and stop at zero", () => {

@@ -3,6 +3,7 @@ import type { Lesson } from "../course.ts";
 export const WALLETS: Lesson[] = [
   {
     id: "wallets",
+    basic: true,
     title: "Your wallet and your keys",
     goal: "Spot a trap before you sign it",
     picture: "wallet",
@@ -67,6 +68,7 @@ export const WALLETS: Lesson[] = [
   },
   {
     id: "networks",
+    basic: true,
     title: "Practice first",
     goal: "Tell the networks apart, and test without risk",
     picture: "practice",
@@ -92,7 +94,7 @@ export const WALLETS: Lesson[] = [
     picture: "steps",
     source: "https://docs.sui.io/develop/transactions/ptbs",
     ideas: [
-      { title: "One signature, many actions", text: "On Sui, a transaction is a list of commands. It can hold up to 1,024 of them, and you sign once. These lists are called programmable transaction blocks, or PTBs." },
+      { title: "One signature, many actions", text: "On Sui, a transaction is a list of commands. It can hold over 1,000 of them, and you sign once. These lists are called programmable transaction blocks, or PTBs." },
       { title: "Each step can use the last one", text: "What one command produces, the next can use. Split a coin, use it to buy a ticket, then send that ticket to a friend, all in one transaction.", example: "Like a recipe: chop the onion, then fry that same onion." },
       { title: "All of it or none of it", text: "If any step fails, everything is cancelled as if it never started. You can't end up having paid without getting the ticket. The word for this is atomic." },
       { title: "Why this is powerful", tag: "Why it works this way", text: "The steps can belong to different apps that have never heard of each other. You can swap a coin in one app and use the result in another, with no gap in between where something could go wrong." },
@@ -102,7 +104,7 @@ export const WALLETS: Lesson[] = [
       { kind: "pick", ask: "Your transaction swaps coins, buys a ticket and sends it to Ben. The ticket is sold out. What happens to the swap?", options: ["It's cancelled too", "It stays, and only the ticket fails", "Ben gets the coins instead", "Sui looks for another ticket"], why: "All or nothing. If one step fails, none of them happen." },
       { kind: "build", ask: "Order the steps of a gift, in one transaction", words: ["split", "coin,", "buy", "ticket,", "send", "it"], extra: ["cry", "twice"], why: "Each step uses what the one before it made." },
       { kind: "true", ask: "Every step in one transaction has to come from the same app.", answer: false, why: "Steps can come from different apps. That's a big part of what makes them useful." },
-      { kind: "pick", ask: "You want to pay 300 winners. What's the best way?", options: ["One transaction with a command for each", "300 transactions, signed one by one", "One transaction a day for a year", "Ask the winners to pay themselves"], why: "One transaction holds up to 1,024 commands, so 300 payments fit." },
+      { kind: "pick", ask: "You want to pay 300 winners. What's the best way?", options: ["One transaction with a command for each", "300 transactions, signed one by one", "One transaction a day for a year", "Ask the winners to pay themselves"], why: "One transaction holds over 1,000 commands, so 300 payments fit." },
       { kind: "pick", ask: "What does \"atomic\" mean here?", options: ["It all happens, or none of it does", "It's too small to see", "It runs at exactly midnight", "It uses a lot of energy"], why: "Atomic means it can't get stuck half done." },
     ],
   },

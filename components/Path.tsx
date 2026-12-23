@@ -1,4 +1,4 @@
-import { COURSE, minutesFor, type Lesson } from "@/lib/course.ts";
+import { lessonsAt, minutesFor, type Know, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { courseOf, stageOpen as isOpen, type Course } from "@/lib/courses.ts";
 import { STAGES } from "@/lib/questions.ts";
@@ -7,6 +7,9 @@ import { FishPic, Icon, Stars } from "./bits.tsx";
 export type Progress = {
   stars: number[];
   lessons: string[];
+  know: Know;
+  /** The lesson anyone can open before putting money down. */
+  free?: string;
   /** The level the player is on, and their next lesson in it. */
   current: number;
   next?: string;
@@ -21,12 +24,12 @@ type Props = {
 const stageOpen = (p: Progress, stage: number) => isOpen(p.stars, stage);
 
 function lessonOpen(p: Progress, stage: number, i: number) {
-  const lessons = COURSE[stage];
+  const lessons = lessonsAt(stage, p.know);
   return p.lessons.includes(lessons[i].id) || (stageOpen(p, stage) && (i === 0 || p.lessons.includes(lessons[i - 1].id)));
 }
 
 const battleName = (p: Progress, stage: number) =>
-  !COURSE[stage].length ? "Fight Kivo" : COURSE[stage].every((l) => p.lessons.includes(l.id)) || p.stars[stage] || !stageOpen(p, stage) ? "Battle Kivo" : "Know this? Skip to the battle";
+  !lessonsAt(stage, p.know).length ? "Fight Kivo" : lessonsAt(stage, p.know).every((l) => p.lessons.includes(l.id)) || p.stars[stage] || !stageOpen(p, stage) ? "Battle Kivo" : "Know this? Skip to the battle";
 
 // How far each step swings left or right.
 const SWING = [0, 58, 24, -44, -10, 40];
@@ -47,7 +50,7 @@ function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course
               <Stars n={p.stars[stage]} />
             </header>
             <ol className="path">
-              {COURSE[stage].map((l, i) => {
+              {lessonsAt(stage, p.know).map((l, i) => {
                 const done = p.lessons.includes(l.id);
                 const can = lessonOpen(p, stage, i);
                 return (
@@ -59,7 +62,7 @@ function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course
                   </li>
                 );
               })}
-              <li style={{ "--x": `${SWING[COURSE[stage].length]}px` } as React.CSSProperties}>
+              <li style={{ "--x": `${SWING[lessonsAt(stage, p.know).length]}px` } as React.CSSProperties}>
                 <button className={`node ${open ? "fight" : ""} ${stage === p.current && !p.next ? "now" : ""}`} disabled={!open} aria-label={`${open ? "" : "Locked: "}${g.name} battle`} onClick={() => onBattle(stage)}>
                   {open ? <FishPic fish={KIVO} /> : <Icon name="lock" color="#6b7180" />}
                 </button>
@@ -89,7 +92,7 @@ export function Outline(p: OutlineProps & { course: Course }) {
 
 function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps & { stage: number }) {
   const g = STAGES[stage];
-  const lessons = COURSE[stage];
+  const lessons = lessonsAt(stage, p.know);
   const open = stageOpen(p, stage);
   const state = p.stars[stage] ? "Done" : !open ? "Locked" : lessons.some((l) => p.lessons.includes(l.id)) ? "In progress" : "Open";
   const reading = [...new Map(lessons.map((l) => [l.source, l])).values()];
@@ -99,7 +102,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
         <span className={state === "Done" ? "num ok" : "num"}>{state === "Done" ? <Icon name="tick" color="#157a3e" /> : courseOf(stage).stages.indexOf(stage) + 1}</span>
         <span>
           <strong>{g.name}</strong>
-          <small>{g.about}. {lessons.length ? `${lessons.length} lessons, ${lessons.reduce((n, l) => n + minutesFor(l), 0)} min` : "5 questions"}</small>
+          <small>{g.about}. {lessons.length ? `${lessons.length} lessons, ${lessons.reduce((n, l) => n + minutesFor(l, p.know), 0)} min` : "5 questions"}</small>
         </span>
         <span className={`chips s${state[0]}`}>{state}</span>
         <Icon name="down" />
@@ -113,7 +116,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
             <li key={l.id}>
               <button className="go1" disabled={!can} onClick={() => onLesson(stage, l)}>
                 <span className={done ? "num ok" : p.next === l.id ? "num on" : "num"}>{done ? <Icon name="tick" color="#157a3e" /> : can ? i + 1 : <Icon name="lock" color="#7b83a0" />}</span>
-                <span><strong>{l.title}</strong><small>{l.goal}</small><small className="meta">{minutesFor(l)} min, {l.quiz.length} quiz questions</small></span>
+                <span><strong>{l.title}</strong><small>{l.goal}</small>{p.free === l.id && <em className="free">Free preview</em>}<small className="meta">{minutesFor(l, p.know)} min, {l.quiz.length} quiz questions</small></span>
               </button>
               {can && <button className="phone" aria-label={`Call Kivo about ${l.title}`} onClick={() => onCall(stage, l)}><Icon name="phone" /></button>}
             </li>
