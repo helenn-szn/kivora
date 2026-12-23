@@ -51,6 +51,16 @@ const PHOTO: Record<City, { id: string; by: string; page: string; alt: string }>
 const isCity = (n: PictureName): n is City => n in PHOTO;
 const from = (c: City, w: number) => `https://images.unsplash.com/${PHOTO[c].id}?auto=format&fit=crop&w=${w}&q=75`;
 
+// Where the landmark is in each photo, so a tall crop keeps it in view.
+const FOCUS: Record<City, number> = { paris: 0.64, dubai: 0.47, singapore: 0.66 };
+/** A tall photo of a Basecamp city, for the posters. */
+export const Poster = ({ name }: { name: PictureName }) =>
+  // eslint-disable-next-line @next/next/no-img-element
+  isCity(name) ? <img src={`https://images.unsplash.com/${PHOTO[name].id}?auto=format&fit=crop&crop=focalpoint&fp-x=${FOCUS[name]}&fp-y=.5&w=760&h=920&q=75`} alt="" loading="lazy" /> : null;
+export const PhotoCredits = () => (
+  <p className="mute small">Photos by {Object.values(PHOTO).map((x, i) => <span key={x.id}>{i ? ", " : ""}<a href={`https://unsplash.com/photos/${x.page}?utm_source=kivora&utm_medium=referral`} target="_blank" rel="noreferrer">{x.by}</a></span>)} on Unsplash</p>
+);
+
 /** One picture on its own, for cards. It fills whatever holds it. */
 export const Scene = ({ name }: { name: PictureName }) =>
   isCity(name) ? (

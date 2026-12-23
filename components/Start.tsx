@@ -11,7 +11,7 @@ import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
-import { Scene } from "./Picture.tsx";
+import { PhotoCredits, Poster } from "./Picture.tsx";
 import { Sticker } from "./Badges.tsx";
 import { BADGES } from "@/lib/badges.ts";
 
@@ -100,7 +100,7 @@ export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange
         <div className="wart" aria-live="polite"><span className="kivo"><FishPic fish={KIVO} mood={step === 1 && know ? "smug" : "flat"} /></span><p>{line}</p></div>
       </aside>
       <section className="ask">
-        <div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+        <div className="sttop">{step > 0 && <button className="ico" aria-label="Back" onClick={() => setStep(step - 1)}><Icon name="left" /></button>}<div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div></div>
         {step === 0 && <Who save={save} name={name} onType={setName} onSay={setSays} onChange={onChange} onDone={async () => { const no = await onName(name.trim()); if (!no) setStep(1); return no; }} />}
         {step === 1 && (
           <>
@@ -250,14 +250,15 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
           <h1>{c.name}</h1>
           <p>{c.about}</p>
           <div className="facts"><span>{n} lessons</span><span>{minutesIn(c, save.know)} min</span><span>{c.tag}</span></div>
+          {c.free && <button className="btn go" onClick={act}>{button}<Icon name="right" /></button>}
           {deal !== "none" && <div className="hprog"><div className="meter"><i style={{ width: `${(done / n) * 100}%` }} /></div><span>{done} of {n}</span></div>}
         </div>
       </section>
-      <div className="home split">
-        <section className="card pay">
+      <div className={c.free ? "home wide" : "home split"}>
+        {!c.free && <section className="card pay">
           <div><strong>{title}</strong><span className="mute">{line}</span></div>
           <button className="btn" onClick={act}>{button}</button>
-        </section>
+        </section>}
         <div className="col">
           {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2><MapButton {...outline} course={c} /></div><Outline {...outline} course={c} /></>}
           {ownerNote(c.id) && <p className="mute small">{ownerNote(c.id)}</p>}
@@ -274,24 +275,33 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
   const all = lessons.every((l) => save.lessons.includes(l.id));
   return (
     <>
-      <div className="ohead"><h2>Pick a year</h2></div>
+      <h2>Pick a year</h2>
       <div className="events">
         {lessons.map((l) => {
           const done = save.lessons.includes(l.id);
+          const [city, year] = [l.title.slice(0, -5), l.title.slice(-4)];
           return (
-            <div key={l.id} className="event">
-              <button onClick={() => outline.onLesson(stage, l)}>
-                <Scene name={l.picture} />
-                <strong>{l.title}{done && <Icon name="tick" color="#157a3e" />}</strong>
+            <div key={l.id} className={`event ${l.picture}`}>
+              <Poster name={l.picture} />
+              <button className="open" onClick={() => outline.onLesson(stage, l)}>
+                {done && <span className="seen"><Icon name="tick" />Done</span>}
+                <b>{year}</b>
+                <strong>{city}</strong>
                 <span>{l.goal}</span>
-                <small>{minutesFor(l, save.know)} min, {l.quiz.length} quiz questions</small>
+                <small>{minutesFor(l, save.know)} min, {l.quiz.length} questions</small>
+                <em>{done ? "Read again" : "Start"}</em>
               </button>
-              <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="mic" /></button>
+              <button className="mic" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="mic" />Live class</button>
             </div>
           );
         })}
       </div>
-      <button className="card playnow" onClick={() => outline.onBattle(stage)}><span><strong>{all ? "Battle Kivo" : "Know this? Skip to the battle"}</strong><small>Five questions about all three years</small></span><Icon name="right" /></button>
+      <button className="vsbar" onClick={() => outline.onBattle(stage)}>
+        <span className="kivo"><FishPic fish={KIVO} mood="smug" /></span>
+        <span><strong>{all ? "Now battle Kivo" : "Know it already? Battle Kivo"}</strong><small>Five questions about all three years</small></span>
+        <Icon name="right" />
+      </button>
+      <PhotoCredits />
     </>
   );
 }

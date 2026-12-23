@@ -6,6 +6,7 @@ import { LEVELS } from "@/lib/roasts.ts";
 import { Avatar, Icon, type Player } from "./bits.tsx";
 
 type Props = {
+  onBack: () => void;
   title: string;
   about: string;
   player: Player;
@@ -72,7 +73,10 @@ export function Editor(p: Props) {
   return (
     <section className="mid">
       <div className="card">
-        <h1>{p.title}</h1>
+        <div className="etop">
+          <button className="ico" aria-label="Back" onClick={p.onBack}><Icon name="left" /></button>
+          <h1>{p.title}</h1>
+        </div>
         <p className="mute">{p.about}</p>
         <div className="me">
           <Avatar player={p.player} big />
