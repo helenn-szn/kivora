@@ -26,11 +26,13 @@ export const pictureUrl = (u: unknown): string => {
   return /^https:\/\/[^\s"'()<>]+$/.test(s) && s.length < 500 ? s : "";
 };
 
-type Found = { objectId: string; type: string; display?: Record<string, unknown> | null } | Error;
-const read = (o: Found, owner: string): Nft | null => {
+type Found = { objectId: string; type: string; display?: { output: Record<string, unknown> | null } | null } | Error;
+/** Turns what Sui says about an object into a picture, or null when it isn't one of ours. */
+export const readNft = (o: Found, owner: string): Nft | null => {
   if (o instanceof Error || !COLLECTIONS[o.type]) return null;
-  const image = pictureUrl(o.display?.image_url ?? o.display?.img_url);
-  return image ? { id: o.objectId, name: String(o.display?.name ?? COLLECTIONS[o.type]).slice(0, 60), image, collection: COLLECTIONS[o.type], owner } : null;
+  const shown = o.display?.output;
+  const image = pictureUrl(shown?.image_url ?? shown?.img_url);
+  return image ? { id: o.objectId, name: String(shown?.name ?? COLLECTIONS[o.type]).slice(0, 60), image, collection: COLLECTIONS[o.type], owner } : null;
 };
 
 /** Everything on the list that this wallet owns, loose or in its kiosks. */
@@ -52,6 +54,6 @@ export async function nftsOf(owner: string): Promise<Nft[]> {
     }
     return ids.length ? (await client.core.getObjects({ objectIds: ids.slice(0, 50), include: { display: true } })).objects : [];
   });
-  const all = (await Promise.all([outside.then((x) => x.flat()), ...inside])).flat() as Found[];
-  return [...new Map(all.map((o) => read(o, owner)).filter((n) => n !== null).map((n) => [n.id, n])).values()];
+  const all = (await Promise.all([outside.then((x) => x.flat()), ...inside])).flat();
+  return [...new Map(all.map((o) => readNft(o, owner)).filter((n) => n !== null).map((n) => [n.id, n])).values()];
 }
