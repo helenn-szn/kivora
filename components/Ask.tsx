@@ -14,7 +14,7 @@ type Props = { save: About; /** Set when they ask from inside a lesson. */ here?
 
 /** A chat with Kivo's AI: ask anything about the courses, by typing or out loud. */
 export function Ask({ save, here, onLeave }: Props) {
-  const starters = here ? ["Explain that more simply", "Give me an everyday example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "Explain gas fees with food", "Why would anyone use Sui?"].slice(0, 3);
+  const starters = here ? ["Explain that more simply", "Show me a real example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "Explain gas fees with food", "Why would anyone use Sui?"].slice(0, 3);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);

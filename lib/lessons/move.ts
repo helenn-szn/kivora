@@ -11,7 +11,7 @@ export const MOVE: Lesson[] = [
     source: `${BOOK}/your-first-move/hello-sui`,
     ideas: [
       { title: "Code that holds valuables", text: "Move is the language for apps on Sui. It was designed for things you can own. In most languages a coin is just a number that a bug can copy. In Move, a coin is a thing, and the language itself stops you from copying or losing it." },
-      { title: "Packages and modules", text: "Code lives in modules. A package is a folder of modules that you publish to Sui together. Once it's published, it has an address, and anyone can call its public functions.", example: "A package is a toolbox. Each module is a tray inside it." },
+      { title: "Packages and modules", text: "Code lives in modules. A package is a folder of modules that you publish to Sui together. Once it's published, it has an address, and anyone can call its public functions.", example: "kivora::reef::hatch reads as: package kivora, module reef, function hatch." },
       { title: "Read this out loud", text: "The first line names the package and the module. Then comes a struct, which describes a thing: here, a Fish with an ID and a size.", code: "module kivora::reef;\n\npublic struct Fish has key, store {\n    id: UID,\n    size: u64,\n}" },
       { title: "A function does something", text: "This one makes a Fish and hands it back. The names before the colons are what goes in. The word after the last colon is what comes out.", code: "public fun hatch(size: u64, ctx: &mut TxContext): Fish {\n    Fish {\n        id: object::new(ctx),\n        size,\n    }\n}" },
       { title: "The small words", tag: "Why it works this way", text: "u64 is a whole number that can't be negative. UID is an object's unique ID. TxContext holds facts about the current transaction, like who sent it. You need it to make a new ID, so every ID is fresh." },
@@ -21,7 +21,7 @@ export const MOVE: Lesson[] = [
       { kind: "pick", ask: "What does this function give back?", code: "public fun size(fish: &Fish): u64 {\n    fish.size\n}", options: ["The fish's size, a number", "A brand-new fish", "The fish's owner", "Nothing at all"], why: "The word after the last colon is u64, and the last line reads the size." },
       { kind: "true", ask: "In Move, a coin is only a number, so a bug can easily duplicate it.", answer: false, why: "A coin is a thing with its own type, and Move refuses to copy it." },
       { kind: "bug", ask: "This function should return a Fish. Tap the line that's wrong.", lines: ["public fun hatch(size: u64, ctx: &mut TxContext): u64 {", "    Fish {", "        id: object::new(ctx),", "        size,", "    }", "}"], bug: 0, fix: "public fun hatch(size: u64, ctx: &mut TxContext): Fish {", why: "It promises a number (u64) but builds a Fish, so the promise is wrong." },
-      { kind: "pick", ask: "Why does making an object need the TxContext?", options: ["To create a fresh, unique ID", "To pay the gas fee", "To choose the object's colour", "To lock the object with Seal"], why: "object::new uses it to produce an ID that has never existed before." },
+      { kind: "pick", ask: "Why does making an object need the TxContext?", options: ["To create a fresh, unique ID", "To pay the gas for storing it", "To choose which wallet will own it", "To check the sender's signature"], why: "object::new uses it to produce an ID that has never existed before." },
     ],
   },
   {
@@ -54,8 +54,8 @@ export const MOVE: Lesson[] = [
     source: `${BOOK}/move-basics/references`,
     ideas: [
       { title: "Three ways to hand something over", text: "When you pass an object to a function, a tiny symbol decides how much power you're giving it. This is the most useful thing to check in someone else's code." },
-      { title: "& means look, don't touch", text: "The function can read the fish and nothing more. You still have it afterwards.", code: "public fun is_big(fish: &Fish): bool {\n    fish.size > 100\n}", example: "Showing your ticket at the door." },
-      { title: "&mut means you may change it", text: "The function can change what's inside, but it has to give it back.", code: "public fun feed(fish: &mut Fish) {\n    fish.size = fish.size + 1;\n}", example: "Handing your card to someone who stamps it and returns it." },
+      { title: "& means look, don't touch", text: "The function can read the fish and nothing more. You still have it afterwards.", code: "public fun is_big(fish: &Fish): bool {\n    fish.size > 100\n}", example: "It borrows the fish. When the function ends, the fish is still yours and hasn't changed." },
+      { title: "&mut means you may change it", text: "The function can change what's inside, but it has to give it back.", code: "public fun feed(fish: &mut Fish) {\n    fish.size = fish.size + 1;\n}", example: "It's still a loan. The caller owns the fish afterwards, with its new size." },
       { title: "No symbol means it's gone", text: "The function takes the whole thing. It might store it, send it away or destroy it. Here, the fish is taken apart and its ID is deleted.", code: "public fun release(fish: Fish) {\n    let Fish { id, size: _ } = fish;\n    id.delete();\n}" },
       { title: "Who may call it?", tag: "Why it works this way", text: "public means anyone can call the function, including strangers' code. public(package) means only your own package can. With no word in front, only the same module can. Start closed, and open only what people need." },
       { title: "Private doesn't mean secret", tag: "Watch out", text: "Even if no function reveals a value, anyone can read an object's contents from outside. Never keep a password or a secret answer in an object. That's what Seal is for." },
@@ -63,9 +63,9 @@ export const MOVE: Lesson[] = [
     quiz: [
       { kind: "match", ask: "What can the function do with your fish?", pairs: [["fish: &Fish", "Only look"], ["fish: &mut Fish", "Change it, then return it"], ["fish: Fish", "Take it completely"]], why: "One small symbol decides how much power you hand over." },
       { kind: "bug", ask: "This function should make the fish bigger. Tap the line that stops it from working.", lines: ["public fun feed(fish: &Fish) {", "    fish.size = fish.size + 1;", "}"], bug: 0, fix: "public fun feed(fish: &mut Fish) {", why: "& only lets it look. To change the fish, it needs &mut." },
-      { kind: "pick", ask: "An app asks you to call this. What should worry you?", code: "public fun check_rarity(sword: Sword): u64", options: ["It takes the sword instead of looking at it", "It returns a number", "Its name is too long", "It's a public function"], why: "To check something, & is enough. With no &, your sword leaves you." },
+      { kind: "pick", ask: "An app asks you to call this. What should worry you?", code: "public fun check_rarity(sword: Sword): u64", options: ["It takes the sword instead of looking at it", "It returns a number and not true or false", "It doesn't ask for a TxContext", "It's public, so others can call it too"], why: "To check something, & is enough. With no &, your sword leaves you." },
       { kind: "true", ask: "If no function reveals a quiz answer stored in an object, players can't see it.", answer: false, why: "Everything in an object can be read from outside. The answer isn't hidden." },
-      { kind: "pick", ask: "A function that mints coins should be callable only from your own package. What do you write?", options: ["public(package) fun mint", "public fun mint", "secret fun mint", "private public mint"], why: "public(package) keeps it inside your package. Plain public would let anyone mint." },
+      { kind: "pick", ask: "A function that mints coins should be callable only from your own package. What do you write?", options: ["public(package) fun mint", "public fun mint", "entry fun mint", "public(all) fun mint"], why: "public(package) keeps it inside your package. Plain public would let anyone mint." },
     ],
   },
   {

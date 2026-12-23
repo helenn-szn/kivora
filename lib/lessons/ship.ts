@@ -10,7 +10,7 @@ export const SHIP: Lesson[] = [
     picture: "rules",
     source: `${BOOK}/move-basics/assert-and-abort`,
     ideas: [
-      { title: "assert! is your bouncer", text: "It checks that something is true. If it isn't, the whole transaction stops, and every change it made is undone.", code: "const EWrongPrice: u64 = 0;\n\nassert!(payment.value() == 100, EWrongPrice);" },
+      { title: "assert! stops the transaction", text: "It checks that something is true. If it isn't, the whole transaction aborts, and every change it made is undone. You still pay for the work done up to that point.", code: "const EWrongPrice: u64 = 0;\n\nassert!(payment.value() == 100, EWrongPrice);" },
       { title: "Check first, act second", text: "Put your checks at the top, before anything changes. It's easier to read, and you won't pay for work you're about to throw away." },
       { title: "Name your errors", text: "The number after the comma tells people which check failed. Give it a name starting with a capital E. \"EWrongPrice\" helps. \"Error 0\" helps nobody." },
       { title: "Move is strict for you", tag: "Why it works this way", text: "If a sum would go below zero or grow too big for its type, Move stops the transaction instead of giving a silly answer. In some languages, 5 minus 6 can wrap around into an enormous number." },
@@ -21,7 +21,7 @@ export const SHIP: Lesson[] = [
       { kind: "bug", ask: "Tickets cost exactly 100. Tap the line that lets people pay less.", lines: ["public fun buy(payment: Coin<SUI>, ctx: &mut TxContext): Ticket {", "    assert!(payment.value() <= 100, EWrongPrice);", "    transfer::public_transfer(payment, SHOP);", "    Ticket { id: object::new(ctx) }", "}"], bug: 1, fix: "    assert!(payment.value() == 100, EWrongPrice);", why: "\"Less than or equal to\" lets someone pay zero." },
       { kind: "true", ask: "In Move, 5 minus 6 with u64 numbers quietly gives a huge number.", answer: false, why: "Move stops the transaction instead." },
       { kind: "pick", ask: "Anyone can call this shop's withdraw function. Whose job was it to prevent that?", options: ["The person who wrote the shop", "The Move compiler", "The validators", "The first person who calls it"], why: "Move can't guess who's allowed. You have to write that rule." },
-      { kind: "build", ask: "The safe order inside a function", words: ["check", "first,", "then", "change", "things"], extra: ["hope", "later"], why: "Checks at the top, changes after." },
+      { kind: "build", ask: "The safe order inside a function", words: ["check", "first,", "then", "change", "things"], extra: ["share", "last"], why: "Checks at the top, changes after." },
     ],
   },
   {
@@ -39,11 +39,11 @@ export const SHIP: Lesson[] = [
       { title: "Guard the cap", tag: "Watch out", text: "Lose it and the power is gone. Leak the wallet that holds it and the thief is the admin. And never write a public function that hands out caps to anyone who asks." },
     ],
     quiz: [
-      { kind: "pick", ask: "How does withdraw know the caller is allowed?", options: ["They have to show an AdminCap", "They type in a password", "Their address is the shortest", "The validators check their name"], why: "Only the owner of the AdminCap can pass it in, and the network enforces that." },
+      { kind: "pick", ask: "How does withdraw know the caller is allowed?", options: ["They have to show an AdminCap", "Their address is saved in the shop", "They signed the transaction", "They published the package"], why: "Only the owner of the AdminCap can pass it in, and the network enforces that." },
       { kind: "bug", ask: "Tap the line that lets anyone become the admin.", lines: ["public struct AdminCap has key, store { id: UID }", "", "public fun new_admin(ctx: &mut TxContext): AdminCap {", "    AdminCap { id: object::new(ctx) }", "}"], bug: 2, fix: "fun new_admin(ctx: &mut TxContext): AdminCap {", why: "It's public, so anyone can call it and be handed a cap." },
       { kind: "match", ask: "Match the cap with its power", pairs: [["TreasuryCap", "Mint a coin"], ["UpgradeCap", "Upgrade the code"], ["AdminCap", "Whatever the app decides"]], why: "The first two come from Sui. The last is a pattern you write yourself." },
       { kind: "true", ask: "If one wallet still holds a coin's TreasuryCap, that wallet can create more of the coin.", answer: true, why: "The cap is the power to mint. That's why it's worth checking who has it." },
-      { kind: "pick", ask: "Why is a cap better than writing your address in the code?", options: ["You can move it without an upgrade", "It makes the code run for free", "It hides who the admin is", "It can be copied for the whole team"], why: "The power moves with the object, so you can hand it over safely." },
+      { kind: "pick", ask: "Why is a cap better than writing your address in the code?", options: ["You can move it without an upgrade", "It makes the function cheaper to call", "It hides who the admin is", "It can be copied for the whole team"], why: "The power moves with the object, so you can hand it over safely." },
     ],
   },
   {
@@ -85,8 +85,8 @@ export const SHIP: Lesson[] = [
       { kind: "pick", ask: "You publish a fix for a bug. What about the old version?", options: ["It can still be called", "It's deleted straight away", "It fixes itself overnight", "Only you can call it"], why: "Every version stays on Sui. You have to block old code yourself." },
       { kind: "match", ask: "Can an upgrade do it?", pairs: [["Fix the inside of a function", "Yes, that's fine"], ["Remove a public function", "No, others rely on it"], ["Edit the published code itself", "Never, it's frozen"]], why: "You can improve and add, but you can't break other people's apps." },
       { kind: "true", ask: "If a team gives up its UpgradeCap, it can still fix a serious bug in that package later.", answer: false, why: "Without the cap, that package can never be upgraded." },
-      { kind: "pick", ask: "Before you write public in front of a function, what should you ask?", options: ["Am I happy to keep this forever?", "Is the name short enough?", "Will it look nice on a slide?", "Is it the start of an epoch?"], why: "You can't take a public function away later." },
-      { kind: "build", ask: "The careful builder's path", words: ["test", "it,", "Testnet,", "get", "a", "review,", "Mainnet"], extra: ["YOLO", "pray"], why: "Test, rehearse, get other eyes on it, and only then go live." },
+      { kind: "pick", ask: "Before you write public in front of a function, what should you ask?", options: ["Am I happy to keep this forever?", "Will it cost more gas than a private one?", "Has the package been upgraded before?", "Does the function return anything?"], why: "You can't take a public function away later." },
+      { kind: "build", ask: "The careful builder's path", words: ["test", "it,", "Testnet,", "get", "a", "review,", "Mainnet"], extra: ["Devnet", "skip"], why: "Test, rehearse, get other eyes on it, and only then go live." },
     ],
   },
 ];

@@ -12,7 +12,7 @@ export type Question = {
 export const QUESTIONS: Question[] = [
   {
     text: "What is Sui?",
-    options: ["A blockchain","A phone company","A web browser","A type of bank card"],
+    options: ["A blockchain", "A crypto exchange", "A wallet app", "A coin that runs on Ethereum"],
     why: "Sui is a blockchain: a public record that many computers keep together.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -23,7 +23,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What do you use to pay fees on Sui?",
-    options: ["SUI","Bitcoin","Phone credit","Nothing accepts payment"],
+    options: ["SUI", "WAL", "ETH", "DEEP"],
     why: "Fees on Sui are called gas, and you pay them in SUI.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -34,7 +34,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "On Sui, everything you own is stored as what?",
-    options: ["An object","A password","An email","A screenshot"],
+    options: ["An object", "A row in a balance table", "A file on Walrus", "A smart contract"],
     why: "Coins, tickets, game items: on Sui, each one is an object with an owner.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -45,7 +45,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What is Walrus for?",
-    options: ["Storing files","Sending emails","Mining gold","Making passwords"],
+    options: ["Storing files", "Trading coins", "Locking files", "Signing in"],
     why: "Walrus stores big files like photos and videos across many computers.",
     source: "https://docs.sui.io/sui-stack/walrus-seal/",
     roasts: [
@@ -67,7 +67,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Which tool locks a file so only certain people can open it?",
-    options: ["Seal","DeepBook","The faucet","Testnet"],
+    options: ["Seal", "Walrus", "DeepBook", "Kiosk"],
     why: "Seal locks your files and lets you set who can open them.",
     source: "https://docs.sui.io/sui-stack/walrus-seal/",
     roasts: [
@@ -78,7 +78,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What is the Sui Testnet for?",
-    options: ["Trying things safely before the real network","Earning real money faster","Taking school exams","Checking your internet speed"],
+    options: ["Trying things safely before the real network", "Earning real SUI by testing apps", "Storing backups of Mainnet", "Checking new validators each epoch"],
     why: "Testnet is the practice network. Mainnet is the real one.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -89,7 +89,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Where do you get free practice SUI?",
-    options: ["A faucet","A cash machine","A supermarket","You have to mine it"],
+    options: ["A faucet", "A validator", "An exchange", "A Kiosk"],
     why: "A faucet gives out free test coins. They have no real value.",
     source: "https://docs.wal.app/docs/testnet-reference",
     roasts: [
@@ -100,7 +100,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "How many MIST make 1 SUI?",
-    options: ["1 billion","100","1,000","12"],
+    options: ["1 billion", "1 million", "100 million", "10 billion"],
     why: "MIST is the tiny unit of SUI, like cents, but far smaller: 1 SUI is 1,000,000,000 MIST.",
     source: "https://docs.wal.app/docs/testnet-reference",
     roasts: [
@@ -111,7 +111,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "You store a file on Walrus. How long does it stay?",
-    options: ["For the time you paid for","Until you log out","One hour","It moves to your phone"],
+    options: ["For the time you paid for", "Forever, once it's certified", "Until the next Sui epoch", "Until you sell the blob object"],
     why: "You buy Walrus storage for a set time, and you can extend it.",
     source: "https://docs.wal.app/llms.txt",
     roasts: [
@@ -122,7 +122,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Which language are the rules of Sui apps written in?",
-    options: ["Move","French","HTML","Morse code"],
+    options: ["Move", "Solidity", "Rust", "JavaScript"],
     why: "Move is the language people use to write apps on Sui.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -133,7 +133,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Who keeps the Sui network running?",
-    options: ["Validators","One big company","The police","Your phone provider"],
+    options: ["Validators", "Mysten Labs alone", "Wallet companies", "Miners"],
     why: "Validators are the computers that check and record what happens on Sui.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -144,7 +144,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What is Sui Mainnet?",
-    options: ["The real network","A practice network","A fishing net","A chat group"],
+    options: ["The real network", "The network for testing", "The biggest validator", "Sui's official wallet"],
     why: "Mainnet is the real one. What happens there counts.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -155,7 +155,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "On Sui, what is an epoch?",
-    options: ["A set period of time","A type of coin","A broken file","A secret password"],
+    options: ["A period of about 24 hours", "A group of 1,000 transactions", "The time one transaction takes", "A two-week storage period"],
     why: "An epoch is a period of time. Sui can update its settings when one ends.",
     source: "https://docs.sui.io/concepts",
     roasts: [
@@ -166,7 +166,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Which token pays for storage on Walrus?",
-    options: ["WAL","FISH","USD","FILE"],
+    options: ["WAL", "SUI", "USDC", "DEEP"],
     why: "You pay for Walrus storage in WAL.",
     source: "https://docs.wal.app/docs/testnet-reference",
     roasts: [
@@ -177,7 +177,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What does Walrus call a file you store?",
-    options: ["A blob","A scroll","A brick","A pebble"],
+    options: ["A blob", "A sliver", "A shard", "A quilt"],
     why: "Files on Walrus are called blobs. Yes, really.",
     source: "https://docs.wal.app/docs/data-security",
     roasts: [
@@ -188,7 +188,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What does Seal do to your file?",
-    options: ["Scrambles it so others can't read it","Makes it smaller","Prints it","Sends it to your friends"],
+    options: ["Encrypts it, so only some can read it", "Splits it across storage computers", "Moves it onto Sui", "Deletes it after a set time"],
     why: "Seal encrypts the file: it scrambles it until someone allowed opens it.",
     source: "https://docs.sui.io/sui-stack/walrus-seal/",
     roasts: [
@@ -199,7 +199,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Who decides who can open a file locked with Seal?",
-    options: ["Rules you set on Sui","Whoever asks nicely","The oldest user","Nobody, it's random"],
+    options: ["Rules you set on Sui", "The key servers, by a vote", "Whoever owns the blob on Walrus", "Sui's validators, each epoch"],
     why: "You set the rules on Sui, and Seal follows them.",
     source: "https://docs.sui.io/sui-stack/walrus-seal/",
     roasts: [
@@ -210,7 +210,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Does Walrus lock your files for you?",
-    options: ["No, you lock them first","Yes, always","Only at night","Only small files"],
+    options: ["No, you lock them first", "Yes, every file is encrypted", "Yes, if you pay for longer", "Only files under 10 MB"],
     why: "Walrus doesn't lock files. You do that first, for example with Seal.",
     source: "https://docs.wal.app/docs/data-security",
     roasts: [
@@ -221,7 +221,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "How does Seal protect the key to your file?",
-    options: ["It's split, so nobody holds all of it","It's emailed to you","It's written on a note","One person keeps it"],
+    options: ["Several servers each hold a part", "It's stored on Walrus with the file", "Your wallet keeps the only copy", "It's written on Sui, but hidden"],
     why: "The key is split between several parties, so no single one can open your file.",
     source: "https://mystenlabs.github.io/walrus/dev-guide/data-security.html",
     roasts: [
@@ -232,7 +232,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "An object's version just went up. What happened?",
-    options: ["It was changed","It was copied","It was renamed by Sui","It got more expensive"],
+    options: ["It was changed", "It was copied", "A new epoch started", "Its package was upgraded"],
     why: "The ID stays the same, and the version goes up with every change.",
     source: "https://docs.sui.io/develop/objects/versioning",
     roasts: [
@@ -243,7 +243,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "How much voting power does Sui need to approve something?",
-    options: ["More than two thirds","Exactly half","Any one validator","All of it"],
+    options: ["More than two thirds", "More than half", "More than one third", "All of it"],
     why: "Over two thirds, so a dishonest group with less than a third can't cheat.",
     source: "https://docs.sui.io/concepts/sui-architecture/consensus",
     roasts: [
@@ -254,7 +254,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Step 3 of 5 in your transaction fails. What happens to steps 1 and 2?",
-    options: ["They're cancelled","They stay done","They run again","They wait for tomorrow"],
+    options: ["They're cancelled", "They stay done", "They're refunded next epoch", "They run again without step 3"],
     why: "All or nothing. If one step fails, none of them happen.",
     source: "https://docs.sui.io/develop/transactions/ptbs",
     roasts: [
@@ -265,7 +265,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "You delete something you stored on Sui. What do you get?",
-    options: ["Most of the storage fee back","A fine","A new coin","Nothing at all"],
+    options: ["Most of the storage fee back", "The computation fee back", "Half of all the gas you paid", "Nothing, as storage is paid once"],
     why: "Sui refunds nearly all of the storage fee when you free up the space.",
     source: "https://docs.sui.io/develop/transaction-payment/gas-in-sui",
     roasts: [
@@ -298,7 +298,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "You remove Ben from a Seal list. What can he still open?",
-    options: ["Things he already has the key for","Everything you ever post","Your wallet","Nothing, his key breaks"],
+    options: ["Things he already has the key for", "Everything locked before today", "Everything, until the epoch ends", "Nothing, as his key stops working"],
     why: "Removing him blocks new keys. It can't take back old ones.",
     source: "https://seal-docs.wal.app/SecurityBestPractices",
     roasts: [
@@ -309,7 +309,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "You need all 3 out of 3 key servers, and one breaks. What now?",
-    options: ["Nobody can open the file","The other two are enough","The file unlocks itself","Seal picks a new server"],
+    options: ["Nobody can open the file", "The other two are enough", "You move it to a new server", "Validators release the key"],
     why: "Needing every server is hard to cheat, but one failure locks everyone out.",
     source: "https://seal-docs.wal.app/Design",
     roasts: [
@@ -320,7 +320,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Who holds your SUI while it's staked?",
-    options: ["You do, in a stake object","The validator","Sui's founders","Your wallet's company"],
+    options: ["You do, in a stake object", "The validator you chose", "Sui's storage fund", "A shared pool that anyone can use"],
     why: "Your SUI is wrapped in an object you own. The validator can't spend it.",
     source: "https://docs.sui.io/learn/tokenomics/proof-of-stake",
     roasts: [
@@ -331,7 +331,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "You'll buy only if the price hits $2. Which order?",
-    options: ["A limit order","A market order","A tall order","A sponsored order"],
+    options: ["A limit order", "A market order", "A flash loan", "A sponsored order"],
     why: "A limit order waits for your price.",
     source: "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
     roasts: [
@@ -342,7 +342,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "A huge market order gets worse prices as it goes. What's that called?",
-    options: ["Slippage","Staking","Leakage","Gas"],
+    options: ["Slippage", "Commission", "A rebate", "Finality"],
     why: "It eats the best offers first, then carries on into worse ones.",
     source: "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
     roasts: [
@@ -364,7 +364,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Why use DeepBook instead of starting your own market?",
-    options: ["Traders are already there","It's the only legal one","It writes your app","It hides your trades"],
+    options: ["Traders are already there", "It's the only market Sui allows", "It hides your trades from others", "Its trades never pay a fee"],
     why: "A shared market means more buyers and sellers, and better prices.",
     source: "https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbook",
     roasts: [
@@ -375,7 +375,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "In Move, what does the drop ability allow?",
-    options: ["Throwing a value away","Copying a value","Sending it to a friend","Falling prices"],
+    options: ["Throwing a value away", "Copying a value", "Sending a value to an address", "Storing a value in an object"],
     why: "drop lets a value be discarded. A coin or a loan should never have it.",
     source: "https://move-book.com/move-basics/drop-ability",
     roasts: [
@@ -386,7 +386,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Which abilities suit a concert ticket?",
-    options: ["key and store","copy and drop","copy only","None at all"],
+    options: ["key and store", "copy and drop", "key and copy", "store and drop"],
     why: "It lives on Sui and can move around, but it can't be copied or thrown away.",
     source: "https://move-book.com/move-basics/abilities-introduction",
     roasts: [
@@ -397,8 +397,8 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What does fish: &Fish let a function do?",
-    options: ["Only look at the fish","Change the fish","Keep the fish","Eat the fish"],
-    why: "& means look, don't touch. &mut can change it, and no symbol takes it.",
+    options: ["Only look at the fish", "Change the fish and return it", "Take the fish for good", "Copy the fish"],
+    why: "& allows reading only. &mut can change it, and no symbol takes it.",
     source: "https://move-book.com/move-basics/references",
     roasts: [
       "One small symbol, one small power.",
@@ -408,7 +408,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "When does a package's init function run?",
-    options: ["Once, when it's published","Every time it's called","Every epoch","Whenever you like"],
+    options: ["Once, when it's published", "Each time the package is upgraded", "The first time someone calls it", "At the start of every epoch"],
     why: "It runs a single time, which makes it perfect for setting things up.",
     source: "https://move-book.com/programmability/module-initializer",
     roasts: [
@@ -419,8 +419,8 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "A shared object can later become owned. True?",
-    options: ["No, sharing is permanent","Yes, any time","Yes, for a fee","Only on weekends"],
-    why: "Sharing is a one-way door, so decide before you do it.",
+    options: ["No, sharing is permanent", "Yes, if its creator signs", "Yes, when a new epoch starts", "Yes, if nobody has used it"],
+    why: "Sui has no function that turns a shared object back into an owned one.",
     source: "https://move-book.com/storage/storage-functions",
     roasts: [
       "Some doors only open one way.",
@@ -430,18 +430,18 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What happens when assert! fails?",
-    options: ["Everything is undone","It logs a warning","The object is deleted","It tries again"],
+    options: ["Everything is undone", "Only the last step is undone", "It logs a warning and carries on", "The object is deleted"],
     why: "The whole transaction stops, as if it had never run.",
     source: "https://move-book.com/move-basics/assert-and-abort",
     roasts: [
       "Something more final than that.",
-      "It's a bouncer, not a suggestion box.",
+      "It says stop. It doesn't say please.",
       "It STOPS. Everything. Full damn stop.",
     ],
   },
   {
     text: "What's an AdminCap?",
-    options: ["An object that proves you're in charge","A hat","A spending limit","A secret password"],
+    options: ["An object that proves you're in charge", "A limit on what an admin can spend", "A list of admin addresses", "A password stored in the code"],
     why: "Whoever owns it can call the functions that ask for it.",
     source: "https://move-book.com/programmability/capability",
     roasts: [
@@ -474,7 +474,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "Which test should you write first?",
-    options: ["Strangers can't withdraw money","The title is spelled right","The fish looks nice","The page loads fast"],
+    options: ["Strangers can't withdraw money", "Two items can have the same name", "The shop opens with zero visitors", "The price shows correctly"],
     why: "Start where the money moves.",
     source: "https://move-book.com/testing/",
     roasts: [
@@ -485,56 +485,56 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What are the 82 million phones in the Samsung news?",
-    options: ["Phones that could use it","Phones already using it","Phones sold in a day","Phones given away free"],
+    options: ["Phones that could use it", "Phones already using it", "Phones sold this year", "Phones sold outside the US"],
     why: "They're US Galaxy phones that qualify. It isn't a count of users.",
     source: "https://www.sui.io/basecamp",
     roasts: ["Could use. Not do use.","That's how headlines get you.","Could! It says COULD, damn it!"],
   },
   {
     text: "What is hBTC?",
-    options: ["A coin on Sui backed by Bitcoin","A faster version of Bitcoin","A Bitcoin mining machine","A fee you pay to Hashi"],
+    options: ["A coin on Sui backed by Bitcoin", "A faster version of Bitcoin", "Bitcoin's own test coin", "A share in Hashi"],
     why: "The Bitcoin stays on its own network, and hBTC is the matching coin on Sui.",
     source: "https://www.sui.io/blog/hashi-mainnet-is-live",
-    roasts: ["It's the ticket, not the coat.","One coat, one ticket. Try again.","It's a damn coat check. How is this hard?"],
+    roasts: ["Look at the first letter after the h.","It has BTC in the name. In capitals.","H. B. T. C. What the hell did you think the BTC was?"],
   },
   {
     text: "What stops an AI agent from overspending on Sui?",
-    options: ["Limits written in code","Its good manners","A human on every payment","A strongly worded email"],
+    options: ["Limits written in code", "Limits written in its prompt", "A person who approves each payment", "The validator that runs it"],
     why: "The limit sits outside the AI, so it can't talk its way past.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
     roasts: ["Something firmer than that.","You'd hand it your card and a smile, wouldn't you?","It would rob you blind and say thank you, damn it."],
   },
   {
     text: "What does Sui record for a tunnel?",
-    options: ["Its opening and final result","Every step inside it","Only the date","Nothing at all"],
-    why: "Like a bar tab: opened once, settled once.",
+    options: ["Its opening and final result", "Every update inside it", "One update every epoch", "Nothing until someone disputes it"],
+    why: "The updates in between stay with the two sides. Sui records only the opening and the settlement.",
     source: "https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-to-a-blockchain",
     roasts: ["Think of a bar tab.","Do they charge you per sip? No.","It's a TAB. You've had a damn tab before."],
   },
   {
     text: "Why can you send USDC on Sui without holding SUI?",
-    options: ["Those transfers have no network fee","USDC secretly turns into SUI","Samsung pays you in SUI","The validators forgot to charge"],
+    options: ["Those transfers have no network fee", "The fee is taken in USDC", "Samsung sponsors each transfer", "The fee is added to your next one"],
     why: "Since May 2026, certain dollar coins move on Sui with no network fee.",
     source: "https://www.sui.io/blog/sui-launches-gasless-stablecoin-transfers",
     roasts: ["Much simpler than that.","Free. The word is free.","It's FREE! Free, damn it! Say it with me!"],
   },
   {
     text: "What was the big message at Sui Basecamp 2025 in Dubai?",
-    options: ["A full set of tools for building apps","A new phone made by Sui","The end of Sui's own coin","A plan to replace Bitcoin"],
+    options: ["A full set of tools for building apps", "Free dollar transfers for everyone", "The launch of Mysticeti", "A record of 40 million a second"],
     why: "They call it the Sui Stack: Sui, Walrus, Seal, DeepBook and more, made to fit together.",
     source: "https://www.sui.io/blog/basecamp-2025-dubai-stack-btcfi-ai",
     roasts: ["Think bigger than one gadget.","They said it for two whole days. You missed it.","TOOLS! It was the damn tools!"],
   },
   {
     text: "A new feature gets a big demo on stage. What should you ask first?",
-    options: ["Can people use it today?","How loud was the applause?","Who was wearing the suit?","How big was the screen?"],
+    options: ["Can people use it today?", "How fast was the demo?", "How many people watched?", "Which company is behind it?"],
     why: "It could be a demo, a plan, or something live. They're very different things.",
     source: "https://www.sui.io/blog/sui-basecamp-2024-recap",
     roasts: ["Look past the lights.","And that's how people buy empty boxes.","Is it REAL? Ask if it's bloody real!"],
   },
   {
     text: "Somebody from wallet support messages you first. What are they?",
-    options: ["A scammer", "A helpful employee", "A validator on a break", "Your new best friend"],
+    options: ["A scammer", "Support, if they know your address", "Support, if the account is verified", "A validator checking your stake"],
     why: "Real support never messages first, and never asks for your phrase.",
     source: "https://www.sui.io/blog/security-scam-red-flags",
     roasts: ["They were being a little too nice.", "You'd have told them your shoe size too.", "It's a THIEF. A damn thief with a smiley face!"],
@@ -548,42 +548,42 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What let somebody rob Cetus in 2025?",
-    options: ["A mistake in its code", "A stolen laptop", "A slow network", "A weak password"],
+    options: ["A mistake in its code", "A stolen admin key", "A fake website", "A dishonest validator"],
     why: "The app had a hole. Sui itself kept working.",
     source: "https://www.sui.io/blog/sui-mitigates-web3-security-risks",
     roasts: ["Think about where the hole was.", "The road was fine. The shop wasn't.", "The CODE. The bloody code had a hole in it!"],
   },
   {
     text: "A coin in your wallet is called SUI, but marked unrecognised. What is it?",
-    options: ["Probably a fake", "A rare edition", "SUI from Testnet", "A staking reward"],
+    options: ["Probably a fake", "SUI from another network", "Staked SUI", "SUI that's still being confirmed"],
     why: "Anyone can make a coin and name it SUI.",
     source: "https://www.sui.io/blog/security-scam-red-flags",
     roasts: ["The label was trying to help you.", "I could name a coin Beyoncé. It wouldn't sing.", "Unrecognised! It says UNRECOGNISED, for fuck's sake!"],
   },
   {
     text: "Why use a second wallet for new sites?",
-    options: ["There's little in it to lose", "It has a better name", "Fees are always zero", "Sites load faster"],
-    why: "If the site is bad, it only gets lunch money.",
+    options: ["There's little in it to lose", "Its address stays private", "It can cancel a bad transaction", "New sites charge it less gas"],
+    why: "If the site is bad, it can only reach what that wallet holds.",
     source: "https://www.sui.io/blog/security-scam-red-flags",
     roasts: ["Think about what you'd lose.", "Would you take your life savings to a carnival?", "So they rob the EMPTY one! It's not hard!"],
   },
   {
     text: "On Sui, what is an NFT?",
-    options: ["An object that's one of a kind", "A picture saved on your phone", "A type of bank account", "A coin that costs more"],
+    options: ["An object that's one of a kind", "A picture stored on Sui", "A coin with a limited supply", "A receipt for a Walrus blob"],
     why: "It's an object with its own ID and an owner.",
     source: "https://www.sui.io/blog/nft-standards-royalties",
     roasts: ["Everything on Sui is one of these.", "It's not a jpeg with an attitude.", "OBJECT! Everything's a damn object! Lesson three!"],
   },
   {
     text: "What tells wallets how to show an item?",
-    options: ["Its Display", "Its price", "Its age", "Its owner's name"],
+    options: ["Its Display", "Its Transfer Policy", "Its Kiosk", "Its abilities"],
     why: "Display holds the name, description and picture link.",
     source: "https://www.sui.io/blog/nft-standards-royalties",
-    roasts: ["It's the label on the jar.", "The answer is basically the question.", "DISPLAY! To display it! Oh, for hell's sake!"],
+    roasts: ["It's the part that tells a wallet what to draw.", "The answer is basically the question.", "DISPLAY! To display it! Oh, for hell's sake!"],
   },
   {
     text: "What is a Transfer Policy?",
-    options: ["The creator's rules for every sale", "A way to send coins faster", "A list of banned countries", "Insurance for lost items"],
+    options: ["The creator's rules for every sale", "The owner's list of allowed buyers", "A limit on transfers per epoch", "The fee a Kiosk owner charges"],
     why: "Every rule must be met, or the sale doesn't happen.",
     source: "https://docs.sui.io/develop/objects/transfers/transfer-policies",
     roasts: ["Whose rules are they?", "It has the word policy in it. Come on.", "RULES! It's the damn rules!"],
@@ -604,35 +604,35 @@ export const QUESTIONS: Question[] = [
   },
   {
     text: "What can an agent do that a chatbot can't?",
-    options: ["Take steps by itself", "Answer a question", "Write a sentence", "Say hello"],
+    options: ["Take steps by itself", "Answer in full sentences", "Learn from what you type", "Use facts from the web"],
     why: "A chatbot talks. An agent acts.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
     roasts: ["One of them does things.", "One talks, one does. You mostly talk.", "It DOES things! Unlike some people here!"],
   },
   {
     text: "Where should an agent's budget be enforced?",
-    options: ["In code it can't change", "In its instructions", "In a reminder email", "In its good judgement"],
+    options: ["In code it can't change", "In its instructions", "In a log you check later", "In the app's settings page"],
     why: "If the agent can reach the limit, it isn't a limit.",
     source: "https://www.sui.io/blog/sui-agent-payments-launches-on-sui-in-public-beta",
     roasts: ["Somewhere it can't touch.", "You'd leave the biscuit tin open too.", "In the CODE! Not in its damn feelings!"],
   },
   {
     text: "Which three limits does Sui Agent Payments let you set?",
-    options: ["Total, per payment, end date", "Name, colour and size", "Speed, volume and pitch", "Country, bank and age"],
+    options: ["Total, per payment, end date", "Total, per hour, per country", "Per payment, per agent, per coin", "Gas price, gas budget, end date"],
     why: "They stop three different disasters.",
     source: "https://www.sui.io/blog/sui-agent-payments-launches-on-sui-in-public-beta",
     roasts: ["Think about how money runs out.", "None of those involve a colour.", "Money, money and TIME! How is that hard?"],
   },
   {
     text: "What's the best proof that an agent paid?",
-    options: ["A record on Sui", "The agent says so", "A log its owner keeps", "A thumbs-up emoji"],
+    options: ["A record on Sui", "The agent's own log", "A screenshot of the payment", "A message from the agent"],
     why: "Nobody can quietly edit that record.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
     roasts: ["Pick the one nobody can edit.", "You'd accept a pinky promise.", "The RECEIPT! You want the damn receipt!"],
   },
   {
     text: "Which is a good first job for an agent?",
-    options: ["Small and easy to check", "Big and impossible to undo", "Anything with your phrase", "Whatever it feels like"],
+    options: ["Small and easy to check", "Large, so the savings are bigger", "Secret, so nobody interferes", "One you couldn't check yourself"],
     why: "If you can't check the result, don't hand over the job.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
     roasts: ["Start small.", "You'd give a toddler the car keys.", "SMALL! Something bloody SMALL!"],

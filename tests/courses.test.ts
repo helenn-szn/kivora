@@ -45,7 +45,8 @@ test("what you know decides what you get", () => {
   const c = COURSES[0];
   assert.ok(lessonsIn(c, "some").length < lessonsIn(c, "new").length);
   for (const l of LESSONS) for (const k of KNOW) assert.ok(pagesFor(l, k.id).length >= 3, l.id);
-  assert.ok(LESSONS.every((l) => pagesFor(l, "some").every((p) => !p.example)));
+  // Examples are real cases, so everyone gets them, and none of them is "like a" something.
+  for (const p of LESSONS.flatMap((l) => l.ideas)) assert.doesNotMatch(p.example ?? "", /^(like|picture) /i, p.title);
   assert.ok(Object.keys(DEEP).every((id) => LESSONS.some((l) => l.id === id)));
   assert.equal(nextCourse({ ...load(), know: "pro" })?.id, "move");
   assert.equal(placeIn({ ...load(), know: "some" }, c).lesson?.id, "what-is-sui");

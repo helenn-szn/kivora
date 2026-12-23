@@ -58,7 +58,7 @@ export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, S
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */
 export type Know = "new" | "some" | "pro";
 export const KNOW: { id: Know; name: string; about: string; reply: string }[] = [
-  { id: "new", name: "Beginner", about: "New to crypto. Start at the very beginning, with everyday examples", reply: "Good. Nothing to unlearn." },
+  { id: "new", name: "Beginner", about: "New to crypto. Start at the beginning, with every term explained", reply: "Good. Nothing to unlearn." },
   { id: "some", name: "Intermediate", about: "You know wallets and coins. Skip to what's different on Sui", reply: "We'll see how much of it was true." },
   { id: "pro", name: "Expert", about: "You build things. Code comes first, without the hand-holding", reply: "Then I expect better answers." },
 ];
@@ -68,7 +68,7 @@ export const lessonsAt = (stage: number, know: Know) => COURSE[stage].filter((l)
 export function pagesFor(l: Lesson, know: Know): Idea[] {
   if (know === "new") return l.ideas;
   const deep = know === "pro" && DEEP[l.id];
-  return (deep ? [...deep, ...l.ideas.filter((i) => i.tag === "Watch out")] : l.ideas).map((i) => ({ ...i, example: undefined }));
+  return deep ? [...deep, ...l.ideas.filter((i) => i.tag === "Watch out")] : l.ideas;
 }
 
 export const LESSON_XP = 20;
