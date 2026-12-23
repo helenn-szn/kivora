@@ -13,6 +13,7 @@ Built for CLAY Hackathon III.
 - **Nine courses:** the basics, staying safe, Walrus, Seal, money, NFTs, AI agents, Move code and Sui Basecamp
 - **Sui Basecamp:** a free course on what each one promised and what came true: Paris 2024, Dubai 2025 and Singapore 2026
 - **Certificates on Sui Testnet:** finish a course and get a certificate in your own Sui wallet. It can't be sold or passed on, one player gets one per course, and Kivora pays the fee. Anyone can open its page, which reads it straight from Sui. The Move code and its tests are in `move/`
+- **Every page shows the real thing:** over 200 visuals in `lib/shows.ts`, one per page: wallet screens, explorer records, comparisons, and real events with their source, from the $1.5 billion Bybit theft to the Myspace songs that vanished
 - **Learning by doing, on Sui Testnet:** send your first SUI and read its receipt, put a public note on Walrus and read it back, then lock a note with Seal and open it with your wallet. Kivora checks each one on the network. The payment only counts if your own wallet really sent it
 - **Your NFT as your picture:** connect a wallet that owns a Mystic Yeti, Popkins, Suiball or Aeon and wear it, even if it sits in a kiosk. It only reads Mainnet, and signs nothing. For now only you see it, and other players see your fish
 - **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`

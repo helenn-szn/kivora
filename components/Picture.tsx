@@ -48,7 +48,7 @@ const PHOTO: Record<City, { id: string; alt: string }> = {
   dubai: { id: "photo-1512453979798-5ea266f8880c", alt: "The Burj Khalifa and downtown Dubai" },
   singapore: { id: "photo-1496939376851-89342e90adcd", alt: "Marina Bay in Singapore at night" },
 };
-const isCity = (n: PictureName): n is City => n in PHOTO;
+export const isCity = (n: PictureName): n is City => n in PHOTO;
 const from = (c: City, w: number) => `https://images.unsplash.com/${PHOTO[c].id}?auto=format&fit=crop&w=${w}&q=75`;
 
 // Where the landmark is in each photo, so a tall crop keeps it in view.

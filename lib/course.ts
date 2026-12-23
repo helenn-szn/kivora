@@ -11,6 +11,7 @@ import { NFT } from "./lessons/nft.ts";
 import { SAFE } from "./lessons/safe.ts";
 import { SEAL } from "./lessons/seal.ts";
 import { SHIP } from "./lessons/ship.ts";
+import { SHOWS, type Show } from "./shows.ts";
 import { SUI } from "./lessons/sui.ts";
 import { WALLETS } from "./lessons/wallets.ts";
 import { WALRUS } from "./lessons/walrus.ts";
@@ -30,6 +31,8 @@ export type Idea = {
   /** Move code to read. It takes the place of the picture. */
   code?: string;
   link?: { text: string; url: string };
+  /** A real event, screen or number that shows it. It takes the place of the picture, and of the example too unless it's an event. */
+  show?: Show;
 };
 
 export type Exercise =
@@ -57,9 +60,10 @@ export type Lesson = {
   expertFrom?: number;
 };
 
+const illustrate = (l: Lesson): Lesson => ({ ...l, ideas: l.ideas.map((d, i) => (SHOWS[l.id]?.[i] ? { ...d, show: SHOWS[l.id][i] } : d)) });
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
 export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS].map((stage) =>
-  stage.map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
+  stage.map(illustrate).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
 );
 
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */

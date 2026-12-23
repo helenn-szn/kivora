@@ -1,5 +1,5 @@
 // What Kivo's live AI is told before it answers. Only the server uses this.
-import { KNOW, LESSONS, pagesFor, type Know } from "./course.ts";
+import { KNOW, LESSONS, pagesFor, type Idea, type Know } from "./course.ts";
 import { COURSES } from "./courses.ts";
 import { isNote, wordsIn, type Note } from "./memory.ts";
 
@@ -12,7 +12,9 @@ export type Ask = { turns: Turn[]; missed: Miss[]; know: Know; level: number; na
 /** What he has to do in a live class: teach the page in `here`, or explain why `picked` was wrong. With no job, he answers a question. */
 export type Job = "teach" | "wrong";
 
-const PAGES = LESSONS.flatMap((l) => l.ideas.map((i) => ({ text: `${i.title}: ${i.text}`, words: wordsIn(`${l.title} ${l.title} ${i.title} ${i.text}`) })));
+/** The true event on a page, so he can bring it up. */
+const storyOf = ({ show: s }: Idea) => (s?.k === "case" ? ` It really happened, ${s.when}: ${s.big} ${s.what}. ${s.text}` : "");
+const PAGES = LESSONS.flatMap((l) => l.ideas.map((i) => ({ text: `${i.title}: ${i.text}${storyOf(i)}`, words: wordsIn(`${l.title} ${l.title} ${i.title} ${i.text}`) })));
 
 /** The pages of the course closest to what was asked, so his facts come from the lessons. */
 export function factsFor(question: string, most = 4): string[] {
@@ -72,7 +74,7 @@ function teaching(a: Ask): string {
   const spoke = a.turns.at(-1)?.me;
   return `You're teaching a live class out loud to this one student. The lesson is "${l.title}". Its parts: ${pages.map((i) => i.title).join("; ")}.
 ${on ? `The part to teach now is "${on.title}". Your notes, which are also on the board behind you:
-${on.text}${on.example ? ` ${on.example}` : ""}${on.code ? `
+${on.text}${on.example ? ` ${on.example}` : ""}${storyOf(on)}${on.code ? `
 Code on the board:
 ${on.code}` : ""}` : "You've taught every part. The quiz comes next."}
 
@@ -97,7 +99,7 @@ function inClass(h: Here, know: Know): string {
   const quiz = h.q === undefined ? null : l.quiz[h.q];
   return `You're teaching a live class right now, and the student has raised a hand. The lesson is "${l.title}".
 The whole lesson:
-${pages.map((i) => `- ${i.title}: ${i.text}${i.example ? ` ${i.example}` : ""}`).join("\n")}
+${pages.map((i) => `- ${i.title}: ${i.text}${i.example ? ` ${i.example}` : ""}${storyOf(i)}`).join("\n")}
 ${quiz ? `You've just asked them this quiz question: "${quiz.ask}". Give a hint that helps them think. Never give or confirm the answer, even if they beg.` : on ? `You were on the part called "${on.title}". If their question is short or vague, it's about that.` : ""}
 After your answer you'll carry on with the lesson, so don't start a new topic or say goodbye.`;
 }

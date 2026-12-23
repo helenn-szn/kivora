@@ -399,7 +399,7 @@ export function LiveClass(props: Props) {
         </div>
 
         <div className="kboard" key={ex ? `q${at}` : `p${page}`}>
-          {idea && (page < 0 ? <div className="kwait"><p>{lesson.goal}</p></div> : <IdeaView idea={idea} picture={lesson.picture} />)}
+          {idea && (page < 0 ? <div className="kwait"><p>{lesson.goal}</p></div> : <IdeaView idea={idea} picture={lesson.picture} first={page === 0} />)}
           {ex && (
             <>
               <p className="tag">{at >= quiz.length ? "You missed this one. Again." : `Question ${at + 1} of ${quiz.length}`}</p>

@@ -8,7 +8,8 @@ import type { Save } from "@/lib/save.ts";
 import { Ask } from "./Ask.tsx";
 import { FishPic, Icon } from "./bits.tsx";
 import { Code, ExerciseView } from "./Exercises.tsx";
-import { Picture } from "./Picture.tsx";
+import { isCity, Picture } from "./Picture.tsx";
+import { ShowIt } from "./ShowIt.tsx";
 
 type Props = {
   lesson: Lesson;
@@ -111,7 +112,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
         {learning && (
           <>
             {step === 0 && <p className="mute">{lesson.title}</p>}
-            <IdeaView idea={pages[step]} picture={lesson.picture} heading={top} />
+            <IdeaView idea={pages[step]} picture={lesson.picture} first={step === 0} heading={top} />
             <button className="btn" onClick={forward}>Continue</button>
           </>
         )}
@@ -157,14 +158,14 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
 }
 
 /** One page of teaching: a picture or code, then the idea. Lessons and live classes both use it. */
-export const IdeaView = ({ idea, picture, heading }: { idea: Idea; picture: PictureName; heading?: Ref<HTMLHeadingElement> }) => (
+export const IdeaView = ({ idea, picture, first, heading }: { idea: Idea; picture: PictureName; /** The lesson's own drawing opens it, and isn't repeated. City photos are. */ first: boolean; heading?: Ref<HTMLHeadingElement> }) => (
   <>
-    {!idea.code && <Picture name={picture} />}
+    {idea.show ? <ShowIt show={idea.show} /> : !idea.code && (first || isCity(picture)) && <Picture name={picture} />}
     {idea.tag && <p className={`tag t${idea.tag[0]}`}>{idea.tag}</p>}
     <h1 ref={heading} tabIndex={-1}>{idea.title}</h1>
     <p className="say">{idea.text}</p>
     {idea.code && <Code>{idea.code}</Code>}
-    {idea.example && <p className="eg">{idea.example}</p>}
+    {idea.example && (!idea.show || idea.show.k === "case") && <p className="eg">{idea.example}</p>}
     {idea.link && <a className="btn alt" href={idea.link.url} target="_blank" rel="noreferrer">{idea.link.text}</a>}
   </>
 );
