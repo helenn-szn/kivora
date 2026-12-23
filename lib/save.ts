@@ -47,6 +47,8 @@ export type Save = {
   asked: Record<string, number[]>;
   /** Contests whose prize is already in the wallet. */
   paid: string[];
+  /** Course id to its certificate on Sui. */
+  certificates: Record<string, string>;
   log: { what: string; amount: number; day: string }[];
 };
 /** Remembers a wrong answer. */
@@ -79,9 +81,9 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], asked: {}, paid: [], log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, log: [] });
 /** Older saves are missing the newer parts. */
-const fill = (old: Partial<Save>): Save => {
+export const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };
   // "Files and secrets" became two courses. Whoever paid for it keeps both.
   if (s.deposits.files) {
@@ -111,6 +113,7 @@ export function merge(a: Save, b: Save): Save {
     stars: now.stars.map((n, i) => Math.max(n, old.stars[i] ?? 0)),
     lessons: [...new Set([...now.lessons, ...old.lessons])],
     badges: { ...now.badges, ...old.badges },
+    certificates: { ...old.certificates, ...now.certificates },
     asked: Object.fromEntries([...new Set([...Object.keys(old.asked), ...Object.keys(now.asked)])].map((l) => [l, [...new Set([...(old.asked[l] ?? []), ...(now.asked[l] ?? [])])]])),
     perfect: Math.max(a.perfect, b.perfect),
     calls: Math.max(a.calls, b.calls),

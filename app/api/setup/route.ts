@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       const tx = new Transaction();
       const [cap] = tx.publish({ modules: [CODE], dependencies: ["0x1", "0x2"] });
       tx.transferObjects([cap], me);
-      return run(tx);
+      return await run(tx);
     }
     if (step === "display") {
       const all = await owned();
@@ -52,10 +52,10 @@ export async function GET(request: Request) {
       for (const [k, v] of Object.entries(fields)) tx.moveCall({ target: "0x2::display_registry::set", typeArguments: [type], arguments: [display, cap, tx.pure.string(k), tx.pure.string(v)] });
       tx.moveCall({ target: "0x2::display_registry::share", typeArguments: [type], arguments: [display] });
       tx.transferObjects([cap], me);
-      return run(tx);
+      return await run(tx);
     }
     return Response.json({ me, sui: Number((await chain.core.getBalance({ owner: me })).balance.balance) / 1e9, owned: await owned() });
   } catch (e) {
-    return Response.json({ error: String(e), me }, { status: 500 });
+    return Response.json({ error: String(e), more: (e as Error).cause ? String((e as Error).cause) : "", at: (e as Error).stack?.slice(0, 600), me }, { status: 500 });
   }
 }

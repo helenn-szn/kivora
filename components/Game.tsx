@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
+import { claimCertificate, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
@@ -27,6 +27,12 @@ import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
+const NO_CERTIFICATE: Record<string, string> = {
+  login: "Your login ran out. Log in again, then come back for it.",
+  unfinished: "We can't see that this course is finished yet. Win its last battle, then try again.",
+  empty: "Kivora is out of practice coins for fees. It's still yours, so try again later.",
+  down: "Sui didn't answer in time. Nothing is lost, so try again in a moment.",
+};
 type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge; foe?: Foe };
 type View =
   | { at: "map" }
@@ -237,6 +243,16 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     if (!no) update({ ...last.current!, name });
     return no;
   };
+  /** Asks for a certificate. The server reads the saved progress, so that goes up first. */
+  const claim = async (course: Course, to: string) => {
+    clearTimeout(timer.current);
+    if (!(await sync())) return NO_CERTIFICATE.down;
+    const r = await claimCertificate(course.id, to);
+    if ("problem" in r) return NO_CERTIFICATE[r.problem] ?? NO_CERTIFICATE.down;
+    update({ ...last.current!, certificates: { ...last.current!.certificates, [course.id]: r.id } });
+    play(523, 659, 784, 1047);
+    return "";
+  };
   const leave = async () => {
     clearTimeout(timer.current);
     if (!(await sync())) return setProblem("Couldn't save your progress, so you're still logged in. Check your internet.");
@@ -345,6 +361,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onCommit={() => setView({ at: "commit", course: view.course })}
             onTry={() => go(view.course, save.mode === "call")}
             onGo={() => go(view.course, save.mode === "call")}
+            onClaim={(to) => claim(view.course, to)}
           />
         )}
         {view.at === "commit" && (
@@ -494,7 +511,8 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch }
             <div><b>x{s.best}</b>best combo</div>
             <div><b>+{xpFor(s.points)}</b>XP</div>
           </div>
-          <button className="btn" onClick={() => (!stars ? onDive(stage) : ends ? onDuel() : onNext(stage + 1))}>
+          {all && !!stars && !save.certificates[course.id] && <button className="btn" onClick={onMap}>Get your certificate</button>}
+          <button className={all && !!stars && !save.certificates[course.id] ? "btn alt" : "btn"} onClick={() => (!stars ? onDive(stage) : ends ? onDuel() : onNext(stage + 1))}>
             {!stars ? "Try again" : ends ? "Battle a friend" : "Next level"}
           </button>
           <button className="btn alt" onClick={onMap}>Back to the course</button>

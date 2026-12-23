@@ -18,6 +18,7 @@ import { Sticker } from "./Badges.tsx";
 import { BADGES } from "@/lib/badges.ts";
 
 // Wallets only exist in the browser, so this part loads there.
+const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your certificate…</p></section> });
 const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <button type="button" className="btn light" disabled><Icon name="wallet" />Connect Sui wallet</button> });
 
 /** The first screen: a new account, or back into an old one. */
@@ -228,10 +229,10 @@ const Google = () => (
   </svg>
 );
 
-type PageProps = { course: Course; save: Save; outline: OutlineProps; onBack: () => void; onCommit: () => void; onTry: () => void; onGo: () => void };
+type PageProps = { course: Course; save: Save; outline: OutlineProps; onBack: () => void; onCommit: () => void; onTry: () => void; onGo: () => void; onClaim: (to: string) => Promise<string> };
 
 /** One course: what it is, what's inside, and the way in. */
-export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, onGo }: PageProps) {
+export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, onGo, onClaim }: PageProps) {
   const deal = dealFor(save, c);
   const n = lessonsIn(c, save.know).length;
   const done = doneIn(save, c);
@@ -262,6 +263,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
           <button className="btn" onClick={act}>{button}</button>
         </section>}
         <div className="col">
+          {finished(save, c) && <Claim course={c.name} mine={save.certificates[c.id]} onClaim={onClaim} />}
           {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2><MapButton {...outline} course={c} /></div><Outline {...outline} course={c} /></>}
           {ownerNote(c.id) && <p className="mute small">{ownerNote(c.id)}</p>}
         </div>

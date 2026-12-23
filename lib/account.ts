@@ -100,6 +100,18 @@ export async function askKivo(ask: Ask): Promise<{ said: string; left: number } 
   }
 }
 
+/** Asks Kivora to put a course certificate in this Sui wallet. Gives back its ID, or what went wrong. */
+export async function claimCertificate(course: string, to: string): Promise<{ id: string } | { problem: string }> {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return { problem: "login" };
+  try {
+    const r = await fetch("/api/certificate", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ course, to }) });
+    return await r.json();
+  } catch {
+    return { problem: "down" };
+  }
+}
+
 /** The saved progress, or null for a new player. Throws when it can't be reached. */
 export async function pull(id: string): Promise<Partial<Save> | null> {
   const { data, error } = await db.from("saves").select("data").eq("id", id).maybeSingle();
