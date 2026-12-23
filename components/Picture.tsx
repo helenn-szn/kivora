@@ -41,12 +41,12 @@ const ART: Record<Exclude<PictureName, City>, string> = {
   move: box(24, 14, 192, 102, INK, 12) + [RED, SUN, "#5fc98a"].map((c, i) => dot(40 + i * 15, 29, 4.5, c)).join("") + [["#8fb0ff", 38, 50], ["#fff", 96, 74], ["#ffd33d", 52, 40], ["#fff", 100, 56], ["#8fb0ff", 52, 84], ["#fff", 38, 14]].map(([c, x, w], i) => box(Number(x), 46 + Math.floor([0, 0, 1, 1, 2, 3][i]) * 17, Number(w), 9, String(c), 4)).join(""),
 };
 
-/** The Basecamp cities, in real photos from Unsplash. Their rules: load it from them, and name the photographer. */
+/** The Basecamp cities. Photos by Chris Karidis, David Rodrigo and Mike Enerio, used under the Unsplash licence, which doesn't ask for credit on the page. */
 type City = "paris" | "dubai" | "singapore";
-const PHOTO: Record<City, { id: string; by: string; page: string; alt: string }> = {
-  paris: { id: "photo-1502602898657-3e91760cbb34", by: "Chris Karidis", page: "eiffel-tower-paris-france-nnzkZNYWHaU", alt: "The Eiffel Tower and the Seine in Paris" },
-  dubai: { id: "photo-1512453979798-5ea266f8880c", by: "David Rodrigo", page: "burj-khalifa-and-highway-in-dubai-Fr6zexbmjmc", alt: "The Burj Khalifa and downtown Dubai" },
-  singapore: { id: "photo-1496939376851-89342e90adcd", by: "Mike Enerio", page: "san-marina-bay-singapore-7ryPpZK1qV8", alt: "Marina Bay in Singapore at night" },
+const PHOTO: Record<City, { id: string; alt: string }> = {
+  paris: { id: "photo-1502602898657-3e91760cbb34", alt: "The Eiffel Tower and the Seine in Paris" },
+  dubai: { id: "photo-1512453979798-5ea266f8880c", alt: "The Burj Khalifa and downtown Dubai" },
+  singapore: { id: "photo-1496939376851-89342e90adcd", alt: "Marina Bay in Singapore at night" },
 };
 const isCity = (n: PictureName): n is City => n in PHOTO;
 const from = (c: City, w: number) => `https://images.unsplash.com/${PHOTO[c].id}?auto=format&fit=crop&w=${w}&q=75`;
@@ -70,7 +70,6 @@ export const Picture = ({ name }: { name: PictureName }) =>
     <figure className={`pic photo ph-${name}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={from(name, 1200)} alt={PHOTO[name].alt} />
-      <figcaption>Photo: <a href={`https://unsplash.com/photos/${PHOTO[name].page}?utm_source=kivora&utm_medium=referral`} target="_blank" rel="noreferrer">{PHOTO[name].by} on Unsplash</a></figcaption>
     </figure>
   ) : (
     <div className="pic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130">${ART[name]}</svg>` }} />
