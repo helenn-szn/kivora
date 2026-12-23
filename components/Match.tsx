@@ -145,7 +145,7 @@ export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <p className="wlabel">Your test dollars</p>
-          <p className="amount small">${save.wallet}</p>
+          <p className="amount purse">${save.wallet}</p>
           <div className="facts"><span>${held} held for your courses</span></div>
         </div>
       </section>
