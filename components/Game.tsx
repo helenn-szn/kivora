@@ -17,6 +17,7 @@ import { Call } from "./Call.tsx";
 import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
+import { Side } from "./Side.tsx";
 import type { Progress } from "./Path.tsx";
 import { CONTEST_SECONDS, computerPlayer, contestCards, liveContest, payContest, testDrop, type Contest, type Foe } from "@/lib/contest.ts";
 import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
@@ -148,8 +149,24 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
 
   const setPlayer = (p: Player) => update({ ...save, ...p });
 
+  // Lessons, calls, battles and one-question pages get the whole screen.
+  const framed = save.ready && ["map", "course", "wallet", "board", "player"].includes(view.at);
   return (
-    <>
+    <div className={framed ? "frame" : undefined}>
+      {framed && (
+        <Side
+          save={save}
+          at={view.at}
+          tab={view.at === "map" ? tab : view.at === "course" ? "courses" : view.at === "board" ? "battle" : undefined}
+          onTab={(t) => {
+            setTab(t);
+            setView({ at: "map" });
+            scrollTo(0, 0);
+          }}
+          onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
+          onPlayer={() => setView({ at: "player" })}
+        />
+      )}
       <header className="hud" hidden={!["battle", "result", "learned"].includes(view.at)}>
         <button className="who" aria-label="Edit your player" disabled>
           <Avatar player={save} />
@@ -297,7 +314,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} onDuel={() => begin({ cards: deal() })} />
         )}
       </main>
-    </>
+    </div>
   );
 }
 

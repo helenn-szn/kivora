@@ -8,6 +8,7 @@ import { streakNow, type Rival, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
+import { Dock } from "./Side.tsx";
 
 export type Tab = "home" | "courses" | "battle" | "progress";
 type Props = {
@@ -33,7 +34,6 @@ type Props = {
 };
 
 const TITLES: Record<Tab, string> = { home: "", courses: "Courses", battle: "Battle", progress: "Progress" };
-const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Battle", "bolt"], ["progress", "Progress", "bars"]] as const;
 
 export function Home(p: Props) {
   const { tab, save } = p;
@@ -52,14 +52,17 @@ export function Home(p: Props) {
       {tab === "courses" && (
         <>
           <p className="mute lead">The first lesson of every course is free. After that it&apos;s ${STAKE}, and you get it back when you finish in {DAYS} days.</p>
-          {COURSES.map((c) => <CourseCard key={c.id} course={c} save={save} onOpen={() => p.onCourse(c)} />)}
+          <div className="cgrid">{COURSES.map((c) => <CourseCard key={c.id} course={c} save={save} onOpen={() => p.onCourse(c)} />)}</div>
         </>
       )}
 
       {tab === "battle" && (
-        <>
+        <div className="cols">
+          <div className="col">
           <ContestCard save={save} onEnter={p.onContest} onBoard={p.onBoard} onDrop={p.onDrop} />
           <button className="card playnow" onClick={p.onMatch}><span><strong>Play a stranger</strong><small>A quick match for XP and pride. Always free.</small></span><Icon name="right" /></button>
+          </div>
+          <div className="col">
           <section className="card">
             <h2>Play a friend</h2>
             <ol className="how">
@@ -70,11 +73,13 @@ export function Home(p: Props) {
             <button className="btn" onClick={p.onBattle}><Icon name="play" />Start a battle</button>
           </section>
           <Podium save={save} />
-        </>
+          </div>
+        </div>
       )}
 
       {tab === "progress" && (
-        <>
+        <div className="cols">
+          <div className="col">
           <section className="card rank">
             <Avatar player={save} big />
             <div>
@@ -89,21 +94,16 @@ export function Home(p: Props) {
             <div><b>{save.stars.reduce((a, b) => a + b, 0)}</b>stars won</div>
             <div><b>{save.wins}</b>friends beaten</div>
           </section>
-          <BadgeCard save={save} />
           <section className="card setting">
             <button onClick={p.onSound} role="switch" aria-checked={save.sound}><span><strong>Sounds</strong><small>Beeps, buzzers and victory notes</small></span><i className="sw" /></button>
             <button onClick={p.onPlayer}><span><strong>Kivo&apos;s mood: {LEVELS[save.level]}</strong><small>Change how rude he is, your name and your picture</small></span><Icon name="right" /></button>
           </section>
-        </>
+          </div>
+          <BadgeCard save={save} />
+        </div>
       )}
 
-      <div className="dock">
-        <nav aria-label="Main">
-          {NAV.map(([t, text, icon]) => (
-            <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => p.onTab(t)}><Icon name={icon} />{text}</button>
-          ))}
-        </nav>
-      </div>
+      <Dock tab={tab} onTab={p.onTab} />
     </div>
   );
 }
@@ -124,6 +124,8 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet 
   const other = <button className="btn ghosty" aria-label={call ? "Read it instead" : "Call Kivo instead"} onClick={() => c && onGo(c, !call)}><Icon name={call ? "book" : "phone"} />{call ? "Read" : "Call"}</button>;
   return (
     <>
+      <div className="cols">
+      <div className="col">
       <section className="hero main">
         {!c || !place || !free ? (
           <><small>All done</small><h2>You finished every course</h2><div className="cta"><button className="btn light" onClick={() => onTab("battle")}>Go and win something</button></div></>
@@ -152,9 +154,13 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet 
         <div><b>${atStake(save)}</b>to win back</div>
         <div><b>{save.xp}</b>XP</div>
       </section>
+      </div>
+      <div className="col">
       <ContestLine save={save} onOpen={() => onTab("battle")} />
       <div className="ohead"><h2>What&apos;s new on Sui</h2></div>
       <CourseCard course={camp} save={save} onOpen={() => onCourse(camp)} />
+      </div>
+      </div>
       <div className="ohead"><h2>All courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
       <div className="rail">
         {COURSES.slice(0, -1).map((x) => (

@@ -97,13 +97,15 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
           {deal !== "none" && <div className="hprog"><div className="meter"><i style={{ width: `${(done / n) * 100}%` }} /></div><span>{done} of {n}</span></div>}
         </div>
       </section>
-      <div className="home">
+      <div className="home split">
         <section className="card pay">
           <div><strong>{title}</strong><span className="mute">{line}</span></div>
           <button className="btn" onClick={act}>{button}</button>
         </section>
-        <div className="ohead"><h2>What&apos;s inside</h2></div>
-        <Outline {...outline} course={c} />
+        <div className="col">
+          <div className="ohead"><h2>What&apos;s inside</h2></div>
+          <Outline {...outline} course={c} />
+        </div>
       </div>
     </div>
   );
