@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { hasGoogle, logIn, signUp, withGoogle } from "@/lib/account.ts";
 import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, type Course } from "@/lib/courses.ts";
 import { KNOW, type Know } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
@@ -8,9 +9,18 @@ import { FishPic, Icon } from "./bits.tsx";
 import { Editor, Modes, Rude } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 
-/** The first screen. Accounts aren't connected yet, so nothing typed here is kept or sent. */
-export function Welcome({ onDone }: { onDone: () => void }) {
+/** The first screen: a new account, or back into an old one. */
+export function Welcome({ problem }: { problem: string }) {
   const [login, setLogin] = useState(false);
+  const [google, setGoogle] = useState(false);
+  const [said, setSaid] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => void hasGoogle().then(setGoogle), []);
+  const run = async (task: Promise<string>) => {
+    setBusy(true);
+    setSaid(await task);
+    setBusy(false);
+  };
   return (
     <section className="welcome">
       <span className="brand">Kivora</span>
@@ -18,28 +28,35 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       <div>
         <h1>{login ? "Back again? Log in." : "Learn Sui properly"}</h1>
         <p>{login ? "Your courses are where you left them. So am I." : "Real lessons, surprise contests, and one very rude teacher. Your first lesson is free."}</p>
-        <form className="wform" onSubmit={(e) => { e.preventDefault(); onDone(); }}>
-          <button type="button" className="btn light" onClick={onDone}><Google />Continue with Google</button>
-          <span className="or">or</span>
-          <input type="email" aria-label="Email" placeholder="Email address" autoComplete="email" required />
-          <button className="btn">{login ? "Log in" : "Create account"}</button>
+        <form
+          className="wform"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            run((login ? logIn : signUp)(String(f.get("email")).trim(), String(f.get("password"))));
+          }}
+        >
+          {google && <><button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><Google />Continue with Google</button><span className="or">or</span></>}
+          <input type="email" name="email" aria-label="Email" placeholder="Email address" autoComplete="email" required />
+          <input type="password" name="password" aria-label="Password" placeholder={login ? "Password" : "Password, 8 characters or more"} autoComplete={login ? "current-password" : "new-password"} minLength={login ? undefined : 8} maxLength={72} required />
+          {(said || problem) && <p className="said" role="alert">{said || problem}</p>}
+          <button className="btn" disabled={busy}>{busy ? "One moment…" : login ? "Log in" : "Create account"}</button>
         </form>
-        <button className="swap" onClick={() => setLogin(!login)}>{login ? "New here? Sign up" : "Have an account? Log in"}</button>
-        <p className="test">Test version. Accounts aren&apos;t connected yet.</p>
+        <button className="swap" onClick={() => { setLogin(!login); setSaid(""); }}>{login ? "New here? Sign up" : "Have an account? Log in"}</button>
       </div>
     </section>
   );
 }
 
 /** Three short steps after signing up: who you are, what you know, how you want to learn. */
-export function Setup({ save, onChange, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onDone: () => void }) {
+export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [know, setKnow] = useState<Know | null>(null);
   const said = KNOW.find((k) => k.id === know);
   return (
     <div className="setup">
       <div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
-      {step === 0 && <Editor title="Who's asking?" about="This is how Kivo and other players will see you." player={save} onChange={onChange} needName done="Continue" onDone={() => setStep(1)} />}
+      {step === 0 && <Editor title="Who's asking?" about="This is how Kivo and other players will see you." player={save} onChange={onChange} done="Continue" onDone={async (name) => { const no = await onName(name); if (!no) setStep(1); return no; }} />}
       {step === 1 && (
         <section className="mid"><div className="card">
           <h1>How much do you already know?</h1>

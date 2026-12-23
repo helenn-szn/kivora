@@ -13,13 +13,13 @@ type Props = {
   level?: number;
   onLevel?: (n: number) => void;
   done: string;
-  onDone: () => void;
+  /** Takes the name. Gives back a message when it can't be used. */
+  onDone: (name: string) => Promise<string> | void;
   know?: Know;
   onKnow?: (k: Know) => void;
   mode?: "read" | "call";
   onMode?: (m: "read" | "call") => void;
-  /** Signing up needs a name. */
-  needName?: boolean;
+  children?: React.ReactNode;
 };
 
 /** Crops a picture to a small square, so it fits and carries no hidden details such as location. */
@@ -62,6 +62,13 @@ export function Rude({ level, onLevel }: { level: number; onLevel: (n: number) =
 
 export function Editor(p: Props) {
   const [problem, setProblem] = useState("");
+  const [name, setName] = useState(p.player.name);
+  const [busy, setBusy] = useState(false);
+  const finish = async () => {
+    setBusy(true);
+    setProblem((await p.onDone(name.trim())) ?? "");
+    setBusy(false);
+  };
   return (
     <section className="mid">
       <div className="card">
@@ -72,7 +79,7 @@ export function Editor(p: Props) {
           <div>
             <label className="f">
               Name
-              <input type="text" maxLength={14} autoComplete="off" placeholder="Your name" value={p.player.name} onChange={(e) => p.onChange({ ...p.player, name: e.target.value })} />
+              <input type="text" maxLength={14} autoComplete="off" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <div className="row">
               <button className="chip" onClick={() => p.onChange({ ...p.player, img: "", fish: randomFish() })}>New fish</button>
@@ -97,7 +104,7 @@ export function Editor(p: Props) {
             </div>
           </div>
         </div>
-        {problem ? <p className="err">{problem}</p> : <p className="mute">Your picture stays on this device. Battle links show your fish.</p>}
+        {problem ? <p className="err" role="alert">{problem}</p> : <p className="mute">Your picture stays on this device. Battle links show your fish.</p>}
         {p.know && (
           <div>
             <span className="f">How much do you know?</span>
@@ -110,7 +117,8 @@ export function Editor(p: Props) {
           <Modes mode={p.mode} onMode={(m) => p.onMode?.(m)} />
         )}
         {p.level !== undefined && <Rude level={p.level} onLevel={(n) => p.onLevel?.(n)} />}
-        <button className="btn" disabled={p.needName && !p.player.name.trim()} onClick={p.onDone}>{p.done}</button>
+        <button className="btn" disabled={busy || !name.trim()} onClick={finish}>{busy ? "Saving…" : p.done}</button>
+        {p.children}
       </div>
     </section>
   );

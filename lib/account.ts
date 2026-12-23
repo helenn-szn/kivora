@@ -1,0 +1,77 @@
+// Accounts and saved progress, kept in Supabase. This key is made to be public: each player can only reach their own rows.
+import { createClient } from "@supabase/supabase-js";
+import type { Fish } from "./fish.ts";
+import type { Save } from "./save.ts";
+
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_SRqvRiSMwPWbvoe03dFX-g_XWfKtbpm";
+const db = createClient(URL, KEY);
+
+export type User = { id: string; email: string };
+const OFFLINE = "Couldn't reach Kivora. Check your internet and try again.";
+
+/** Calls back with who is logged in, now and whenever it changes. */
+export function watchUser(tell: (u: User | null) => void) {
+  // Supabase asks that nothing else is called from inside this callback, hence the timeout.
+  const { data } = db.auth.onAuthStateChange((_, s) => void setTimeout(() => tell(s ? { id: s.user.id, email: s.user.email ?? "" } : null)));
+  return () => data.subscription.unsubscribe();
+}
+
+const SAID: Record<string, string> = {
+  invalid_credentials: "That email and password don't match. Try again.",
+  user_already_exists: "That email already has an account. Log in instead.",
+  email_exists: "That email already has an account. Log in instead.",
+  email_not_confirmed: "Open the link we emailed you first, then log in.",
+  email_address_invalid: "That email address doesn't look right.",
+  weak_password: "Pick a stronger password. Longer is better.",
+  email_address_not_authorized: "We can't email that address yet, so sign up is on hold.",
+  over_email_send_rate_limit: "Too many sign ups right now. Try again in an hour.",
+  over_request_rate_limit: "Too many tries. Wait a few minutes.",
+};
+const say = (e: { code?: string; status?: number }) => SAID[e.code ?? ""] ?? (e.status ? "That didn't work. Try again in a moment." : OFFLINE);
+
+/** Each of these gives back a message to show, or "" when it worked. */
+export async function signUp(email: string, password: string): Promise<string> {
+  const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
+  if (error) return say(error);
+  if (data.session) return "";
+  return data.user?.identities?.length === 0 ? SAID.email_exists : "Almost there. Open the link we just emailed you.";
+}
+export async function logIn(email: string, password: string): Promise<string> {
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  return error ? say(error) : "";
+}
+export async function withGoogle(): Promise<string> {
+  const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
+  return error ? say(error) : "";
+}
+export const logOut = () => db.auth.signOut({ scope: "local" });
+
+/** The Google button only shows once Google is switched on in Supabase. */
+export async function hasGoogle(): Promise<boolean> {
+  try {
+    const r = await fetch(`${URL}/auth/v1/settings`, { headers: { apikey: KEY } });
+    return (await r.json()).external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Takes a username. No two players can have the same one. */
+export async function claimName(id: string, name: string, fish: Fish): Promise<string> {
+  const { error, status } = await db.from("profiles").upsert({ id, name, fish });
+  if (!error) return "";
+  return error.code === "23505" ? "Someone already has that name. Pick another." : status ? "That name didn't save. Try another." : OFFLINE;
+}
+
+/** The saved progress, or null for a new player. Throws when it can't be reached. */
+export async function pull(id: string): Promise<Partial<Save> | null> {
+  const { data, error } = await db.from("saves").select("data").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.data ?? null;
+}
+/** Pictures are left out: they stay on the device. */
+export async function push(id: string, save: Save) {
+  const { error } = await db.from("saves").upsert({ id, data: { ...save, img: "" } });
+  if (error) throw new Error(error.message);
+}

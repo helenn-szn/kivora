@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
@@ -8,7 +9,7 @@ import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, ty
 import { award } from "@/lib/badges.ts";
 import { BOSS, QUESTIONS, STAGES } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
-import { load, meet, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
+import { forget, join, load, meet, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
@@ -45,13 +46,57 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   const [view, setView] = useState<View>(challenge ? { at: "invite", rival: challenge } : { at: "map" });
 
   const [tab, setTab] = useState<Tab>("home");
+  // Undefined while we find out who is logged in.
+  const [user, setUser] = useState<User | null>();
+  const [problem, setProblem] = useState("");
+  const who = useRef<User | null>(null);
+  const last = useRef<Save | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  /** Joins this device's progress with the account's, and saves the result in both places. */
+  const sync = async () => {
+    const u = who.current;
+    if (!u) return false;
+    try {
+      const saved = await pull(u.id);
+      if (who.current !== u) return false;
+      const s = join(last.current!, u.id, saved);
+      last.current = s;
+      setSave(s);
+      store(s);
+      await push(u.id, s);
+      return true;
+    } catch {
+      return false; // It's still on the device. The next change tries again.
+    }
+  };
 
   // The save is only in the browser, so the first drawing waits for it.
   useEffect(() => {
     // A contest may have closed while they were away.
     const s = payContest(load());
     store(s);
+    last.current = s;
     setSave(s);
+    const stop = watchUser(async (u) => {
+      if (u && u.id === who.current?.id) return;
+      who.current = u;
+      if (!u) return setUser(null);
+      const ok = await sync();
+      if (who.current !== u) return;
+      // Without their saved progress, only someone already on this device can carry on.
+      if (ok || last.current!.owner === u.id) return setUser(u);
+      who.current = null;
+      setProblem("Couldn't load your progress. Check your internet and refresh.");
+      setUser(null);
+    });
+    // Coming back to the tab picks up what they did on another device.
+    const back = () => void (document.visibilityState === "visible" && sync());
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", back);
+    };
   }, []);
   // The braces matter: some browsers return a promise from scrollTo, and React would call it.
   useEffect(() => {
@@ -60,9 +105,13 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   if (!save) return <main aria-busy="true" />;
 
   const update = (now: Save) => {
-    const s = award(settle(payContest(now)));
+    // Always later than the last change, even if the device's clock jumps back.
+    const s = { ...award(settle(payContest(now))), at: Math.max(Date.now(), last.current!.at + 1) };
+    last.current = s;
     setSave(s);
     store(s);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(sync, 800);
   };
   const play = (...notes: number[]) => {
     if (save.sound) beep(...notes);
@@ -147,10 +196,23 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     });
   }
 
+  const rename = async (name: string) => {
+    const no = user ? await claimName(user.id, name, save.fish) : "";
+    if (!no) update({ ...last.current!, name });
+    return no;
+  };
+  const leave = async () => {
+    clearTimeout(timer.current);
+    if (!(await sync())) return setProblem("Couldn't save your progress, so you're still logged in. Check your internet.");
+    await logOut();
+    forget();
+    location.assign("/");
+  };
   const setPlayer = (p: Player) => update({ ...save, ...p });
 
   // Lessons, calls, battles and one-question pages get the whole screen.
-  const framed = save.ready && ["map", "course", "wallet", "board", "player"].includes(view.at);
+  const known = user || (user === undefined && save.owner);
+  const framed = known && save.ready && ["map", "course", "wallet", "board", "player"].includes(view.at);
   return (
     <div className={framed ? "frame" : undefined}>
       {framed && (
@@ -181,11 +243,11 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         </button>
       </header>
       <main>
-        {view.at === "map" && !save.joined && <Welcome onDone={() => update({ ...save, joined: true })} />}
-        {view.at === "map" && save.joined && !save.ready && (
-          <Setup save={save} onChange={(x) => update({ ...save, ...x })} onDone={() => update({ ...save, ready: true })} />
+        {view.at === "map" && !known && user === null && <Welcome problem={problem} />}
+        {view.at === "map" && known && !save.ready && (
+          <Setup save={save} onChange={(x) => update({ ...save, ...x })} onName={rename} onDone={() => update({ ...save, ready: true })} />
         )}
-        {view.at === "map" && save.joined && save.ready && (
+        {view.at === "map" && known && save.ready && (
           <Home
             tab={tab}
             onTab={(t) => {
@@ -280,7 +342,9 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           </section>
         )}
         {view.at === "player" && (
-          <Editor title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} done="Done" onDone={() => setView({ at: "map" })} />
+          <Editor title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
+            {user && <div className="acct"><span className="mute">Logged in as {user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
+          </Editor>
         )}
         {view.at === "invite" && (
           <Editor

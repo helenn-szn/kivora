@@ -1,4 +1,4 @@
-// Progress lives in this browser until accounts arrive.
+// Progress lives in this browser, and in the player's account once they sign up.
 import { randomFish, type Fish } from "./fish.ts";
 import type { Entry } from "./contest.ts";
 import type { Know } from "./course.ts";
@@ -27,8 +27,10 @@ export type Save = {
   rivals: Rival[];
   /** Badge id to the day it was earned. */
   badges: Record<string, string>;
-  /** Has signed up, and has picked a name and a lesson mode. */
-  joined: boolean;
+  /** The account this belongs to, and when it last changed. */
+  owner?: string;
+  at: number;
+  /** Has picked a name and a lesson mode. */
   ready: boolean;
   mode: "read" | "call";
   /** The course they're on, and the day they put money down for each course. */
@@ -70,15 +72,49 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, results: [], log: [] });
+/** Older saves are missing the newer parts. */
+const fill = (old: Partial<Save>): Save => {
+  const s = { ...fresh(), ...old };
+  return { ...s, stars: fixStars(s.stars) };
+};
+
 export function load(): Save {
-  const fresh: Save = { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, joined: false, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, results: [], log: [] };
   try {
-    const saved = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
-    return { ...saved, stars: fixStars(saved.stars) };
+    return fill(JSON.parse(localStorage.getItem(KEY) ?? "{}"));
   } catch {
-    return fresh;
+    return fresh();
   }
 }
+
+/** Two copies of one player's progress. The newer one wins, but nothing learned or won is lost. */
+export function merge(a: Save, b: Save): Save {
+  const [now, old] = a.at >= b.at ? [a, b] : [b, a];
+  return {
+    ...now,
+    xp: Math.max(a.xp, b.xp),
+    stars: now.stars.map((n, i) => Math.max(n, old.stars[i] ?? 0)),
+    lessons: [...new Set([...now.lessons, ...old.lessons])],
+    badges: { ...now.badges, ...old.badges },
+    perfect: Math.max(a.perfect, b.perfect),
+    calls: Math.max(a.calls, b.calls),
+    wins: Math.max(a.wins, b.wins),
+    best: Math.max(a.best, b.best),
+    rivals: old.rivals.reduce(meet, now.rivals),
+  };
+}
+
+/** Joins what's on this device with what's in the account of the player who logged in. */
+export function join(here: Save, owner: string, saved: Partial<Save> | null): Save {
+  const mine = here.owner === owner;
+  // Someone else's progress on a shared device is never mixed in.
+  const local = mine || !here.owner ? here : fresh();
+  // A new account always picks a name, even if it already played as a guest.
+  if (!saved) return { ...local, owner, ready: mine && here.ready };
+  const joined = merge(mine ? local : { ...local, at: -1 }, fill(saved));
+  return { ...joined, owner, img: local.img };
+}
+export const forget = () => localStorage.removeItem(KEY);
 
 export function store(save: Save) {
   try {
