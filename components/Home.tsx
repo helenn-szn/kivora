@@ -110,7 +110,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onTab }: Props) {
   return (
     <>
       {active && place && started ? (
-        <section className={`hero ${active.look}`}>
+        <section className={"hero main"}>
           <div className="hrow"><small>{active.name}</small><span className="left">{daysLeft(started) ? `${daysLeft(started)} days left` : "Time's up"}</span></div>
           <h2>{place.lesson?.title ?? `Battle: ${STAGES[place.stage].name}`}</h2>
           <div className="hprog"><div className="meter"><i style={{ width: `${(doneIn(save, active) / total) * 100}%` }} /></div><span>{doneIn(save, active)} of {total} lessons</span></div>
@@ -120,7 +120,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onTab }: Props) {
           </div>
         </section>
       ) : (
-        <section className="hero k1">
+        <section className="hero main">
           <small>Your next move</small>
           <h2>Pick a course and put your money where your mouth is</h2>
           <div className="cta"><button className="btn light" onClick={() => onTab("courses")}>See the courses</button></div>

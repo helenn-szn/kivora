@@ -47,7 +47,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onGo }:
   const done = doneIn(save, c);
   return (
     <div className="cpage">
-      <section className={`ctop2 ${c.look}`}>
+      <section className={"ctop2 main"}>
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{c.name}</h1>
@@ -74,7 +74,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onGo }:
 /** The commitment. Until the Testnet contract is connected this only writes down the date. */
 export function Commit({ course: c, onBack, onPay }: { course: Course; onBack: () => void; onPay: () => void }) {
   return (
-    <section className={`commit ${c.look}`}>
+    <section className={"commit main"}>
       <div className="cin">
         <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
         <div className="note"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>People quit free things. You won&apos;t quit this one.</p></div>

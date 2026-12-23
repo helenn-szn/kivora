@@ -116,19 +116,15 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .rage{animation:rage .09s linear 14}@keyframes rage{25%{transform:translate(-7px,3px)}50%{transform:translate(6px,-4px)}75%{transform:translate(-4px,-3px)}}
 @media(max-width:560px){.side .av{width:68px;height:68px}.side .foe{width:98px;margin:-12px 0}.card{padding:18px}.bubble{font-size:16px}}
 
-/* Course colours: a glow cut into upright bands, each fading from dark to light */
-.k1{--a:#6fa0ff;--b:#1f4bff;--c:#0c1257}
-.k2{--a:#d79bff;--b:#7a35f0;--c:#1e0a52}
-.k3{--a:#6ff0b4;--b:#00926f;--c:#022b38}
-.k4{--a:#ffc06b;--b:#f04a1c;--c:#4d0a2c}
-.k5{--a:#ffa3b5;--b:#ee2a72;--c:#35118f}
-.k1,.k2,.k3,.k4,.k5,.vs,.welcome{--band:34px;background:repeating-linear-gradient(90deg,#00000057 0,#0000 calc(var(--band)*.62),#ffffff2e var(--band)),radial-gradient(115% 105% at 88% 0,var(--a) 0,var(--b) 38%,var(--c) 88%);color:#fff}
-.mini{--band:22px}
-.vs{--a:#ffa3b5;--b:#5b35f0;--c:#0c1257}
+/* One main blue with soft, wide bands. Course cards are the same idea in quiet tints. */
+.main,.vs,.welcome{--band:25%;background:repeating-linear-gradient(90deg,#ffffff00 0,#ffffff21 var(--band)),radial-gradient(95% 85% at 100% 0,#7fb0ff 0,#7fb0ff00 70%),linear-gradient(160deg,#3b6df5,#2348d6);color:#fff}
+.k1{--a:#dfe9ff;--b:#c3d6ff}.k2{--a:#e8e5fb;--b:#d2cdf5}.k3{--a:#dcefee;--b:#bfe0de}.k4{--a:#f3ebe0;--b:#e6d6c1}.k5{--a:#dfe9ff;--b:#c3d6ff}
+.k1,.k2,.k3,.k4,.k5{--band:25%;background:repeating-linear-gradient(90deg,#ffffff00 0,#ffffff70 var(--band)),linear-gradient(150deg,var(--a),var(--b));color:var(--ink)}
+.mini{--band:33.34%}
 .btn.light{background:#fff;color:var(--ink)}
 .hero small,.hprog{color:#ffffffd9}.hero .meter i,.ctop2 .meter i{background:#fff}.hero .meter,.ctop2 .meter{background:#ffffff3d}.ghosty{background:#ffffff2b}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.left,.ctag{background:#ffffff29;border-radius:20px;padding:4px 11px;font-size:13px;font-weight:560;white-space:nowrap}
-.lead{margin:-6px 0 2px}.money{background:linear-gradient(140deg,#ffe9b8,#ffd27a)!important;color:#5a3c00!important}.money b{color:#3a2600!important}
+.lead{margin:-6px 0 2px}.tiles .money b{color:var(--sea)}
 .more{color:var(--sea);font-weight:560;font-size:15px;min-height:44px}
 .ccard{display:grid;gap:7px;text-align:left;border-radius:18px;padding:18px 20px;width:100%;justify-items:start}.ccard strong{font-size:22px;font-weight:620;letter-spacing:-.02em;line-height:1.15;margin-top:20px}.ccard>span:nth-of-type(2){font-size:15px;color:#ffffffe0;max-width:36ch}
 .cfoot{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;font-size:14px}.cfoot b{background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:560}
@@ -136,7 +132,7 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .ico svg{display:block}
 
 /* Signing up */
-.welcome,.commit{min-height:100dvh;color:#fff}.welcome{display:flex;flex-direction:column;max-width:none;padding:22px max(22px,calc(50% - 210px)) 24px;--band:44px;--a:#ff9d7a;--b:#e0327f;--c:#1c0b5c;background-attachment:local}
+.welcome,.commit{min-height:100dvh;color:#fff}.welcome{display:flex;flex-direction:column;max-width:none;padding:22px max(22px,calc(50% - 210px)) 24px;--band:25%}
 .brand{font-weight:640;font-size:20px;letter-spacing:-.02em}.wart{margin:auto 0;padding:28px 0;display:flex;align-items:center;gap:14px}.wart .kivo{width:84px;height:84px}.wart p{background:#ffffff24;border-radius:14px;padding:12px 16px;font-size:16px;max-width:230px}
 .welcome h1{font-size:34px;margin-bottom:10px}.wform{display:grid;gap:10px;margin-top:22px}.wform .btn{width:100%}.wform .btn svg{width:20px}.or{text-align:center;font-size:14px;color:#ffffffc4}
 .wform input{height:52px;border-radius:12px;border:1px solid #ffffff80;background:#ffffff1f;color:#fff;padding:0 16px;font-size:16px}.wform input::placeholder{color:#ffffffc4}
@@ -150,3 +146,5 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .commit{padding:16px 20px 24px}.commit .cin{max-width:420px}.commit .note{margin-top:20px;font-size:16px}.commit .note p{color:#fff}.commit .kivo{width:52px;height:52px}
 .amount{font-size:104px;font-weight:600;letter-spacing:-.06em;line-height:1;margin-top:20px}.commit h1{font-size:25px;font-weight:560}.commit ol{list-style:none;margin:24px 0;padding:4px 16px;background:#ffffff1f;border-radius:16px}.commit li{display:flex;gap:14px;padding:12px 0}.commit li+li{border-top:1px solid #ffffff26}.commit li b{flex:0 0 70px;font-weight:620}.commit .btn{width:100%}
 .cta .btn.light{flex:1.500}.cta .btn{white-space:nowrap}
+.ccard .ctag{background:#ffffffb3}.ccard>span:nth-of-type(2){color:#3b4252}.ccard .cfoot{color:#4a5162}.ccard .cfoot b{background:var(--ink);color:#fff}.mini small,.mini span{color:#4a5162}
+.welcome .btn:not(.light){background:var(--ink)}
