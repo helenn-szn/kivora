@@ -8,10 +8,11 @@ Built for CLAY Hackathon III.
 
 ## What works today
 
-- **The main course:** 19 lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
-- **Write Sui code:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
+- **The main course:** lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
+- **Write Sui code:** lessons on reading, fixing, testing and publishing Move, Sui's coding language
 - **Nine courses:** the basics, staying safe, Walrus, Seal, money, NFTs, AI agents, Move code and Sui Basecamp
-- **Sui Basecamp:** a free course with one lesson for each year: Paris 2024, Dubai 2025 and Singapore 2026
+- **Sui Basecamp:** a free course on what each one promised and what came true: Paris 2024, Dubai 2025 and Singapore 2026
+- **Certificates on Sui Testnet:** finish a course and get a certificate in your own Sui wallet. It can't be sold or passed on, one player gets one per course, and Kivora pays the fee. Anyone can open its page, which reads it straight from Sui. The Move code and its tests are in `move/`
 - **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
@@ -32,12 +33,19 @@ Every lesson links to the official guide its facts came from. The working Move e
 
 - [ ] Sign in with Google through zkLogin
 - [ ] A commitment deposit on Sui Testnet that you get back when you finish
-- [ ] Battle results and a certificate on Sui
+- [ ] Battle results on Sui
 - [ ] Private learning memory on Walrus, locked with Seal
 - [ ] A shared leaderboard
 - [ ] Mystic Yeti NFTs as player pictures
 
-Nothing is stored on Sui or Walrus yet.
+Nothing is stored on Walrus yet.
+
+## On Sui Testnet
+
+- **Package:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
+- **Book of certificates given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
+
+The server checks your login and your saved progress before it issues one. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
 
 ## Run it
 

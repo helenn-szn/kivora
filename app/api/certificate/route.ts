@@ -10,8 +10,13 @@ const DB_KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_SRqvRiSMw
 export const maxDuration = 45;
 const no = (problem: string, status: number) => Response.json({ problem }, { status });
 
+export const POST = (request: Request) => claim(request).catch((e) => {
+  console.error("certificate", String(e).slice(0, 300));
+  return no("down", 502);
+});
+
 /** Puts a course certificate in a player's Sui wallet. They must be logged in, and their saved progress must show the course is finished. */
-export async function POST(request: Request) {
+async function claim(request: Request) {
   const body = await request.json().catch(() => null);
   const course = COURSES.find((c) => c.id === body?.course);
   if (!course || !isAddress(body.to)) return no("bad", 400);
@@ -30,13 +35,13 @@ export async function POST(request: Request) {
   const s = fill(save);
   if (!finished(s, course)) return no("unfinished", 403);
 
-  const claim = claimFor(id, course.id);
+  const key = claimFor(id, course.id);
   // Two at the same moment can collide, because both use Kivora's one key. The second just goes again.
   for (let go = 0; go < 4; go++) {
     try {
-      const had = await issuedFor(claim);
+      const had = await issuedFor(key);
       if (had) return Response.json({ id: had });
-      return Response.json({ id: await issue(claim, { course: course.name, player: name, level: KNOW.find((k) => k.id === s.know)!.name }, body.to) });
+      return Response.json({ id: await issue(key, { course: course.name, player: name, level: KNOW.find((k) => k.id === s.know)!.name }, body.to) });
     } catch (e) {
       console.error("certificate", go, String(e).slice(0, 300));
       if (/balance|insufficient|gas/i.test(String(e))) return no("empty", 503);
