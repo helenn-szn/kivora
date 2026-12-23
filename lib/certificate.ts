@@ -4,8 +4,10 @@ import { bcs } from "@mysten/sui/bcs";
 /** Where our package lives on Testnet. Filled in when it was published. */
 export const PACKAGE = "0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090";
 export const BOOK = "0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341";
+/** The object that lets Kivora, and only Kivora, issue. It sits at the issuer's address. */
+export const CAP = "0x30ab78a1c6658e38f0baa7841828783e35a6f808afb3c0074e25738e43d4e836";
 /** The list inside the book: claim to certificate. */
-export const ISSUED = "0xISSUED";
+export const ISSUED = "0x04896514fad00fd5380b2a2b826adaed26dd32c13f7c45ff0a02462cb1a009cd";
 export const TYPE = `${PACKAGE}::certificate::Certificate`;
 
 export type Certificate = { id: string; number: string; course: string; player: string; level: string; finished: number };

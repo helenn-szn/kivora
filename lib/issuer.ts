@@ -6,7 +6,7 @@ import { bcs } from "@mysten/sui/bcs";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 import { Transaction } from "@mysten/sui/transactions";
-import { BOOK, ISSUED, PACKAGE, TYPE, isAddress, readCertificate, type Certificate } from "./certificate.ts";
+import { BOOK, CAP, ISSUED, PACKAGE, TYPE, isAddress, readCertificate, type Certificate } from "./certificate.ts";
 
 export const chain = new SuiGrpcClient({ network: "testnet", baseUrl: "https://fullnode.testnet.sui.io:443" });
 
@@ -31,17 +31,15 @@ export async function issuedFor(claim: Uint8Array): Promise<string | null> {
   }
 }
 
-let cap = "";
 /** Issues a certificate and gives back its ID. */
 export async function issue(claim: Uint8Array, c: { course: string; player: string; level: string }, to: string): Promise<string> {
   const key = issuer();
-  cap ||= (await chain.core.listOwnedObjects({ owner: key.toSuiAddress(), type: `${PACKAGE}::certificate::IssuerCap` })).objects[0].objectId;
   const tx = new Transaction();
   // The most one certificate may cost, in MIST. Left to guess, the network asks for far more than it uses.
   tx.setGasBudget(50_000_000);
   tx.moveCall({
     target: `${PACKAGE}::certificate::issue`,
-    arguments: [tx.object(cap), tx.object(BOOK), tx.pure(CLAIM.serialize([...claim])), tx.pure.string(c.course), tx.pure.string(c.player), tx.pure.string(c.level), tx.pure.address(to), tx.object.clock()],
+    arguments: [tx.object(CAP), tx.object(BOOK), tx.pure(CLAIM.serialize([...claim])), tx.pure.string(c.course), tx.pure.string(c.player), tx.pure.string(c.level), tx.pure.address(to), tx.object.clock()],
   });
   const r = await chain.core.signAndExecuteTransaction({ transaction: tx, signer: key, include: { effects: true, objectTypes: true } });
   const done = r.Transaction;

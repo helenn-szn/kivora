@@ -4,7 +4,7 @@ import { bcs } from "@mysten/sui/bcs";
 import { BOOK } from "../../../lib/certificate.ts";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
-import { chain, issuer } from "../../../lib/issuer.ts";
+import { chain, claimFor, find, issue, issuedFor, issuer } from "../../../lib/issuer.ts";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -36,6 +36,13 @@ export async function GET(request: Request) {
       const o = objects[0];
       if (o instanceof Error) throw o;
       return Response.json(bcs.struct("Book", { id: bcs.Address, version: bcs.u64(), issued: bcs.Address, size: bcs.u64() }).parse(o.content));
+    }
+    if (step === "test") {
+      const claim = claimFor("test", "sui");
+      const before = await issuedFor(claim);
+      const id = before ?? (await issue(claim, { course: "Sui basics", player: "Kivo", level: "Expert" }, me));
+      const again = before ? await issue(claim, { course: "Sui basics", player: "Kivo", level: "Expert" }, me).catch(String) : "";
+      return Response.json({ before, id, after: await issuedFor(claim), again, read: await find(id) });
     }
     if (step === "fund") {
       try {
