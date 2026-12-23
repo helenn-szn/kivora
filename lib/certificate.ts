@@ -2,8 +2,8 @@
 import { bcs } from "@mysten/sui/bcs";
 
 /** Where our package lives on Testnet. Filled in when it was published. */
-export const PACKAGE = "0xPACKAGE";
-export const BOOK = "0xBOOK";
+export const PACKAGE = "0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090";
+export const BOOK = "0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341";
 /** The list inside the book: claim to certificate. */
 export const ISSUED = "0xISSUED";
 export const TYPE = `${PACKAGE}::certificate::Certificate`;
