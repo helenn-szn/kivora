@@ -204,9 +204,14 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   const leave = async () => {
     clearTimeout(timer.current);
     if (!(await sync())) return setProblem("Couldn't save your progress, so you're still logged in. Check your internet.");
-    await logOut();
+    // Cleared first, so the next person on this device never sees it.
     forget();
-    location.assign("/");
+    last.current = load();
+    setSave(last.current);
+    setProblem("");
+    setTab("home");
+    setView({ at: "map" });
+    await logOut();
   };
   const setPlayer = (p: Player) => update({ ...save, ...p });
 
