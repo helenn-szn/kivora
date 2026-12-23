@@ -9,21 +9,21 @@ const THIEF: address = @0xB;
 
 #[test]
 fun the_owner_can_open_it() {
-    let s = test_scenario::begin(HELEN);
+    let mut s = test_scenario::begin(HELEN);
     memory::try_open(HELEN.to_bytes(), s.ctx());
     s.end();
 }
 
 #[test, expected_failure(abort_code = memory::ENotYours)]
 fun nobody_else_can() {
-    let s = test_scenario::begin(THIEF);
+    let mut s = test_scenario::begin(THIEF);
     memory::try_open(HELEN.to_bytes(), s.ctx());
     abort
 }
 
 #[test, expected_failure(abort_code = memory::ENotYours)]
 fun a_longer_name_does_not_pass() {
-    let s = test_scenario::begin(HELEN);
+    let mut s = test_scenario::begin(HELEN);
     let mut id = HELEN.to_bytes();
     id.push_back(0);
     memory::try_open(id, s.ctx());
@@ -32,7 +32,7 @@ fun a_longer_name_does_not_pass() {
 
 #[test, expected_failure(abort_code = memory::ENotYours)]
 fun an_empty_name_does_not_pass() {
-    let s = test_scenario::begin(HELEN);
+    let mut s = test_scenario::begin(HELEN);
     memory::try_open(vector[], s.ctx());
     abort
 }
