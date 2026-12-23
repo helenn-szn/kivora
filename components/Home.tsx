@@ -9,7 +9,7 @@ import { LEVELS } from "@/lib/roasts.ts";
 import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
-import { CourseArt } from "./CourseArt.tsx";
+import { Art } from "./CourseArt.tsx";
 import { Scene } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
 import { Leaders } from "./Podium.tsx";
@@ -175,7 +175,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, co
       <div className="ohead"><h2>All courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
       <div className="rail">
         {[...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp).map((x) => (
-          <button key={x.id} className={`mini ${x.look}`} onClick={() => onCourse(x)}><CourseArt id={x.id} /><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
+          <button key={x.id} className={`mini ${x.look}`} onClick={() => onCourse(x)}><Art name={x.id} /><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
         ))}
       </div>
     </>
@@ -189,7 +189,7 @@ function CourseCard({ course: c, save, step, onOpen }: { course: Course; save: S
   const all = finished(save, c);
   return (
     <button className={`ccard ${c.look}`} onClick={onOpen}>
-      {c.free ? <i className="strip">{lessonsIn(c, save.know).map((l) => <Scene key={l.id} name={l.picture} />)}</i> : <i className="strip one"><CourseArt id={c.id} /></i>}
+      {c.free ? <i className="strip">{lessonsIn(c, save.know).map((l) => <Scene key={l.id} name={l.picture} />)}</i> : <i className="strip one"><Art name={c.id} /></i>}
       <span className="ctag">{deal === "back" ? "Finished" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : step === 1 ? "Start here" : step ? `Step ${step}` : c.tag}</span>
       <strong>{c.name}</strong>
       <span>{c.about}</span>

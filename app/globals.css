@@ -229,7 +229,7 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .btn.plain{background:none;color:var(--mute)}.btn.plain svg{width:19px}.res .btn.plain{min-height:44px;margin:-6px 0 -8px}
 
 /* Graphics on courses */
-.art1{position:relative;overflow:hidden}.art1,.art1 img{display:block;width:100%;height:100%;object-fit:cover}.art1 small{position:absolute;right:9px;bottom:9px;background:#0e1015b8;color:#fff;border-radius:8px;padding:3px 9px;font-size:12px}.art1 a{color:#fff}.strip.one{display:block}.ccard strong{margin-top:6px}.ccard .strip{height:150px}.ccard .art1 img,.ccard .scene svg,.mini .art1 img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.ccard:hover .art1 img,.ccard:hover .scene svg,.mini:hover .art1 img{transform:scale(1.05)}
+.art1{position:relative;overflow:hidden}.art1,.art1 img{display:block;width:100%;height:100%;object-fit:cover}.strip.one{display:block}.ccard strong{margin-top:6px}.ccard .strip{height:150px}.ccard .art1 img,.mini .art1 img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.ccard:hover .art1 img,.mini:hover .art1 img{transform:scale(1.05)}
 .mini{overflow:hidden;height:auto;padding:0 0 14px;gap:3px}.mini .art1{height:88px;margin-bottom:9px;overflow:hidden}.mini strong{margin:0}.mini strong,.mini>span:last-child{padding:0 14px}
 .pict{position:relative}.pict>.art1{height:150px;border-radius:18px;overflow:hidden;margin-bottom:-6px}.pict>.ico{position:absolute;left:12px;top:12px;background:#0e101573!important}
 @media(min-width:960px){.ccard .strip{height:205px}.mini .art1{height:116px}.pict{min-height:262px;padding-right:470px}.pict>.art1{position:absolute;right:0;top:0;width:430px;height:100%;margin:0}.pict>.ico{position:static;background:#ffffff2b!important}}
@@ -289,3 +289,4 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 /* City photos. The colour behind shows until they load. */
 .scene img,.photo img{display:block;width:100%;height:100%;object-fit:cover}.ph-paris{background:#c9a7b0}.ph-dubai{background:#b98a6a}.ph-singapore{background:#1c3f73}.ccard .scene img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.ccard:hover .scene img{transform:scale(1.05)}.scene{overflow:hidden}
 .pic.photo{position:relative;margin:0;padding:0;overflow:hidden;aspect-ratio:16/9;max-height:360px;width:100%}.photo figcaption{position:absolute;right:8px;bottom:8px;background:#0e1015b8;color:#fff;border-radius:8px;padding:3px 9px;font-size:12px}.photo a{color:#fff}
+@media(min-width:960px){.four .ccard .strip{height:242px}}.art1 img[src*="/safe."],.art1 img[src*="/walrus."]{object-position:50% 22%}

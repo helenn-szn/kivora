@@ -10,7 +10,7 @@ import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
-import { CourseArt } from "./CourseArt.tsx";
+import { Art } from "./CourseArt.tsx";
 import { Scene } from "./Picture.tsx";
 import { Sticker } from "./Badges.tsx";
 import { BADGES } from "@/lib/badges.ts";
@@ -76,8 +76,8 @@ const Preview = () => (
       <div className="pkcam"><div className="face chatty"><FishPic fish={KIVO} /></div><span className="tname">Kivo<small>Talking</small></span></div>
       <div className="pksay"><p className="his">So who can spend your coins?</p><p className="mine">Whoever has my key?</p><p className="his">Correct. I had an insult ready and everything.</p></div>
     </div>
-    <div className="pk2"><CourseArt id="zero" /><strong>Sui from zero</strong><small>First lesson free</small></div>
-    <div className="pk3"><CourseArt id="nft" /><strong>NFTs</strong><small>Owning things</small></div>
+    <div className="pk2"><Art name="zero" /><strong>Sui from zero</strong><small>First lesson free</small></div>
+    <div className="pk3"><Art name="nft" /><strong>NFTs</strong><small>Owning things</small></div>
     <div className="pk4">{[1, 3, 7].map((i) => <Sticker key={i} badge={BADGES[i]} on />)}</div>
   </div>
 );
@@ -245,7 +245,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
     <div className="cpage">
       <section className="ctop2 main">
         <div className={c.free ? "cin" : "cin pict"}>
-          {!c.free && <CourseArt id={c.id} credit />}
+          {!c.free && <Art name={c.id} />}
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{c.name}</h1>
           <p>{c.about}</p>
