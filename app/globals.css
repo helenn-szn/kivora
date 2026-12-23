@@ -203,3 +203,4 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .said{margin:0;padding:12px 14px;border-radius:12px;background:#ffffff24;color:#fff;font-size:15px}.wform .btn:disabled{opacity:.7}
 .acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid #0000001a;font-size:14px;overflow-wrap:anywhere}.acct .err{flex-basis:100%}
 .opts button.sent{outline:2px solid currentColor;outline-offset:-2px}
+.hero .inso{margin:0 0 14px}

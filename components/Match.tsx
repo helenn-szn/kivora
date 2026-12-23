@@ -67,7 +67,7 @@ export function ContestCard({ contests, onEnter, onBoard, onDrop }: CardProps) {
     <section className="hero main">
       <div className="hrow"><small className="live">Contest is live</small><span className="left">{minutesLeft(c.ends, now)} min left</span></div>
       <h2>${potOf(c)} in prizes. Free to enter.</h2>
-      <p>{c.players ? `${c.players} ${c.players === 1 ? "player" : "players"} in so far` : "Nobody's in yet. Be first."}</p>
+      <p className="inso">{c.players ? `${c.players} ${c.players === 1 ? "player" : "players"} in so far` : "Nobody's in yet. Be first."}</p>
       <ol className="prizes">{c.prizes.map((n, i) => <li key={n}><span>{PLACES[i]}</span><b>${n}</b></li>)}</ol>
       <div className="cta">{c.mine || c.open ? <button className="btn light" onClick={act as () => void}>{text as string}</button> : <p>It&apos;s about to close, so nobody new can enter.</p>}</div>
     </section>
