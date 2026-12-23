@@ -118,7 +118,7 @@ function Level({ stage, progress: p, onLesson, onBattle, onCall }: OutlineProps 
                 <span className={done ? "num ok" : p.next === l.id ? "num on" : "num"}>{done ? <Icon name="tick" color="#157a3e" /> : can ? i + 1 : <Icon name="lock" color="#7b83a0" />}</span>
                 <span><strong>{l.title}</strong><small>{l.goal}</small>{p.free === l.id && <em className="free">Free preview</em>}<small className="meta">{minutesFor(l, p.know)} min, {l.quiz.length} quiz questions</small></span>
               </button>
-              {can && <button className="phone" aria-label={`Call Kivo about ${l.title}`} onClick={() => onCall(stage, l)}><Icon name="phone" /></button>}
+              {can && <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => onCall(stage, l)}><Icon name="mic" /></button>}
             </li>
           );
         })}

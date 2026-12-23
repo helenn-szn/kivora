@@ -4,7 +4,9 @@ import { pagesFor, type Idea, type Know, type Lesson, type PictureName } from "@
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { oneOf } from "@/lib/game.ts";
 import { AGAIN, RIGHT, WRONG } from "@/lib/roasts.ts";
-import { FishPic } from "./bits.tsx";
+import type { Save } from "@/lib/save.ts";
+import { Ask } from "./Ask.tsx";
+import { FishPic, Icon } from "./bits.tsx";
 import { Code, ExerciseView } from "./Exercises.tsx";
 import { Picture } from "./Picture.tsx";
 
@@ -13,6 +15,8 @@ type Props = {
   know: Know;
   level: number;
   play: (...notes: number[]) => void;
+  /** Who is asking, for Kivo's AI. */
+  save: Save;
   onLeave: () => void;
   /** Questions in this lesson they got wrong before, and a way to report a new one. */
   before: number[];
@@ -21,7 +25,7 @@ type Props = {
 };
 
 /** Small ideas first, then the quiz. A question you miss comes back at the end. */
-export function LessonView({ lesson, know, level, play, before, onMiss, onLeave, onDone }: Props) {
+export function LessonView({ lesson, know, level, play, before, onMiss, save, onLeave, onDone }: Props) {
   // As it was when the lesson started, so a question missed twice today isn't "last time".
   const [old] = useState(before);
   const pages = pagesFor(lesson, know);
@@ -33,6 +37,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onLeave,
   const [reply, setReply] = useState<{ right: boolean; line: string } | null>(null);
   const [slip, setSlip] = useState("");
   const [leaving, setLeaving] = useState(false);
+  const [asking, setAsking] = useState(false);
   const top = useRef<HTMLHeadingElement>(null);
   const next = useRef<HTMLButtonElement>(null);
 
@@ -76,6 +81,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onLeave,
   const mood: Mood = reply ? (reply.right ? "smug" : "shout") : slip ? "shout" : "flat";
   return (
     <section className="lesson">
+      {asking && <Ask save={save} here={{ l: lesson.id, p: step, q: ex && !reply ? queue[at - 1] : undefined }} onLeave={() => setAsking(false)} />}
       <div className="ltop">
         <button className="ico" aria-label="Leave the lesson" onClick={() => (step ? setLeaving(true) : onLeave())}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></svg>
@@ -83,6 +89,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onLeave,
         <div className="prog" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.min(step, ideas) + cleared}>
           <i style={{ width: `${((Math.min(step, ideas) + cleared) / total) * 100}%` }} />
         </div>
+        <button className="handup" onClick={() => setAsking(true)}><Icon name="hand" />Ask</button>
       </div>
       {leaving && (
         <div className="card leave" role="alertdialog" aria-label="Leave the lesson?">
@@ -142,7 +149,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onLeave,
   );
 }
 
-/** One page of teaching: a picture or code, then the idea. Lessons and calls both use it. */
+/** One page of teaching: a picture or code, then the idea. Lessons and live classes both use it. */
 export const IdeaView = ({ idea, picture, heading }: { idea: Idea; picture: PictureName; heading?: Ref<HTMLHeadingElement> }) => (
   <>
     {!idea.code && <Picture name={picture} />}

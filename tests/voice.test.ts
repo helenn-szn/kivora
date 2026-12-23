@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LESSONS } from "../lib/course.ts";
+import { STAGES } from "../lib/questions.ts";
 import { fixStars } from "../lib/save.ts";
 import { matchAnswer, sentences, speakable } from "../lib/voice.ts";
 
@@ -33,6 +34,6 @@ test("speech is split into sentences without breaking prices, and Sui is said pr
 });
 
 test("old five-level progress keeps its boss star", () => {
-  assert.deepEqual(fixStars([3, 2, 1, 1, 2]), [3, 2, 1, 1, 0, 2, 0, 0, 0]);
-  assert.deepEqual(fixStars([1, 0, 0, 0, 0, 0, 0, 0]), [1, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(fixStars([3, 2, 1, 1, 2]), STAGES.map((_, i) => [3, 2, 1, 1, 0, 2, 0, 0, 0][i] ?? 0));
+  assert.deepEqual(fixStars([1, 0, 0, 0, 0, 0, 0, 0]), STAGES.map((_, i) => [1, 0, 0, 0, 0, 0, 0, 0, 0][i] ?? 0));
 });

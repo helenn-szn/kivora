@@ -15,7 +15,7 @@ import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
 import { Avatar, FishPic, Icon, Stars, type Player } from "./bits.tsx";
 import { Ask } from "./Ask.tsx";
-import { Call } from "./Call.tsx";
+import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
@@ -171,7 +171,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     if (dealFor(save, c) !== "none" || lesson?.id === freeLesson(c, save.know).id) then();
     else setView({ at: "commit", course: c });
   };
-  /** Goes on with this level: its next lesson, or its battle. A call leads to another call. */
+  /** Goes on with this level: its next lesson, or its battle. A live class leads to another one. */
   const goOn = (stage: number, call = false) => {
     const l = nextIn(stage);
     paid(stage, () => (l ? learn(stage, l, call) : dive(stage)), l);
@@ -390,10 +390,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         )}
         {view.at === "board" && (contests?.last ? <ContestBoard save={save} last={contests.last} onBack={() => setView({ at: "map" })} /> : <div className="home"><p className="mute center" role="status">Loading the board…</p><button className="btn" onClick={() => setView({ at: "map" })}>Back</button></div>)}
         {view.at === "lesson" && view.call && (
-          <Call onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
+          <LiveClass save={save} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
         {view.at === "lesson" && !view.call && (
-          <LessonView before={save.missed.filter((m) => m.l === view.lesson.id).map((m) => m.q)} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
+          <LessonView save={save} before={save.missed.filter((m) => m.l === view.lesson.id).map((m) => m.q)} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
         )}
         {view.at === "learned" && (
           <section className="mid res">
@@ -405,7 +405,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
                 <div><b>+{view.xp}</b>XP</div>
                 <div><b>{lessonsAt(view.stage, save.know).filter((l) => save.lessons.includes(l.id)).length}/{lessonsAt(view.stage, save.know).length}</b>lessons in {STAGES[view.stage].name}</div>
               </div>
-              <button className="btn" onClick={() => goOn(view.stage, view.call)}>{dealFor(save, courseOf(view.stage)) === "none" ? "Unlock the course" : nextIn(view.stage) ? `Next${view.call ? " call" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
+              <button className="btn" onClick={() => goOn(view.stage, view.call)}>{dealFor(save, courseOf(view.stage)) === "none" ? "Unlock the course" : nextIn(view.stage) ? `Next${view.call ? " class" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
               <button className="btn alt" onClick={backTo(view.stage)}>Back to the course</button>
             </div>
           </section>

@@ -6,18 +6,21 @@ export type Course = { id: string; name: string; about: string; tag: string; sta
 
 export const COURSES: Course[] = [
   { id: "zero", name: "Sui from zero", about: "What Sui is, how it works, and how to use a wallet without losing it.", tag: "The basics", stages: [0, 1], look: "k1" },
+  { id: "safe", name: "Stay safe", about: "Spot scams, read what you sign, and learn from a real robbery.", tag: "Everyone needs this", stages: [9], look: "k6" },
   { id: "walrus", name: "Walrus", about: "Where big files go, what storing them costs, and who can see them.", tag: "Storage", stages: [2], look: "k2" },
   { id: "seal", name: "Seal", about: "Lock a file so only the right people can open it.", tag: "Secrets", stages: [3], look: "k4" },
   { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Kivo waits at the end.", tag: "Using Sui", stages: [4, 5], look: "k3" },
+  { id: "nft", name: "NFTs", about: "What you really own, how shops work, and things you can't sell.", tag: "Owning things", stages: [10], look: "k7" },
+  { id: "agents", name: "AI agents", about: "Give an AI a job and a budget, without giving it everything.", tag: "New", stages: [11], look: "k8" },
   { id: "move", name: "Write Sui code", about: "Read real code, fix it, and publish it safely.", tag: "For builders", stages: [6, 7], look: "k1" },
   { id: "camp", name: "Sui Basecamp", about: "Every one so far: what was promised, and what came true.", tag: "Free course", stages: [8], look: "k5", free: true },
 ];
 
 /** What to take, and in what order, for how much they know. */
 const PATHS: Record<Know, string[]> = {
-  new: ["zero", "walrus", "seal", "money"],
-  some: ["zero", "money", "walrus", "seal"],
-  pro: ["move", "seal", "walrus", "money"],
+  new: ["zero", "safe", "walrus", "seal"],
+  some: ["zero", "money", "nft", "agents"],
+  pro: ["move", "seal", "walrus", "agents"],
 };
 export const pathFor = (know: Know): Course[] => PATHS[know].map((id) => COURSES.find((c) => c.id === id)!);
 /** Everything that isn't on their path. */

@@ -1,9 +1,12 @@
 // The course. Each lesson teaches a few ideas, then quizzes them.
 // Every lesson links to the official guide its facts came from.
+import { AGENTS } from "./lessons/agents.ts";
 import { CAMP } from "./lessons/camp.ts";
 import { APPS } from "./lessons/apps.ts";
 import { DEEP } from "./lessons/deep.ts";
 import { MOVE } from "./lessons/move.ts";
+import { NFT } from "./lessons/nft.ts";
+import { SAFE } from "./lessons/safe.ts";
 import { SEAL } from "./lessons/seal.ts";
 import { SHIP } from "./lessons/ship.ts";
 import { SUI } from "./lessons/sui.ts";
@@ -50,7 +53,7 @@ export type Lesson = {
 };
 
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
-export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP];
+export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS];
 
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */
 export type Know = "new" | "some" | "pro";

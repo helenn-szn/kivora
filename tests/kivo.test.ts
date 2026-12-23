@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { POST } from "../app/api/kivo/route.ts";
+import { LESSONS } from "../lib/course.ts";
 import { brief, factsFor, readAsk, tidy } from "../lib/kivo.ts";
 import { load, miss } from "../lib/save.ts";
 
@@ -19,6 +20,17 @@ test("Kivo is told what they got wrong, and what the lessons say", () => {
   assert.ok(factsFor("How does Walrus keep my file safe?").some((f) => /Walrus/.test(f)));
   assert.deepEqual(factsFor("zzz"), []);
   assert.ok(b.length < 6000, `${b.length}`);
+});
+
+test("in class he knows the lesson and the page, and won't give away a quiz answer", () => {
+  const b = brief(readAsk(ask({ turns: [{ me: true, text: "why?" }], here: { l: "safe-hack", p: 1 } }))!);
+  assert.match(b, /When an app gets robbed/);
+  assert.match(b, /part called "The network wasn't broken"/);
+  const quiz = brief(readAsk(ask({ here: { l: "safe-hack", p: 9, q: 0 } }))!);
+  assert.match(quiz, /What went wrong at Cetus\?/);
+  assert.match(quiz, /Never give or confirm the answer/);
+  assert.equal(readAsk(ask({ here: { l: "nope", p: 0 } }))!.here, undefined);
+  for (const l of LESSONS) assert.ok(brief(readAsk(ask({ here: { l: l.id, p: 0 }, know: "pro" }))!).length < 9000, l.id);
 });
 
 test("answers are fit to be read out loud", () => {

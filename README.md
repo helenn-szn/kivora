@@ -2,7 +2,7 @@
 
 **Learn Sui. Get roasted. Beat your friends.**
 
-Kivora is a full course on Sui, Walrus and Seal, taught in plain language by Kivo, a rude pufferfish. Read a lesson, or call Kivo and let him teach you out loud. Then he quizzes you, and yells when you're wrong.
+Kivora is a full course on Sui, Walrus and Seal, taught in plain language by Kivo, a rude pufferfish. Read a lesson, or join his live class and let him teach you out loud. Then he quizzes you, and yells when you're wrong.
 
 Built for CLAY Hackathon III.
 
@@ -10,16 +10,17 @@ Built for CLAY Hackathon III.
 
 - **The main course:** 19 lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
 - **Write Sui code:** 8 lessons on reading, fixing, testing and publishing Move, Sui's coding language
+- **Nine courses:** the basics, staying safe, Walrus, Seal, money, NFTs, AI agents, Move code and Sui Basecamp
 - **Sui Basecamp:** a free course with one lesson for each year: Paris 2024, Dubai 2025 and Singapore 2026
 - **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
-- **Three skill levels:** new, some crypto, or builder. They change which lessons and pages you get
+- **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Surprise contests:** they drop at random for one hour, free to enter, with test-dollar prizes for the top three. A podium under Battle shows the week's winners. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`), so the app never holds an answer
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
 - **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
-- **Calls with Kivo:** he teaches the lesson out loud with captions, then asks questions. Answer by speaking or tapping
+- **Live class:** Kivo teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
 - **Battles:** a timed battle ends each level, with a boss fight in the final
 - **Battle links:** finish five questions, share the link on X, and your friend gets the same five. The podium shows friends you've really battled
 - Nine badges, stars, XP, ranks and a daily streak
@@ -29,7 +30,6 @@ Every lesson links to the official guide its facts came from. The working Move e
 
 ## What comes next
 
-- [ ] Kivo's live AI: calls where you can ask him anything, and roasts that remember your mistakes
 - [ ] Sign in with Google through zkLogin
 - [ ] A commitment deposit on Sui Testnet that you get back when you finish
 - [ ] Battle results and a certificate on Sui
@@ -64,16 +64,16 @@ A link carries the five questions, the player's name, their fish and their score
 
 The answers are checked in the player's browser first, so someone technical could still find them. That is fine between friends, and it will move to the server before the shared leaderboard arrives.
 
-## How calls work
+## How the live class works
 
-Kivo speaks with the voice built into the player's phone or browser, so calls cost nothing to run. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
+Kivo speaks with the voice built into the player's phone or browser, so classes cost nothing to run. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
 
 ## Where things are
 
 | Folder | What's inside |
 |---|---|
 | `lib/lessons/` | The lessons and their quizzes, one file per level |
-| `lib/voice.ts`, `components/Call.tsx` | Calls: Kivo's voice, and understanding spoken answers |
+| `lib/voice.ts`, `components/LiveClass.tsx` | Live classes: Kivo's voice, and understanding spoken answers |
 | `lib/badges.ts` | Badges and how to earn them |
 | `lib/questions.ts` | Battle questions, roasts and levels |
 | `lib/roasts.ts` | Kivo's other lines |

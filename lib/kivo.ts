@@ -1,11 +1,13 @@
 // What Kivo's live AI is told before it answers. Only the server uses this.
-import { KNOW, LESSONS, type Know } from "./course.ts";
+import { KNOW, LESSONS, pagesFor, type Know } from "./course.ts";
 import { COURSES } from "./courses.ts";
 
 export type Turn = { me: boolean; text: string };
 /** A quiz question the player got wrong: which lesson, and which question in it. */
 export type Miss = { l: string; q: number };
-export type Ask = { turns: Turn[]; missed: Miss[]; know: Know; level: number; name: string };
+/** Where the class is: the lesson, the page he's on, and the quiz question if one is open. */
+export type Here = { l: string; p: number; q?: number };
+export type Ask = { turns: Turn[]; missed: Miss[]; know: Know; level: number; name: string; here?: Here };
 
 const COMMON = new Set("a an and are as at be but by can did do does for from get give go has have how i if in is it its just like make me my no not of on or so some sui tell than that the their them then there they this to up us use was we what when where which who why will with would you your explain mean means kivo please about".split(" "));
 const wordsIn = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9$&]+/g)?.map((w) => (w.length > 4 ? w.replace(/s$/, "") : w)).filter((w) => !COMMON.has(w)) ?? []);
@@ -40,13 +42,29 @@ export function readAsk(input: unknown): Ask | null {
   if (!turns.every((t) => t && typeof t.me === "boolean" && typeof t.text === "string" && t.text.trim() && t.text.length <= 700)) return null;
   if (!turns[turns.length - 1].me || turns[turns.length - 1].text.length > 400) return null;
   const missed = (Array.isArray(x.missed) ? x.missed : []).slice(0, 12).filter((m) => LESSONS.find((l) => l.id === m?.l)?.quiz[m.q]);
+  const lesson = LESSONS.find((l) => l.id === x.here?.l);
+  const here = lesson && { l: lesson.id, p: Number(x.here!.p) || 0, q: lesson.quiz[x.here!.q!] ? x.here!.q : undefined };
   return {
     turns,
     missed,
+    here,
     know: KNOW.some((k) => k.id === x.know) ? x.know! : "new",
     level: [0, 1, 2].includes(x.level!) ? x.level! : 0,
     name: typeof x.name === "string" ? x.name.replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 14) : "",
   };
+}
+
+/** What he's teaching this minute, so "why?" and "what does that mean?" make sense. */
+function inClass(h: Here, know: Know): string {
+  const l = LESSONS.find((x) => x.id === h.l)!;
+  const pages = pagesFor(l, know);
+  const on = pages[h.p];
+  const quiz = h.q === undefined ? null : l.quiz[h.q];
+  return `You're teaching a live class right now, and the student has raised a hand. The lesson is "${l.title}".
+The whole lesson:
+${pages.map((i) => `- ${i.title}: ${i.text}${i.example ? ` ${i.example}` : ""}`).join("\n")}
+${quiz ? `You've just asked them this quiz question: "${quiz.ask}". Give a hint that helps them think. Never give or confirm the answer, even if they beg.` : on ? `You were on the part called "${on.title}". If their question is short or vague, it's about that.` : ""}
+After your answer you'll carry on with the lesson, so don't start a new topic or say goodbye.`;
 }
 
 export function brief(a: Ask): string {
@@ -55,12 +73,15 @@ export function brief(a: Ask): string {
     return `- "${l.quiz[m.q].ask}" (lesson: ${l.title}). Why: ${l.quiz[m.q].why}`;
   });
   const recent = a.turns.filter((t) => t.me).slice(-2).map((t) => t.text).join(" ");
-  const facts = factsFor(recent);
+  const facts = factsFor(recent, a.here ? 2 : 4);
+  const now = a.here && inClass(a.here, a.know);
   return `You are Kivo, a small, grumpy yellow pufferfish who teaches people about the Sui blockchain in an app called Kivora. You're a brilliant teacher with no patience.
 
 How rude: ${RUDE[a.level]}
 The student${a.name ? `, ${a.name},` : ""} is ${DEPTH[a.know]}
 
+${now ? `${now}
+` : ""}
 Rules:
 - Your words are read out loud. Use 2 to 4 short sentences, in plain text. No lists, markdown, emoji, stage directions or links.
 - Always answer the question properly. The joke comes second, and never replaces the answer.

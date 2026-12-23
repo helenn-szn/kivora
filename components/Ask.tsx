@@ -2,26 +2,19 @@
 import { useEffect, useRef, useState } from "react";
 import { askKivo } from "@/lib/account.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
-import type { Turn } from "@/lib/kivo.ts";
+import type { Here, Turn } from "@/lib/kivo.ts";
+import { NO_ANSWER } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { canListen, listen, sayOne, sentences } from "@/lib/voice.ts";
 import { FishPic, Icon } from "./bits.tsx";
 
 const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "What the hell do you want to know now?"];
-const SORRY: Record<string, string> = {
-  off: "Kivo's live brain isn't switched on yet. His lessons still work.",
-  enough: "That's 20 questions today. Even I need a nap. Come back tomorrow.",
-  busy: "Too many people are shouting at Kivo right now. Try again in a minute, or tomorrow if he's still busy.",
-  login: "Your login ran out. Log in again and ask.",
-  bad: "That one's too long. Make it shorter.",
-  down: "Kivo didn't answer. Check your internet and try again.",
-};
+type About = Pick<Save, "missed" | "know" | "level" | "name" | "voice">;
+type Props = { save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void };
 
-type Props = { save: Save; onLeave: () => void };
-
-/** A live call with Kivo's AI: ask anything about Sui, by typing or out loud. */
-export function Ask({ save, onLeave }: Props) {
-  const starters = [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "Explain gas fees with food", "Why would anyone use Sui?"].slice(0, 3);
+/** A chat with Kivo's AI: ask anything about the courses, by typing or out loud. */
+export function Ask({ save, here, onLeave }: Props) {
+  const starters = here ? ["Explain that more simply", "Give me an everyday example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "Explain gas fees with food", "Why would anyone use Sui?"].slice(0, 3);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,13 +66,13 @@ export function Ask({ save, onLeave }: Props) {
     setText("");
     setProblem("");
     setBusy(true);
-    const r = await askKivo({ turns: next.slice(-7), missed: save.missed, know: save.know, level: save.level, name: save.name });
+    const r = await askKivo({ turns: next.slice(-7), missed: save.missed, know: save.know, level: save.level, name: save.name, here });
     setBusy(false);
     if ("problem" in r) {
       // Put the question back, so nothing they typed is lost.
       setTurns(turns);
       setText(said);
-      return setProblem(SORRY[r.problem] ?? SORRY.down);
+      return setProblem(NO_ANSWER[r.problem] ?? NO_ANSWER.down);
     }
     setTurns([...next, { me: false, text: r.said }]);
     setLeft(r.left);
@@ -112,9 +105,9 @@ export function Ask({ save, onLeave }: Props) {
 
   const mood: Mood = busy ? "flat" : talking && save.level === 2 ? "shout" : turns.length ? "smug" : "flat";
   return (
-    <section className="asking" aria-label="Ask Kivo">
+    <section className={`asking ${here ? "over" : ""}`} aria-label="Ask Kivo">
       <header>
-        <button className="ico" aria-label="Hang up" onClick={onLeave}><Icon name="left" /></button>
+        <button className="ico" aria-label={here ? "Back to the lesson" : "Back"} onClick={onLeave}><Icon name="left" /></button>
         <div className={`face ${talking ? "chatty" : ""}`}><FishPic fish={KIVO} mood={mood} /></div>
         <div><h1>Kivo</h1><span>{busy ? "Thinking…" : ear === "on" ? "Listening…" : talking ? "Talking" : "Live"}</span></div>
         <button className="ico" aria-pressed={silent} aria-label={silent ? "Turn his voice on" : "Turn his voice off"} onClick={() => { if (!silent) hush.current(); setSilent(!silent); }}><Icon name={silent ? "soundOff" : "soundOn"} /></button>

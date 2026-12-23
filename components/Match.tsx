@@ -81,7 +81,7 @@ export function ContestLine({ live: c, onOpen }: { live?: Live | null; onOpen: (
   if (!c || now >= c.ends) return null;
   return (
     <button className={`card playnow ${!c.mine ? "on" : ""}`} onClick={onOpen}>
-      <span><strong>{c.mine ? "You're in the contest" : `Live contest: $${potOf(c)} in prizes`}</strong><small>{c.mine ? `Results in ${minutesLeft(c.ends, now)} min` : `Free to enter. ${minutesLeft(c.ends, now)} min left`}</small></span>
+      <span><strong>{c.mine ? "You're in the contest" : "A contest is live"}</strong><small>{c.mine ? `Results in ${minutesLeft(c.ends, now)} min` : `Free to enter. ${minutesLeft(c.ends, now)} min left`}</small></span>
       <Icon name="right" />
     </button>
   );

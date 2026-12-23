@@ -8,7 +8,7 @@ const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(site ? `https://${site}` : "http://localhost:3000"),
   title: "Kivora: learn Sui, get roasted, beat your friends",
-  description: "A full Sui course taught by a rude pufferfish. Read it, or call him and let him yell.",
+  description: "A full Sui course taught by a rude pufferfish. Read it, or join his live class and let him yell.",
   twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#f4f5f7" };

@@ -65,11 +65,11 @@ export const WRONG: string[][] = [
 // For a question they also got wrong some other day.
 export const AGAIN = ["You got this one wrong last time too. I remember everything.", "This one AGAIN? I had it framed the first time.", "The same damn question beat you TWICE? It's one sentence!"];
 
-// Lines for calls. YELL is shouted out loud, so keep it short and punchy.
-export const CALL_HELLO: string[][] = [
-  ["Kivo speaking. Oh. It's you. Sit down, class has started.", "Hello? Yes, this is your teacher. Try to keep up."],
+// Lines for live classes. YELL is shouted out loud, so keep it short and punchy.
+export const CLASS_HELLO: string[][] = [
+  ["Oh. It's you. Sit down, class has started.", "Right. I'm your teacher. Try to keep up."],
   ["What. I was napping. Fine, get a pen.", "You again. Good. I have opinions about your last answers."],
-  ["What the hell do you want? Oh, a lesson. Fine. Sit your ass down.", "This better be good. I left a perfectly good nap for this."],
+  ["What the hell do you want? Oh, it's class. Fine. Sit your ass down.", "This better be good. I left a perfectly good nap for this."],
 ];
 export const YELL: string[][] = [
   ["No! No, no, no! That is wrong!", "Wrong! Were you even listening to me?", "Oh, come on! I just told you this!", "Stop! Stop talking! That's not it!"],
@@ -91,3 +91,16 @@ export const QUIZ_TIME: string[][] = [
   ["Right, pens down. Quiz time. Answer out loud, if you dare."],
   ["Lesson's over. Now prove you weren't scrolling, damn it. Answer out loud."],
 ];
+/** After a page, when the player is talking to him. */
+export const ANY_QUESTIONS = ["Any questions?", "Questions? Make them good.", "Questions? Speak up, damn it."];
+/** Going back to the lesson after a question. */
+export const BACK_TO_IT = ["Right. Where was I.", "Anyway. Back to me.", "Where the hell was I? Right."];
+/** When his live AI can't answer. */
+export const NO_ANSWER: Record<string, string> = {
+  off: "I can't answer questions yet, because my live brain isn't switched on. The class still works.",
+  enough: "That's 20 questions today. Even I need a nap. Ask me again tomorrow.",
+  busy: "Too many people are shouting at me right now. Try again in a minute, or tomorrow if I'm still busy.",
+  login: "Your login ran out. Log in again and ask me.",
+  bad: "That one's too long. Make it shorter.",
+  down: "I couldn't hear that properly. Check your internet and ask again.",
+};

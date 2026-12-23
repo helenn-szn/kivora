@@ -258,7 +258,7 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
                 <span>{l.goal}</span>
                 <small>{minutesFor(l, save.know)} min, {l.quiz.length} quiz questions</small>
               </button>
-              <button className="phone" aria-label={`Call Kivo about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="phone" /></button>
+              <button className="phone" aria-label={`Join a live class about ${l.title}`} onClick={() => outline.onCall(stage, l)}><Icon name="mic" /></button>
             </div>
           );
         })}

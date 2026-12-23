@@ -1,5 +1,5 @@
 "use client";
-import { COURSES, DAYS, STAKE, atStake, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
+import { COURSES, DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
 import type { Contests } from "@/lib/contest.ts";
 import { KNOW } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
@@ -22,7 +22,7 @@ type Props = {
   brokenLink?: boolean;
   /** Opens a course page. */
   onCourse: (c: Course) => void;
-  /** Carries on with a course, by reading or on a call. */
+  /** Carries on with a course, by reading or in a live class. */
   onGo: (c: Course, call: boolean) => void;
   onCommit: (c: Course) => void;
   onWallet: () => void;
@@ -51,7 +51,7 @@ export function Home(p: Props) {
       <header className="head">
         <h1>{TITLES[tab] || `Hi, ${save.name.trim() || "you"}`}</h1>
         <span className="streak"><Icon name="flame" color="#f0541e" />{streak}<span className="sr"> days in a row</span></span>
-        <button className="cash" aria-label={`Wallet, $${save.wallet}`} onClick={p.onWallet}>${save.wallet}</button>
+        <button className="cash" aria-label="Wallet" onClick={p.onWallet}><Icon name="wallet" /></button>
         <button className="mebtn" aria-label="Edit your player" onClick={p.onPlayer}><Avatar player={save} /></button>
       </header>
 
@@ -118,7 +118,7 @@ export function Home(p: Props) {
 }
 
 /** The first page after signing in: carry on, what's at stake, and what's new. */
-function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet, onAsk, contests }: Props) {
+function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, contests }: Props) {
   const c = nextCourse(save);
   const place = c && placeIn(save, c);
   const deal = c && dealFor(save, c);
@@ -130,7 +130,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
   const says = brokenLink
     ? "That battle link is broken. Or somebody tried to cheat. I respect it."
     : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : save.xp ? "Oh. You again. Good. Sit." : "First lesson's on me. Don't make it weird.";
-  const other = <button className="btn ghosty" aria-label={call ? "Read it instead" : "Call Kivo instead"} onClick={() => c && onGo(c, !call)}><Icon name={call ? "book" : "phone"} />{call ? "Read" : "Call"}</button>;
+  const other = <button className="btn ghosty" aria-label={call ? "Read it instead" : "Join a live class instead"} onClick={() => c && onGo(c, !call)}><Icon name={call ? "book" : "mic"} />{call ? "Read" : "Live class"}</button>;
   return (
     <>
       <div className="cols">
@@ -147,7 +147,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
               <div className="cta"><button className="btn light" onClick={() => onCommit(c)}>Unlock the course</button></div>
             ) : (
               <div className="cta">
-                <button className="btn light" onClick={() => onGo(c, call)}><Icon name={call && place.lesson ? "phone" : "play"} />{!place.lesson ? "Start the battle" : deal === "none" ? "Try it free" : call ? "Take the call" : "Read lesson"}</button>
+                <button className="btn light" onClick={() => onGo(c, call)}><Icon name={call && place.lesson ? "mic" : "play"} />{!place.lesson ? "Start the battle" : deal === "none" ? (call ? "Join free class" : "Try it free") : call ? "Join class" : "Read lesson"}</button>
                 {place.lesson && other}
               </div>
             )}
@@ -157,11 +157,11 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet,
       <section className="note">
         <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
         <p>{says}</p>
-        <button className="askbtn" onClick={onAsk}><Icon name="phone" />Ask Kivo</button>
+        <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Kivo</button>
       </section>
       <section className="tiles">
-        <button className="money" onClick={onWallet}><b>${save.wallet}</b>in your wallet</button>
-        <div><b>${atStake(save)}</b>to win back</div>
+        <div><b>{save.lessons.length}</b>{save.lessons.length === 1 ? "lesson done" : "lessons done"}</div>
+        <div><b>{Object.keys(save.badges).length}</b>{Object.keys(save.badges).length === 1 ? "badge" : "badges"}</div>
         <div><b>{save.xp}</b>XP</div>
       </section>
       </div>

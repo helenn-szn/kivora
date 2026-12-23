@@ -43,7 +43,7 @@ export function Modes({ mode, onMode }: { mode: "read" | "call"; onMode: (m: "re
   return (
     <fieldset className="modes">
       <legend className="f">How do you want your lessons?</legend>
-      {([["read", "book", "Read", "Short pages, at your own speed"], ["call", "phone", "Call", "Kivo teaches out loud and yells"]] as const).map(([id, icon, name, about]) => (
+      {([["read", "book", "Read", "Short pages, at your own speed"], ["call", "mic", "Live class", "Kivo teaches out loud. Raise your hand any time"]] as const).map(([id, icon, name, about]) => (
         <button key={id} type="button" aria-pressed={mode === id} onClick={() => onMode(id)}><Icon name={icon} /><strong>{name}</strong><small>{about}</small></button>
       ))}
     </fieldset>
