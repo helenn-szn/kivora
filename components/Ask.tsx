@@ -130,7 +130,7 @@ export function Ask({ save, here, onLeave, onMemory }: Props) {
             <button aria-label="Send" disabled={busy || !text.trim()}><Icon name="right" /></button>
           )}
         </form>
-        <p>{left !== null && left <= 5 ? `${left} questions left today. ` : ""}Kivo is an AI and can be wrong. Your questions go to Groq, who run it. Never share a password or recovery phrase.</p>
+        <p>{left !== null && left <= 5 ? `${left} questions left today. ` : ""}Kivo is an AI and can be wrong. Your questions, and a few related older ones, go to Groq, who run it. Never share a password or recovery phrase.</p>
       </footer>
     </section>
   );

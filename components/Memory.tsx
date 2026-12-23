@@ -29,6 +29,7 @@ export default function Memory(p: Props) {
       <div className="home">
         <DAppKitProvider dAppKit={kit}><Lock {...p} mind={mind} onChange={() => setMind(memoryOf(p.player))} /></DAppKitProvider>
         <div className="ohead"><h2>{notes.length ? `${notes.length} ${notes.length === 1 ? "thing" : "things"} on this device` : "Nothing yet"}</h2></div>
+        <p className="mute">When you ask something, it goes to Groq with a few related things from here, because they run his AI.</p>
         {!notes.length && <p className="mute">{behind(mind, p.locked) ? "Your memory is locked. Open it with your wallet to see it here." : "Ask Kivo something and it'll show up here."}</p>}
         {!!notes.length && (
           <section className="card notes">
@@ -130,7 +131,7 @@ function Lock({ player, locked, mind, onLocked, onChange }: Props & { mind: Mind
         {wrong && <p className="err" role="alert">This memory belongs to {shortAddress(locked!.address)}, and you&apos;ve connected {shortAddress(account.address)}.</p>}
         {problem && <p className="err" role="alert">{problem}</p>}
         <p className="mute small">
-          {on && !closed ? `Saved ${when(locked!.at)}, and kept until ${when(locked!.at + KEPT_DAYS * DAY)}. It saves again after you ask him something.` : closed ? "Opening it asks for a signature. It's free and moves nothing." : "Your questions still go to Groq when you ask them, because they run his AI. This is Testnet, so don't treat it as your only copy of anything."}
+          {on && !closed ? `Saved ${when(locked!.at)}, and kept until ${when(locked!.at + KEPT_DAYS * DAY)}. It saves again after you ask him something.` : closed ? "Opening it asks for a signature. It's free and moves nothing." : "This is Testnet, so don't treat it as your only copy of anything."}
         </p>
       </div>
     </section>
