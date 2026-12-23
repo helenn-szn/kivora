@@ -6,6 +6,7 @@ import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
+import { didTask, type Task } from "@/lib/tasks.ts";
 import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
@@ -29,6 +30,8 @@ import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
+const Doing = dynamic(() => import("./Doing.tsx"), { ssr: false, loading: () => <div className="home"><p className="mute center" role="status">Getting it ready…</p></div> });
+const NftPick = dynamic(() => import("./NftPick.tsx"), { ssr: false, loading: () => <p className="mute">Loading your NFTs…</p> });
 const Memory = dynamic(() => import("./Memory.tsx"), { ssr: false, loading: () => <div className="home"><p className="mute center" role="status">Opening his memory…</p></div> });
 const NO_CERTIFICATE: Record<string, string> = {
   login: "Your login ran out. Log in again, then come back for it.",
@@ -51,6 +54,7 @@ type View =
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
   | { at: "memory"; back: View }
+  | { at: "task"; task: Task }
   | { at: "invite"; rival: Challenge }
   | { at: "battle"; run: Run }
   | { at: "result"; run: Run; answers: Answer[]; rankUp: string; line: string };
@@ -296,18 +300,19 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     wakeVoice();
     setView({ at: "ask" });
   };
-  const setPlayer = (p: Player) => update({ ...save, ...p });
+  // Choosing a photo or a fish puts the NFT away.
+  const setPlayer = (p: Player) => update({ ...save, ...p, nft: null });
 
   // Lessons, calls, battles and one-question pages get the whole screen.
   const known = user || (user === undefined && save.owner);
-  const framed = known && save.ready && ["map", "course", "wallet", "board", "player", "memory"].includes(view.at);
+  const framed = known && save.ready && ["map", "course", "wallet", "board", "player", "memory", "task"].includes(view.at);
   return (
     <div className={framed ? "frame" : undefined}>
       {framed && (
         <Side
           save={save}
           at={view.at}
-          tab={view.at === "map" ? tab : view.at === "course" ? "courses" : view.at === "board" ? "battle" : undefined}
+          tab={view.at === "map" ? tab : view.at === "course" || view.at === "task" ? "courses" : view.at === "board" ? "battle" : undefined}
           onTab={(t) => {
             setTab(t);
             setView({ at: "map" });
@@ -381,6 +386,8 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
               onLesson: (stage, l) => paid(stage, () => learn(stage, l), l),
               onBattle: (stage) => paid(stage, () => dive(stage)),
               onCall: (stage, l) => paid(stage, () => learn(stage, l, true), l),
+              onTask: (task) => paid(task.stage, () => setView({ at: "task", task })),
+              did: save.did,
             }}
             onBack={() => setView({ at: "map" })}
             onCommit={() => setView({ at: "commit", course: view.course })}
@@ -388,6 +395,9 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onGo={() => go(view.course, save.mode === "call")}
             onClaim={(to) => claim(view.course, to)}
           />
+        )}
+        {view.at === "task" && (
+          <Doing task={view.task} proof={save.did[view.task.id]} onBack={backTo(view.task.stage)} onDone={(proof) => { update(didTask(last.current!, view.task.id, proof)); play(523, 659, 784, 1047); }} />
         )}
         {view.at === "commit" && (
           <Commit
@@ -460,7 +470,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           </section>
         )}
         {view.at === "player" && (
-          <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
+          <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={user && <NftPick now={save.nft} onPick={(nft) => update({ ...last.current!, nft, img: nft?.image ?? "" })} />} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
             {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
           </Editor>
         )}

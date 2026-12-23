@@ -21,6 +21,8 @@ type Props = {
   mode?: "read" | "call";
   onMode?: (m: "read" | "call") => void;
   children?: React.ReactNode;
+  /** Picks an NFT for a picture. Left out where they aren't logged in. */
+  nft?: React.ReactNode;
 };
 
 /** Crops a picture to a small square, so it fits and carries no hidden details such as location. */
@@ -108,7 +110,8 @@ export function Editor(p: Props) {
             </div>
           </div>
         </div>
-        {problem ? <p className="err" role="alert">{problem}</p> : <p className="mute">Your picture stays on this device. Battle links show your fish.</p>}
+        {problem ? <p className="err" role="alert">{problem}</p> : <p className="mute">Photos stay on this device. Other players see your fish.</p>}
+        {p.nft}
         {p.know && (
           <div>
             <span className="f">Your level</span>

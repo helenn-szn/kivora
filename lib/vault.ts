@@ -29,23 +29,33 @@ const pad = (text: string) => {
   return out;
 };
 
-/** Locks some text for one wallet and puts it on Walrus. Needs no signature and no coins. Gives back the file's ID. */
-export async function lockAway(address: string, text: string): Promise<string> {
-  const { encryptedObject } = await seal().encrypt({ threshold: NEEDED, packageId: LOCK, id: address.slice(2), data: pad(text) });
-  const r = await fetch(`${PUBLISHER}/v1/blobs?epochs=${KEPT_DAYS}`, { method: "PUT", body: encryptedObject, signal: AbortSignal.timeout(45000) });
+/** Puts bytes on Walrus for some days. Anyone can read them. Gives back the file's ID. */
+export async function store(bytes: Uint8Array<ArrayBuffer>, days: number): Promise<string> {
+  const r = await fetch(`${PUBLISHER}/v1/blobs?epochs=${days}`, { method: "PUT", body: bytes, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`walrus ${r.status}`);
   const kept = await r.json();
   const id = kept.newlyCreated?.blobObject?.blobId ?? kept.alreadyCertified?.blobId;
   if (typeof id !== "string") throw new Error("walrus gave no ID");
   return id;
 }
+/** Where anyone can read a file. */
+export const blobUrl = (blob: string) => `${AGGREGATOR}/v1/blobs/${blob}`;
+export async function fetchBlob(blob: string): Promise<Uint8Array> {
+  const r = await fetch(blobUrl(blob), { signal: AbortSignal.timeout(20000) });
+  if (r.status === 404) throw new Error("gone");
+  if (!r.ok) throw new Error(`walrus ${r.status}`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+/** Locks some text for one wallet and puts it on Walrus. Needs no signature and no coins. Gives back the file's ID. */
+export async function lockAway(address: string, text: string, days = KEPT_DAYS): Promise<string> {
+  const { encryptedObject } = await seal().encrypt({ threshold: NEEDED, packageId: LOCK, id: address.slice(2), data: pad(text) });
+  return store(encryptedObject, days);
+}
 
 /** Fetches a locked file and opens it. `sign` asks the wallet to sign a message, which proves it's theirs. */
 export async function open(address: string, blob: string, sign: (message: Uint8Array) => Promise<string>): Promise<string> {
-  const r = await fetch(`${AGGREGATOR}/v1/blobs/${blob}`, { signal: AbortSignal.timeout(20000) });
-  if (r.status === 404) throw new Error("gone");
-  if (!r.ok) throw new Error(`walrus ${r.status}`);
-  const data = new Uint8Array(await r.arrayBuffer());
+  const data = await fetchBlob(blob);
   const sessionKey = await SessionKey.create({ address, packageId: LOCK, ttlMin: 10, suiClient: client });
   await sessionKey.setPersonalMessageSignature(await sign(sessionKey.getPersonalMessage()));
   const tx = new Transaction();

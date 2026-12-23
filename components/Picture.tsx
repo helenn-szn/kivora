@@ -63,7 +63,7 @@ export const Scene = ({ name }: { name: PictureName }) =>
     // eslint-disable-next-line @next/next/no-img-element
     <span className={`scene ph-${name}`}><img src={from(name, 640)} alt="" loading="lazy" /></span>
   ) : (
-    <span className="scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice">${ART[name]}</svg>` }} />
+    <span className="scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid meet">${ART[name]}</svg>` }} />
   );
 export const Picture = ({ name }: { name: PictureName }) =>
   isCity(name) ? (

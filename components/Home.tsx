@@ -176,13 +176,8 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, co
         {courses.map((x) => (
           <button key={x.id} className={`mini lk-${x.id}`} onClick={() => onCourse(x)}><Art name={x.id} /><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
         ))}
+        {c !== camp && <button className="mini lk-camp" onClick={() => onCourse(camp)}><Cities /><strong>{camp.name}</strong><span>Free course</span></button>}
       </div>
-      {c !== camp && (
-        <button className="campline" onClick={() => onCourse(camp)}>
-          <Cities />
-          <span className="cwords"><strong>{camp.name}</strong><span>{camp.about}</span><b>{doneIn(save, camp) ? "Continue" : "Start free"}</b></span>
-        </button>
-      )}
     </>
   );
 }

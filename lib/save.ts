@@ -3,6 +3,7 @@ import { randomFish, type Fish } from "./fish.ts";
 import type { Know } from "./course.ts";
 import type { Miss } from "./kivo.ts";
 import type { Locked } from "./memory.ts";
+import type { Nft } from "./nfts.ts";
 import { STAGES } from "./questions.ts";
 
 export type Save = {
@@ -50,6 +51,10 @@ export type Save = {
   paid: string[];
   /** Course id to its certificate on Sui. */
   certificates: Record<string, string>;
+  /** Real tasks done on Sui's practice network: which one, and its transaction or file. */
+  did: Record<string, string>;
+  /** The NFT they use as their picture, and the wallet that owns it. */
+  nft?: Nft | null;
   /** Where the locked copy of Kivo's memory is. Never the memory itself. */
   memory?: Locked;
   log: { what: string; amount: number; day: string }[];
@@ -84,7 +89,7 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, did: {}, log: [] });
 /** Older saves are missing the newer parts. */
 export const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };
@@ -117,6 +122,7 @@ export function merge(a: Save, b: Save): Save {
     lessons: [...new Set([...now.lessons, ...old.lessons])],
     badges: { ...now.badges, ...old.badges },
     certificates: { ...old.certificates, ...now.certificates },
+    did: { ...old.did, ...now.did },
     memory: (a.memory?.at ?? 0) >= (b.memory?.at ?? 0) ? a.memory : b.memory,
     asked: Object.fromEntries([...new Set([...Object.keys(old.asked), ...Object.keys(now.asked)])].map((l) => [l, [...new Set([...(old.asked[l] ?? []), ...(now.asked[l] ?? [])])]])),
     perfect: Math.max(a.perfect, b.perfect),
@@ -135,7 +141,8 @@ export function join(here: Save, owner: string, saved: Partial<Save> | null): Sa
   // A new account always picks a name, even if it already played as a guest.
   if (!saved) return { ...local, owner, ready: mine && here.ready };
   const joined = merge(mine ? local : { ...local, at: -1 }, fill(saved));
-  return { ...joined, owner, img: local.img };
+  // Photos stay on the device they came from. An NFT is public, so it follows them.
+  return { ...joined, owner, img: joined.nft?.image ?? (local.img.startsWith("data:") ? local.img : "") };
 }
 export const forget = () => localStorage.removeItem(KEY);
 

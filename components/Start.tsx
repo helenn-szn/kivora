@@ -10,7 +10,7 @@ import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
-import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
+import { Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { Pop } from "./Pop.tsx";
@@ -253,18 +253,14 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
           <h1>{c.name}</h1>
           <p>{c.about}</p>
           <div className="facts"><span>{n} lessons</span><span>{minutesIn(c, save.know)} min</span><span>{c.tag}</span></div>
-          {c.free && <button className="btn go" onClick={act}>{button}<Icon name="right" /></button>}
+          {c.free ? <button className="btn go" onClick={act}>{button}<Icon name="right" /></button> : <div className="deal"><button className="btn go" onClick={act}>{button}</button><span><strong>{title}</strong>{line}</span></div>}
           {deal !== "none" && <div className="hprog"><div className="meter"><i style={{ width: `${(done / n) * 100}%` }} /></div><span>{done} of {n}</span></div>}
         </div>
       </section>
-      <div className={c.free ? "home wide" : "home split"}>
-        {!c.free && <section className="card pay">
-          <div><strong>{title}</strong><span className="mute">{line}</span></div>
-          <button className="btn" onClick={act}>{button}</button>
-        </section>}
+      <div className={c.free ? "home wide" : "home course"}>
         <div className="col">
           {finished(save, c) && <Claim course={c.name} mine={save.certificates[c.id]} onClaim={onClaim} />}
-          {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2><MapButton {...outline} course={c} /></div><Outline {...outline} course={c} /></>}
+          {c.free ? <Events course={c} save={save} outline={outline} /> : <Outline {...outline} course={c} />}
           {ownerNote(c.id) && <p className="mute small">{ownerNote(c.id)}</p>}
         </div>
       </div>

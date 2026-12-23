@@ -7,6 +7,7 @@ export const FishPic = ({ fish, mood }: { fish: Fish; mood?: Mood }) => (
   <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawFish(fish, mood) }} />
 );
 
+/** A photo from the device, or their NFT, or their fish. */
 export function Avatar({ player, big }: { player: Player; big?: boolean }) {
   return (
     <span className={big ? "av big" : "av"} style={player.img ? undefined : { background: SEA[player.fish.w] }}>
