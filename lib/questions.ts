@@ -518,6 +518,20 @@ export const QUESTIONS: Question[] = [
     source: "https://www.sui.io/blog/sui-launches-gasless-stablecoin-transfers",
     roasts: ["Much simpler than that.","Free. The word is free.","It's FREE! Free, damn it! Say it with me!"],
   },
+  {
+    text: "What was the big message at Sui Basecamp 2025 in Dubai?",
+    options: ["A full set of tools for building apps","A new phone made by Sui","The end of Sui's own coin","A plan to replace Bitcoin"],
+    why: "They call it the Sui Stack: Sui, Walrus, Seal, DeepBook and more, made to fit together.",
+    source: "https://www.sui.io/blog/basecamp-2025-dubai-stack-btcfi-ai",
+    roasts: ["Think bigger than one gadget.","They said it for two whole days. You missed it.","TOOLS! It was the damn tools!"],
+  },
+  {
+    text: "A new feature gets a big demo on stage. What should you ask first?",
+    options: ["Can people use it today?","How loud was the applause?","Who was wearing the suit?","How big was the screen?"],
+    why: "It could be a demo, a plan, or something live. They're very different things.",
+    source: "https://www.sui.io/blog/sui-basecamp-2024-recap",
+    roasts: ["Look past the lights.","And that's how people buy empty boxes.","Is it REAL? Ask if it's bloody real!"],
+  },
 ];
 
 export type Stage = {
@@ -541,7 +555,7 @@ export const STAGES: Stage[] = [
   { name: "The final", about: "Everything, against Kivo", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
   { name: "Reading Move", about: "Sui's coding language", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
   { name: "Building safely", about: "Checks, tests and publishing", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
-  { name: "Basecamp 2026", about: "Dollars, Bitcoin, AI and speed", overview: "Four things from Sui's yearly event that are worth knowing, and how to read the hype around them.", questions: [43, 44, 45, 46, 47], seconds: 12 },
+  { name: "Sui Basecamp", about: "Three years of big announcements", overview: "Sui's yearly event from the first one in Paris to Singapore in 2026: what was worth knowing, what came true, and how to read the hype.", questions: [43, 44, 45, 46, 47, 48, 49], seconds: 12 },
 ];
 
 export const BOSS = 5;

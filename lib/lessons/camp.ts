@@ -2,17 +2,57 @@ import type { Lesson } from "../course.ts";
 
 const BLOG = "https://www.sui.io/blog";
 
-// What was shown at Sui Basecamp in Singapore on 7 and 8 October 2026, and what happened next.
+// Every Sui Basecamp so far: Paris 2024, Dubai 2025 and Singapore 2026, and what happened next.
 // Checked on 23 December 2026. These facts move fast, so check them again before changing anything.
 export const CAMP: Lesson[] = [
   {
+    id: "camp-paris",
+    title: "Paris 2024: the first one",
+    goal: "Tell a promise from a result",
+    picture: "network",
+    source: `${BLOG}/sui-basecamp-2024-recap`,
+    ideas: [
+      { title: "What Basecamp is", text: "Once a year, the people behind Sui get everyone in one place and show what they've built and what's next. The first was in Paris on 10 and 11 April 2024. Over 1,100 people came, from 65 countries." },
+      { title: "A promise that came true", text: "Sui's team said a new way for its computers to agree took about 390 milliseconds in tests. It's called Mysticeti. Four months later it was running on the real network.", example: "390 milliseconds is about one blink." },
+      { title: "A promise that fell short", text: "First Digital said its dollar coin, FDUSD, was coming to Sui. It did come. The company also hoped for $1 billion of it on Sui by the end of 2024. By the end of March 2025 there was $63 million." },
+      { title: "The famous gadget", text: "The crowd's favourite was SuiPlay0X1, a handheld game console that plays normal PC games and Sui games. It was shown in April 2024, went on pre-order that September for $599, and was still being demoed a year later." },
+      { title: "Shown, planned, live", tag: "Watch out", text: "Stage announcements come in three kinds: a demo, a plan and something you can use today. They all get the same applause. Before you believe one, ask which kind it is." },
+    ],
+    quiz: [
+      { kind: "pick", ask: "Where was the first Sui Basecamp?", options: ["Paris, in 2024", "Dubai, in 2025", "Singapore, in 2026", "Lagos, in 2023"], why: "Paris came first, then Dubai, then Singapore." },
+      { kind: "match", ask: "Match the promise with what happened", pairs: [["Agreeing in 390 milliseconds", "Live four months later"], ["$1 billion of FDUSD on Sui", "Fell far short"], ["A Sui game console", "Pre-orders first, then a long wait"]], why: "Same stage, same applause, three very different endings." },
+      { kind: "true", ask: "If something is announced on stage, you can already use it.", answer: false, why: "It might be live, or it might be a demo or a plan. Always check which." },
+      { kind: "pick", ask: "A company hopes to reach $1 billion by December. What is that?", options: ["A target, so check it later", "A fact you can rely on", "A promise the law protects", "Proof that they already did it"], why: "A target tells you what they want. Only the date tells you what they got." },
+    ],
+  },
+  {
+    id: "camp-dubai",
+    title: "Dubai 2025: all the pieces",
+    goal: "Name the tools that sit around Sui, and what each one does",
+    picture: "keys",
+    source: `${BLOG}/basecamp-2025-dubai-stack-btcfi-ai`,
+    ideas: [
+      { title: "Bigger, and more serious", text: "The second Basecamp was in Dubai on 1 and 2 May 2025. More than 2,000 people came, from over 90 countries. It was also Sui's second birthday." },
+      { title: "The big idea: a full set of tools", text: "A year earlier, Sui was mostly a fast blockchain. In Dubai the message was that you can build a whole app from parts that fit together. They call it the Sui Stack." },
+      { title: "Who does what", text: "Sui keeps the records. Walrus stores the big files. Seal locks them. DeepBook is a shared market for trading.", example: "Like a kitchen. The fridge, the lock and the cooker do different jobs, but you need them all to make dinner." },
+      { title: "Not everything was finished", tag: "Watch out", text: "Walrus had opened for real use five weeks earlier, on 27 March 2025. Seal was still on the test network. Both were on the same stage, but only one was ready for real secrets." },
+      { title: "Bitcoin was the other headline", tag: "Why it works this way", text: "By then, more than 10% of the money inside Sui apps was Bitcoin in some form. People wanted to do more with it than hold it. A year later, Basecamp's answer was Hashi. You'll meet it soon." },
+    ],
+    quiz: [
+      { kind: "match", ask: "Match the tool with its job", pairs: [["Walrus", "Stores big files"], ["Seal", "Locks files"], ["DeepBook", "A shared market"], ["Sui", "Keeps the records"]], why: "Four parts, four jobs. Together they make a whole app." },
+      { kind: "true", ask: "At Basecamp 2025, Seal was already running on Sui's real network.", answer: false, why: "It was still on the test network. Walrus was the one that had just opened." },
+      { kind: "pick", ask: "You're building an app for private photos. Which two tools do you need most?", options: ["Walrus and Seal", "DeepBook and Seal", "DeepBook and Walrus", "Only DeepBook"], why: "Walrus holds the photos. Seal decides who can open them." },
+      { kind: "pick", ask: "More than 10% of the money in Sui apps was Bitcoin. What does that tell you?", options: ["People want to use it, not only hold it", "Bitcoin had moved over to Sui for good", "Sui had stopped using its own coin", "Bitcoin was about to become free"], why: "It's a sign of demand. It doesn't tell you what the price will do." },
+    ],
+  },
+  {
     id: "camp-dollars",
-    title: "Dollars on your phone, free to send",
+    title: "Singapore 2026: free dollars to send",
     goal: "Explain why a Samsung phone can send dollars with no fee",
     picture: "coins",
     source: `${BLOG}/sui-launches-gasless-stablecoin-transfers`,
     ideas: [
-      { title: "What Basecamp is", text: "Once a year, the people behind Sui get everyone in one place and show what they've built and what's next. In 2026 it was Singapore, on 7 and 8 October. This course covers the parts worth knowing." },
+      { title: "Singapore 2026", text: "The third Basecamp was in Singapore on 7 and 8 October 2026. The next four lessons cover the parts worth knowing: dollars, Bitcoin, AI and speed." },
       { title: "Samsung Wallet picked Sui", text: "Samsung announced that Galaxy phones in the US would hold and send USDC, a coin made to stay worth one dollar. Sui is one of the networks behind it. Solana is another." },
       { title: "No fee, and no SUI needed", text: "Since May 2026, certain dollar coins can be sent on Sui with no network fee. You don't need any SUI to do it. Before that, sending a dollar meant buying a second coin first.", example: "Like sending a text without buying a stamp." },
       { title: "Why that matters", tag: "Why it works this way", text: "Most people will never buy a coin just to pay fees. Take that step away and sending digital dollars feels like sending a message." },

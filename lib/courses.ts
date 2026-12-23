@@ -9,7 +9,7 @@ export const COURSES: Course[] = [
   { id: "files", name: "Files and secrets", about: "Store big files on Walrus, and lock them with Seal.", tag: "Next step", stages: [2, 3], look: "k2" },
   { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Kivo waits at the end.", tag: "Next step", stages: [4, 5], look: "k3" },
   { id: "move", name: "Write Sui code", about: "Read real code, fix it, and publish it safely.", tag: "For builders", stages: [6, 7], look: "k4" },
-  { id: "camp", name: "Sui Basecamp 2026", about: "What Sui showed the world in Singapore, in plain words.", tag: "New", stages: [8], look: "k5" },
+  { id: "camp", name: "Sui Basecamp", about: "Paris, Dubai, Singapore. What was promised, and what came true.", tag: "2024 to 2026", stages: [8], look: "k5" },
 ];
 
 export const courseOf = (stage: number) => COURSES.find((c) => c.stages.includes(stage))!;
