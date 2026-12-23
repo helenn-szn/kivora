@@ -14,6 +14,7 @@ Built for CLAY Hackathon III.
 - **Sui Basecamp:** a free course on what each one promised and what came true: Paris 2024, Dubai 2025 and Singapore 2026
 - **Certificates on Sui Testnet:** finish a course and get a certificate in your own Sui wallet. It can't be sold or passed on, one player gets one per course, and Kivora pays the fee. Anyone can open its page, which reads it straight from Sui. The Move code and its tests are in `move/`
 - **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
+- **A memory only you can open:** Kivo remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
@@ -34,18 +35,18 @@ Every lesson links to the official guide its facts came from. The working Move e
 - [ ] Sign in with Google through zkLogin
 - [ ] A commitment deposit on Sui Testnet that you get back when you finish
 - [ ] Battle results on Sui
-- [ ] Private learning memory on Walrus, locked with Seal
 - [ ] A shared leaderboard
 - [ ] Mystic Yeti NFTs as player pictures
-
-Nothing is stored on Walrus yet.
 
 ## On Sui Testnet
 
 - **Package:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
+- **Memory lock, for Seal:** `0x93d20f0c8c9d35ea838527ee6ce4d66d8065e7db2c0b7375b8aaa5040e00a912`
 - **Book of certificates given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
 
 The server checks your login and your saved progress before it issues one. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
+
+What you ask Kivo still goes to Groq at that moment, with a few related things you asked before, because they run his AI. Testnet's Walrus keeps a file for 53 days at most, and each save starts that again. Testnet's key services come with no promise to run forever, so the memory on your device stays the main copy.
 
 ## Run it
 

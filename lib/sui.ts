@@ -5,7 +5,6 @@ import { SuiGrpcClient } from "@mysten/sui/grpc";
 // Testnet only for now. Mainnet joins this list when there's something of ours on it.
 export const kit = createDAppKit({
   networks: ["testnet"],
-  enableBurnerWallet: true, // TEMPORARY
   createClient: (network) => new SuiGrpcClient({ network, baseUrl: "https://fullnode.testnet.sui.io:443" }),
   slushWalletConfig: { appName: "Kivora" },
 });
