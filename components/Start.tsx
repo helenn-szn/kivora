@@ -245,7 +245,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
     <div className="cpage">
       <section className="ctop2 main">
         <div className={c.free ? "cin" : "cin pict"}>
-          {!c.free && <CourseArt id={c.id} />}
+          {!c.free && <CourseArt id={c.id} credit />}
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{c.name}</h1>
           <p>{c.about}</p>
