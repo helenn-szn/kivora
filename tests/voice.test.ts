@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { LESSONS } from "../lib/course.ts";
 import { STAGES } from "../lib/questions.ts";
 import { fixStars } from "../lib/save.ts";
-import { matchAnswer, sentences, speakable } from "../lib/voice.ts";
+import { isQuestion, matchAnswer, sentences, speakable } from "../lib/voice.ts";
 
 const options = ["A limit order", "A market order", "Two market orders", "A sponsored order"];
 
@@ -36,4 +36,9 @@ test("speech is split into sentences without breaking prices, and Sui is said pr
 test("old five-level progress keeps its boss star", () => {
   assert.deepEqual(fixStars([3, 2, 1, 1, 2]), STAGES.map((_, i) => [3, 2, 1, 1, 0, 2, 0, 0, 0][i] ?? 0));
   assert.deepEqual(fixStars([1, 0, 0, 0, 0, 0, 0, 0]), STAGES.map((_, i) => [1, 0, 0, 0, 0, 0, 0, 0, 0][i] ?? 0));
+});
+
+test("tells a question from an answer", () => {
+  for (const q of ["why does that matter", "so what is gas", "can you say it again", "give me a hint", "I don't get it", "really?"]) assert.ok(isQuestion(q), q);
+  for (const a of ["everyone who has a copy", "I don't know", "the record", "true", "B", "nobody can"]) assert.ok(!isQuestion(a), a);
 });

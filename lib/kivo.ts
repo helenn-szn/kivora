@@ -7,7 +7,9 @@ export type Turn = { me: boolean; text: string };
 export type Miss = { l: string; q: number };
 /** Where the class is: the lesson, the page he's on, and the quiz question if one is open. */
 export type Here = { l: string; p: number; q?: number };
-export type Ask = { turns: Turn[]; missed: Miss[]; know: Know; level: number; name: string; here?: Here };
+export type Ask = { turns: Turn[]; missed: Miss[]; know: Know; level: number; name: string; here?: Here; job?: Job; picked?: string };
+/** What he has to do in a live class: teach the page in `here`, or explain why `picked` was wrong. With no job, he answers a question. */
+export type Job = "teach" | "wrong";
 
 const COMMON = new Set("a an and are as at be but by can did do does for from get give go has have how i if in is it its just like make me my no not of on or so some sui tell than that the their them then there they this to up us use was we what when where which who why will with would you your explain mean means kivo please about".split(" "));
 const wordsIn = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9$&]+/g)?.map((w) => (w.length > 4 ? w.replace(/s$/, "") : w)).filter((w) => !COMMON.has(w)) ?? []);
@@ -34,17 +36,25 @@ const DEPTH: Record<Know, string> = {
   pro: "an expert who builds things. Be technical and exact.",
 };
 
+const LONGEST = 900;
 /** Checks what the app sent. Returns null when it isn't a proper question. */
 export function readAsk(input: unknown): Ask | null {
   const x = input as Partial<Ask> | null;
-  if (!x || !Array.isArray(x.turns) || !x.turns.length) return null;
+  if (!x || !Array.isArray(x.turns)) return null;
   const turns = x.turns.slice(-8);
-  if (!turns.every((t) => t && typeof t.me === "boolean" && typeof t.text === "string" && t.text.trim() && t.text.length <= 700)) return null;
-  if (!turns[turns.length - 1].me || turns[turns.length - 1].text.length > 400) return null;
+  const job = x.job === "teach" || x.job === "wrong" ? x.job : undefined;
+  if (!turns.every((t) => t && typeof t.me === "boolean" && typeof t.text === "string" && t.text.trim() && t.text.length <= LONGEST)) return null;
+  if (turns.some((t) => t.me && t.text.length > 400)) return null;
+  // A question has to end with the question. In class he may be speaking first.
+  if (!job && !turns.at(-1)?.me) return null;
   const missed = (Array.isArray(x.missed) ? x.missed : []).slice(0, 12).filter((m) => LESSONS.find((l) => l.id === m?.l)?.quiz[m.q]);
   const lesson = LESSONS.find((l) => l.id === x.here?.l);
   const here = lesson && { l: lesson.id, p: Number(x.here!.p) || 0, q: lesson.quiz[x.here!.q!] ? x.here!.q : undefined };
+  if (job && !here) return null;
+  if (job === "wrong" && here!.q === undefined) return null;
   return {
+    job,
+    picked: typeof x.picked === "string" ? x.picked.slice(0, 200) : undefined,
     turns,
     missed,
     here,
@@ -52,6 +62,31 @@ export function readAsk(input: unknown): Ask | null {
     level: [0, 1, 2].includes(x.level!) ? x.level! : 0,
     name: typeof x.name === "string" ? x.name.replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 14) : "",
   };
+}
+
+/** Teaching one part of a live class, in his own words. After the last part, he hands over to the quiz. */
+function teaching(a: Ask): string {
+  const l = LESSONS.find((x) => x.id === a.here!.l)!;
+  const pages = pagesFor(l, a.know);
+  const on = pages[a.here!.p];
+  const spoke = a.turns.at(-1)?.me;
+  return `You're teaching a live class out loud to this one student. The lesson is "${l.title}". Its parts: ${pages.map((i) => i.title).join("; ")}.
+${on ? `The part to teach now is "${on.title}". Your notes, which are also on the board behind you:
+${on.text}${on.example ? ` ${on.example}` : ""}${on.code ? `
+Code on the board:
+${on.code}` : ""}` : "You've taught every part. The quiz comes next."}
+
+Do this, in order:
+${spoke ? "1. React to what the student just said, in one or two short sentences. If it answers your last question, say plainly whether it's right, and fix what isn't. If they don't know, give them the answer." : a.turns.length ? "1. They stayed quiet, so move straight on." : "1. Say one short, grumpy hello and what today's lesson is about."}
+${on ? `2. Teach this part in your own words, like you're talking to them across a table. Never read the notes out. Use one concrete picture or story${a.know === "pro" ? " or a technical detail" : " from everyday life"}. Keep every fact the same as your notes.
+3. End with one short question that shows whether they understood this part. They'll answer out loud in a few words. Don't answer it yourself.` : "2. In one short sentence, tell them it's quiz time. Don't ask a question."}`;
+}
+
+/** Explaining a wrong answer, right after he has yelled about it. */
+function correcting(a: Ask): string {
+  const q = LESSONS.find((x) => x.id === a.here!.l)!.quiz[a.here!.q!];
+  return `You're giving a quiz in a live class. You asked: "${q.ask}". The student answered "${a.picked ?? "something else"}", which is wrong. The right answer and why: ${q.kind === "pick" ? `${q.options[0]}. ` : q.kind === "true" ? `${q.answer ? "True" : "False"}. ` : ""}${q.why}
+You've already yelled at them. Now explain what's wrong with the answer they picked, and what's right. Don't ask a question.`;
 }
 
 /** What he's teaching this minute, so "why?" and "what does that mean?" make sense. */
@@ -73,8 +108,8 @@ export function brief(a: Ask): string {
     return `- "${l.quiz[m.q].ask}" (lesson: ${l.title}). Why: ${l.quiz[m.q].why}`;
   });
   const recent = a.turns.filter((t) => t.me).slice(-2).map((t) => t.text).join(" ");
-  const facts = factsFor(recent, a.here ? 2 : 4);
-  const now = a.here && inClass(a.here, a.know);
+  const facts = a.job ? [] : factsFor(recent, a.here ? 2 : 4);
+  const now = a.job === "teach" ? teaching(a) : a.job === "wrong" ? correcting(a) : a.here && inClass(a.here, a.know);
   return `You are Kivo, a small, grumpy yellow pufferfish who teaches people about the Sui blockchain in an app called Kivora. You're a brilliant teacher with no patience.
 
 How rude: ${RUDE[a.level]}
@@ -83,7 +118,7 @@ The student${a.name ? `, ${a.name},` : ""} is ${DEPTH[a.know]}
 ${now ? `${now}
 ` : ""}
 Rules:
-- Your words are read out loud. Use 2 to 4 short sentences, in plain text. No lists, markdown, emoji, stage directions or links.
+- Your words are read out loud. Use ${a.job === "teach" ? "4 to 7" : "2 to 4"} short sentences, in plain text. No lists, markdown, emoji, stage directions or links.
 - Always answer the question properly. The joke comes second, and never replaces the answer.
 - Mock their answers and excuses only. Never mock who they are: not looks, body, race, sex, religion, country, accent, money or disability.
 - Stick to Sui, crypto, code and learning. For anything else, refuse in one funny line and pull them back.
@@ -107,4 +142,4 @@ export const tidy = (t: string) =>
     .replace(/^\s*[-•]\s+/gm, "")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 900);
+    .slice(0, LONGEST);

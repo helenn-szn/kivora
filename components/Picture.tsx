@@ -18,21 +18,7 @@ const key = (x: number, y: number, fill: string) =>
 const coin = (x: number, y: number, r: number, t: string) => dot(x, y, r, "#c98a00") + dot(x, y - 4, r, SUN) + words(x, y + 1, t, INK, r > 24 ? 15 : 11);
 const photo = (x: number, y: number) => box(x, y, 66, 50, "#fff") + `<path d="M${x + 6} ${y + 42}l16-20 12 13 8-8 18 15Z" fill="${SEA}"/>` + dot(x + 48, y + 14, 6, SUN);
 
-// The Basecamp cities: our own drawings, full bleed, with the same soft stripes as the rest of the app.
-const sky = (id: string, top: string, low: string) =>
-  `<defs><linearGradient id="sky-${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient></defs><rect width="240" height="130" fill="url(#sky-${id})"/>` + [0, 1, 2, 3].map((i) => `<rect x="${i * 60}" width="60" height="130" fill="#fff" opacity="${0.03 + i * 0.045}"/>`).join("");
-const shape = (d: string, fill: string, more = "") => `<path d="${d}" fill="${fill}" ${more}/>`;
-const blocks = (list: number[][], fill: string) => list.map(([x, w, h]) => `<rect x="${x}" y="${112 - h}" width="${w}" height="${h}" fill="${fill}"/>`).join("");
-
-const ART: Record<PictureName, string> = {
-  paris: sky("paris", "#4f6fe8", "#ffc9b8") + dot(182, 66, 15, "#fff3e6") + blocks([[0, 26, 20], [26, 22, 27], [48, 30, 18], [164, 28, 22], [192, 20, 30], [212, 28, 19]], "#8f8fd6") + [[26, 48, 85], [192, 212, 82]].map(([a, b, y]) => shape(`M${a} ${y}l4-7h${b - a - 8}l4 7Z`, "#7a7bc8")).join("") +
-    shape("M118.500 12h3l2.500 34q4 34 24 66h-13q-7-20-15-20t-15 20H92q20-32 24-66Z", "#20307f") + shape("M113 60h14l1 5h-16ZM107 82h26l2 6h-30Z", "#20307f") + shape("M116 68h8l3 12h-14Z", "#8f9ae6") + box(0, 112, 240, 18, "#3f5bd0", 0) + line("M20 121h34M96 121h48M182 121h30", "#ffffff80", 2),
-  dubai: sky("dubai", "#ff9d6b", "#ffe6b8") + dot(62, 44, 17, "#fff6df") + blocks([[10, 16, 30], [30, 13, 42], [47, 18, 26], [146, 15, 48], [164, 18, 32]], "#d9785a") +
-    shape("M120 6l2 24h3v20h4v20h4v20h5v24h-36V90h5V70h4V50h4V30h3Z", "#6a3355") + shape("M120 30v84", "none", 'stroke="#a35f74" stroke-width="2"') + shape("M192 112V54q30 18 30 58Z", "#6a3355") + shape("M197 108V66q18 14 19 42Z", "#fff0d8") + shape("M0 112q40-14 84-3t84-2 72 1v22H0Z", "#c9613f") + shape("M0 122q60-13 120-3t120-4v15H0Z", "#a84a35"),
-  singapore: sky("singapore", "#101c56", "#4b86ee") + [[22, 20], [58, 34], [96, 14], [150, 24], [200, 40], [222, 16]].map(([x, y]) => dot(x, y, 1.600, "#fff")).join("") + dot(206, 26, 9, "#fff3c4") +
-    [76, 104, 132].map((x) => shape(`M${x + 3} 48h14l4 64H${x - 1}Z`, "#e9efff") + [60, 72, 84, 96].map((y) => line(`M${x + 4} ${y}h12`, "#8fa8ea", 2)).join("")).join("") + shape("M66 40q50-9 96 0l-7 9H75Z", "#ffd33d") +
-    [[26, 60, 17], [48, 78, 12]].map(([x, y, r]) => line(`M${x} 112V${y}`, "#7be0c3", 4) + [-1, -0.500, 0, 0.500, 1].map((k) => line(`M${x} ${y + 8}q${k * r * 0.400}-8 ${k * r}-${10 + r / 3}`, "#7be0c3", 2.500)).join("")).join("") +
-    `<circle cx="200" cy="84" r="24" fill="none" stroke="#ff8fb0" stroke-width="4"/>` + [0, 45, 90, 135].map((a) => `<path d="M178 84h44" stroke="#ff8fb0" stroke-width="1.500" transform="rotate(${a} 200 84)"/>`).join("") + line("M200 84l-10 28M200 84l10 28", "#ff8fb0", 3) + box(0, 112, 240, 18, "#0c1746", 0) + line("M82 121h12M110 121h12M138 121h12", "#ffd33d", 3) + line("M186 121h28", "#ff8fb0", 3),
+const ART: Record<Exclude<PictureName, City>, string> = {
   record: line("M66 65h108M120 40v50", PALE, 5) + page(24, 36) + page(97, 10) + page(170, 36) + page(97, 74).replace(/height="58"/, 'height="50"'),
   network: line("M120 65L52 32M120 65l68-33M120 65L52 100M120 65l68 35", SEA, 5) + dot(120, 65, 27, SEA) + words(120, 70, "Sui", "#fff", 17) + [[52, 32], [188, 32], [52, 100], [188, 100]].map(([x, y]) => dot(x, y, 18, "#fff") + line(`M${x - 7} ${y}l5 6 9-11`, "#157a3e", 5)).join(""),
   object: box(62, 40, 84, 74, SUN, 10) + box(96, 40, 16, 74, "#c98a00", 0) + line("M146 60l26-18", INK, 3) + box(158, 18, 66, 38, "#fff", 8) + words(191, 42, "Yours", INK, 16),
@@ -55,10 +41,31 @@ const ART: Record<PictureName, string> = {
   move: box(24, 14, 192, 102, INK, 12) + [RED, SUN, "#5fc98a"].map((c, i) => dot(40 + i * 15, 29, 4.5, c)).join("") + [["#8fb0ff", 38, 50], ["#fff", 96, 74], ["#ffd33d", 52, 40], ["#fff", 100, 56], ["#8fb0ff", 52, 84], ["#fff", 38, 14]].map(([c, x, w], i) => box(Number(x), 46 + Math.floor([0, 0, 1, 1, 2, 3][i]) * 17, Number(w), 9, String(c), 4)).join(""),
 };
 
-/** One drawing on its own, for cards. It fills whatever holds it. */
-export const Scene = ({ name }: { name: PictureName }) => (
-  <span className="scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice">${ART[name]}</svg>` }} />
-);
-export const Picture = ({ name }: { name: PictureName }) => (
-  <div className={["paris", "dubai", "singapore"].includes(name) ? "pic full" : "pic"} aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130">${ART[name]}</svg>` }} />
-);
+/** The Basecamp cities, in real photos from Unsplash. Their rules: load it from them, and name the photographer. */
+type City = "paris" | "dubai" | "singapore";
+const PHOTO: Record<City, { id: string; by: string; page: string; alt: string }> = {
+  paris: { id: "photo-1502602898657-3e91760cbb34", by: "Chris Karidis", page: "eiffel-tower-paris-france-nnzkZNYWHaU", alt: "The Eiffel Tower and the Seine in Paris" },
+  dubai: { id: "photo-1512453979798-5ea266f8880c", by: "David Rodrigo", page: "burj-khalifa-and-highway-in-dubai-Fr6zexbmjmc", alt: "The Burj Khalifa and downtown Dubai" },
+  singapore: { id: "photo-1496939376851-89342e90adcd", by: "Mike Enerio", page: "san-marina-bay-singapore-7ryPpZK1qV8", alt: "Marina Bay in Singapore at night" },
+};
+const isCity = (n: PictureName): n is City => n in PHOTO;
+const from = (c: City, w: number) => `https://images.unsplash.com/${PHOTO[c].id}?auto=format&fit=crop&w=${w}&q=75`;
+
+/** One picture on its own, for cards. It fills whatever holds it. */
+export const Scene = ({ name }: { name: PictureName }) =>
+  isCity(name) ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <span className={`scene ph-${name}`}><img src={from(name, 640)} alt="" loading="lazy" /></span>
+  ) : (
+    <span className="scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice">${ART[name]}</svg>` }} />
+  );
+export const Picture = ({ name }: { name: PictureName }) =>
+  isCity(name) ? (
+    <figure className={`pic photo ph-${name}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={from(name, 1200)} alt={PHOTO[name].alt} />
+      <figcaption>Photo: <a href={`https://unsplash.com/photos/${PHOTO[name].page}?utm_source=kivora&utm_medium=referral`} target="_blank" rel="noreferrer">{PHOTO[name].by} on Unsplash</a></figcaption>
+    </figure>
+  ) : (
+    <div className="pic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 240 130">${ART[name]}</svg>` }} />
+  );

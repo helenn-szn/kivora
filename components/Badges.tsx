@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { BADGES, type Badge, type BadgeIcon } from "@/lib/badges.ts";
 import type { Save } from "@/lib/save.ts";
 import { Icon } from "./bits.tsx";
+import { Pop } from "./Pop.tsx";
 
 // A plain six-sided medal.
 const MEDAL = "M50 8 86 29v42L50 92 14 71V29Z";
@@ -10,7 +11,7 @@ const MEDAL = "M50 8 86 29v42L50 92 14 71V29Z";
 const ICONS: Record<BadgeIcon, string> = {
   book: "M3 5c3-1 6-.6 9 1.300 3-1.900 6-2.300 9-1.300v14c-3-1-6-.6-9 1.300-3-1.900-6-2.300-9-1.300ZM12 6.300v14",
   star: "M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9Z",
-  phone: "M6.500 3h3l1.700 4.700-2.200 1.700a12 12 0 0 0 5.600 5.600l1.700-2.200L21 14.500v3a3.500 3.500 0 0 1-3.800 3.500A16 16 0 0 1 3 6.800 3.500 3.500 0 0 1 6.500 3Z",
+  phone: "M12 4L2.500 8.500 12 13l9.500-4.500ZM6 10.500V16c3.500 2.800 8.500 2.800 12 0v-5.500M21.500 8.500V15",
   flame: "M12 2c1 4.500 6 6.500 6 12a6 6 0 0 1-12 0c0-2.800 1.400-4.600 2.800-6 0 1.900.7 2.800 1.700 3.300C10.200 7.600 10.200 4.700 12 2Z",
   flag: "M6 21V3.500M6 4.500h12l-3 4 3 4H6",
   swords: "M4 4l10.500 10.500M20 4L9.500 14.500M4 15l5 5M20 15l-5 5M6.500 17.500L4 20M17.500 17.500L20 20",
@@ -25,8 +26,9 @@ export function Sticker({ badge, on }: { badge: Badge; on: boolean }) {
       <defs>
         <linearGradient id={`b-${badge.id}`} x1="0" y1="0" x2=".6" y2="1"><stop stopColor={badge.colors[0]} /><stop offset="1" stopColor={badge.colors[1]} /></linearGradient>
       </defs>
-      <path d={MEDAL} fill={on ? `url(#b-${badge.id})` : "#eceef2"} stroke={on ? `url(#b-${badge.id})` : "#eceef2"} strokeWidth="10" strokeLinejoin="round" />
-      <path d={ICONS[badge.icon]} transform="translate(30.800 30.800) scale(1.600)" fill="none" stroke={on ? "#fff" : "#8b91a0"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={MEDAL} fill={`url(#b-${badge.id})`} stroke={`url(#b-${badge.id})`} strokeWidth="10" strokeLinejoin="round" />
+      <path d={MEDAL} transform="translate(9 9) scale(.82)" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="2.500" strokeLinejoin="round" />
+      <path d={ICONS[badge.icon]} transform="translate(30.800 30.800) scale(1.600)" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -57,29 +59,36 @@ export function BadgeCard({ save }: { save: Save }) {
 }
 
 function BadgeSheet({ save, at, onMove, onClose }: { save: Save; at: number; onMove: (i: number) => void; onClose: () => void }) {
-  const box = useRef<HTMLDialogElement>(null);
-  useEffect(() => box.current?.showModal(), []);
   const n = BADGES.length;
   const b = BADGES[at];
   const day = save.badges[b.id];
-  const side = (step: number) => (at + step + n) % n;
+  const [way, setWay] = useState(1);
+  const from = useRef(0);
+  const turn = (step: number) => {
+    setWay(step);
+    onMove((at + step + n) % n);
+  };
+  const side = (step: number) => BADGES[(at + step + n) % n];
   return (
-    <dialog ref={box} className="sheet" aria-label="Badges" onClose={onClose} onClick={(e) => e.target === box.current && box.current.close()}>
-      <div>
-        <button className="ico" aria-label="Close" onClick={() => box.current?.close()}><Icon name="down" /></button>
-        <div className="spin">
-          <button aria-label={`Previous: ${BADGES[side(-1)].name}`} onClick={() => onMove(side(-1))}><Sticker badge={BADGES[side(-1)]} on={!!save.badges[BADGES[side(-1)].id]} /></button>
-          <div key={b.id} className="pop"><Sticker badge={b} on={!!day} /></div>
-          <button aria-label={`Next: ${BADGES[side(1)].name}`} onClick={() => onMove(side(1))}><Sticker badge={BADGES[side(1)]} on={!!save.badges[BADGES[side(1)].id]} /></button>
-        </div>
-        <div className="dots" aria-hidden="true">{BADGES.map((x, i) => <i key={x.id} className={i === at ? "on" : ""} />)}</div>
-        <div aria-live="polite">
-          <h2>{b.name}</h2>
-          <p>{day ? b.about : b.how}</p>
-          <span className={day ? "earned" : "earned no"}>{day ? `Earned ${dayOf(day)}` : "Not earned yet"}</span>
-        </div>
-        <button className="btn ink" onClick={() => box.current?.close()}>Done</button>
-      </div>
-    </dialog>
+    <Pop label="Badges" className="badgebox" style={{ "--c1": b.colors[0], "--c2": b.colors[1], "--way": way } as CSSProperties} onClose={onClose}>
+      {(close) => (
+        <>
+          <div className="show" onPointerDown={(e) => (from.current = e.clientX)} onPointerUp={(e) => { const d = e.clientX - from.current; if (Math.abs(d) > 40) turn(d < 0 ? 1 : -1); }}>
+            <i className="rays" />
+            {day && <span key={b.id} className="bits">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ "--a": `${i * 25.7}deg`, "--d": `${(i % 4) * 0.06}s` } as CSSProperties} />)}</span>}
+            <button className="near" aria-label={`Previous: ${side(-1).name}`} onClick={() => turn(-1)}><Sticker badge={side(-1)} on /></button>
+            <div key={b.id} className="medal"><div><Sticker badge={b} on /><i className="gleam" /></div></div>
+            <button className="near" aria-label={`Next: ${side(1).name}`} onClick={() => turn(1)}><Sticker badge={side(1)} on /></button>
+          </div>
+          <div className="dots" aria-hidden="true">{BADGES.map((x, i) => <i key={x.id} className={i === at ? "on" : ""} />)}</div>
+          <div key={b.id} className="btext" aria-live="polite">
+            <h2>{b.name}</h2>
+            <p>{day ? b.about : b.how}</p>
+            <span className={day ? "earned" : "earned no"}>{day ? <Icon name="tick" /> : <Icon name="lock" />}{day ? `Earned ${dayOf(day)}` : "Not earned yet"}</span>
+          </div>
+          <button className="btn ink" onClick={close}>Done</button>
+        </>
+      )}
+    </Pop>
   );
 }

@@ -91,14 +91,21 @@ export const QUIZ_TIME: string[][] = [
   ["Right, pens down. Quiz time. Answer out loud, if you dare."],
   ["Lesson's over. Now prove you weren't scrolling, damn it. Answer out loud."],
 ];
-/** After a page, when the player is talking to him. */
-export const ANY_QUESTIONS = ["Any questions?", "Questions? Make them good.", "Questions? Speak up, damn it."];
+/** At the end of a page, when he's teaching from his notes and can't judge an answer. */
+export const YOUR_TURN = ["Tell me when you're ready for the next bit.", "Got it? Say next. And don't lie to me.", "Did any of that go in? Say next, damn it."];
+/** Shown while he's teaching without his live AI. */
+export const FROM_NOTES: Record<string, string> = {
+  off: "His live brain isn't switched on, so he's teaching from his notes.",
+  enough: "He's out of live answers for today, so he's teaching from his notes.",
+  busy: "His live brain is busy, so he's using his notes for this part.",
+  login: "Your login ran out, so he's teaching from his notes.",
+};
 /** Going back to the lesson after a question. */
 export const BACK_TO_IT = ["Right. Where was I.", "Anyway. Back to me.", "Where the hell was I? Right."];
 /** When his live AI can't answer. */
 export const NO_ANSWER: Record<string, string> = {
   off: "I can't answer questions yet, because my live brain isn't switched on. The class still works.",
-  enough: "That's 20 questions today. Even I need a nap. Ask me again tomorrow.",
+  enough: "That's all the talking I do in one day. Ask me again tomorrow.",
   busy: "Too many people are shouting at me right now. Try again in a minute, or tomorrow if I'm still busy.",
   login: "Your login ran out. Log in again and ask me.",
   bad: "That one's too long. Make it shorter.",

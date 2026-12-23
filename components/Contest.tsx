@@ -4,18 +4,19 @@ import { CONTEST_SECONDS, CONTEST_SIZE, nextQuestion, sendAnswer, type Asked, ty
 import type { Mood } from "@/lib/fish.ts";
 import { oneOf } from "@/lib/game.ts";
 import { RIGHT, TOO_SLOW, WRONG } from "@/lib/roasts.ts";
-import { Versus } from "./Battle.tsx";
+import { ArenaTop, Versus } from "./Battle.tsx";
 import type { Player } from "./bits.tsx";
 
-type Props = { id: string; player: Player; playerName: string; level: number; play: (...notes: number[]) => void; onDone: (points: number) => void };
+type Props = { id: string; player: Player; playerName: string; level: number; play: (...notes: number[]) => void; onDone: (points: number) => void; onLeave: () => void };
 
 /** A contest run. The server deals each question, keeps the time and marks the answer. */
-export function ContestRun({ id, player, playerName, level, play, onDone }: Props) {
+export function ContestRun({ id, player, playerName, level, play, onDone, onLeave }: Props) {
   const [q, setQ] = useState<Asked | null>(null);
   const [marked, setMarked] = useState<Marked | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [left, setLeft] = useState(CONTEST_SECONDS);
   const [lost, setLost] = useState(false);
+  const [marks, setMarks] = useState<boolean[]>([]);
   const [say, setSay] = useState<{ text: string; mood: Mood }>({ text: "One try. Don't embarrass me.", mood: "flat" });
   const deadline = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -41,6 +42,7 @@ export function ContestRun({ id, player, playerName, level, play, onDone }: Prop
     try {
       const m = await sendAnswer(id, q.n, pick);
       setMarked(m);
+      setMarks((all) => { const a = [...all]; a[q.n] = m.ok; return a; });
       setSay({ text: oneOf((m.ok ? RIGHT : m.late ? TOO_SLOW : WRONG)[level]), mood: m.ok ? "smug" : "shout" });
       if (m.ok) play(440, 554, 659 + m.combo * 60);
       else play(220, 155);
@@ -77,19 +79,16 @@ export function ContestRun({ id, player, playerName, level, play, onDone }: Prop
   const right = marked?.right ?? q?.right ?? 0;
   return (
     <section className="arena">
+      <ArenaTop marks={Array.from({ length: CONTEST_SIZE }, (_, i) => marks[i])} now={q?.n ?? 0} points={marked?.points ?? q?.points ?? 0} leaving="You lose the question you're on. You can come back for the rest until the contest closes." onLeave={onLeave} />
       <Versus player={player} name={playerName} under="One try" left={left} seconds={CONTEST_SECONDS} size={CONTEST_SIZE} right={right} say={say} was={marked ? marked.ok : undefined} turn={q?.n ?? 0} />
       <div className="card">
         {q && (
           <>
-            <div className="line">
-              <span>{q.n + 1} of {CONTEST_SIZE}</span>
-              <span className="combo">{marked && marked.combo > 1 ? `Combo x${marked.combo}` : ""}</span>
-              <span>{marked?.points ?? q.points} points</span>
-            </div>
+            <div className="line"><span>Question {q.n + 1} of {CONTEST_SIZE}</span>{marked && marked.combo > 1 && <span className="combo">Combo x{marked.combo}</span>}</div>
             <h2 className="q" ref={heading} tabIndex={-1}>{q.ask}</h2>
             <div className="opts">
               {q.options.map((o, i) => (
-                <button key={o} disabled={picked !== null} className={marked ? (i === marked.answer ? "yes" : i === picked ? "no" : "") : i === picked ? "sent" : ""} onClick={() => choose(i)}>{o}</button>
+                <button key={o} disabled={picked !== null} className={marked ? (i === marked.answer ? "yes" : i === picked ? "no" : "") : i === picked ? "sent" : ""} onClick={() => choose(i)}><b>{"ABCD"[i]}</b>{o}</button>
               ))}
             </div>
           </>

@@ -9,7 +9,7 @@ const MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 export const maxDuration = 30;
 const no = (problem: string, status: number) => Response.json({ problem }, { status });
 
-/** One answer from Kivo's live AI. Players only, 20 a day each. */
+/** One answer from Kivo's live AI. Players only, 60 a day each. */
 export async function POST(request: Request) {
   const text = await request.text();
   if (text.length > 12000) return no("bad", 413);
@@ -30,6 +30,8 @@ export async function POST(request: Request) {
   const left = Number(await turn.text());
 
   const messages = [{ role: "system", content: brief(ask) }, ...ask.turns.map((t) => ({ role: t.me ? "user" : "assistant", content: t.text }))];
+  // In class he may speak without being asked anything.
+  if (ask.job && messages.at(-1)!.role !== "user") messages.push({ role: "user", content: "Go on." });
   let busy = false;
   for (const model of MODELS) {
     try {

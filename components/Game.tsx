@@ -184,6 +184,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
     const { stage, lesson } = placeIn(save, c);
     return { stars: save.stars, lessons: save.lessons, know: save.know, free: dealFor(save, c) === "none" ? freeLesson(c, save.know).id : undefined, current: stage, next: lesson?.id };
   };
+  const goHome = () => {
+    setTab("home");
+    setView({ at: "map" });
+  };
   const backTo = (stage: number) => () => setView({ at: "course", course: courseOf(stage) });
 
   function learned(stage: number, lesson: Lesson, perfect: boolean, call?: boolean) {
@@ -274,7 +278,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           onAsk={ask}
         />
       )}
-      <header className="hud" hidden={!["battle", "contest", "result", "learned"].includes(view.at)}>
+      <header className="hud" hidden={!["result", "learned"].includes(view.at)}>
         <button className="who" aria-label="Edit your player" disabled>
           <Avatar player={save} />
           <span>
@@ -386,6 +390,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
               await refresh();
               setView({ at: "board" });
             }}
+            onLeave={() => { refresh(); setView({ at: "map" }); }}
           />
         )}
         {view.at === "board" && (contests?.last ? <ContestBoard save={save} last={contests.last} onBack={() => setView({ at: "map" })} /> : <div className="home"><p className="mute center" role="status">Loading the board…</p><button className="btn" onClick={() => setView({ at: "map" })}>Back</button></div>)}
@@ -407,6 +412,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
               </div>
               <button className="btn" onClick={() => goOn(view.stage, view.call)}>{dealFor(save, courseOf(view.stage)) === "none" ? "Unlock the course" : nextIn(view.stage) ? `Next${view.call ? " class" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
               <button className="btn alt" onClick={backTo(view.stage)}>Back to the course</button>
+              <button className="btn plain" onClick={goHome}><Icon name="home" />Back home</button>
             </div>
           </section>
         )}
@@ -440,10 +446,11 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             level={save.level}
             play={play}
             onDone={(answers) => finish(view.run, answers)}
+            onLeave={view.run.stage === undefined ? goHome : backTo(view.run.stage)}
           />
         )}
         {view.at === "result" && (
-          <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} onDuel={() => begin({ cards: deal() })} />
+          <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} onDuel={() => begin({ cards: deal() })} onHome={goHome} onRematch={() => setView({ at: "finding", foe: computerPlayer() })} />
         )}
       </main>
     </div>
@@ -457,9 +464,12 @@ type ResultProps = {
   onDive: (stage: number) => void;
   onNext: (stage: number) => void;
   onDuel: () => void;
+  onHome: () => void;
+  /** Another go against a stranger. */
+  onRematch: () => void;
 };
 
-function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
+function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch }: ResultProps) {
   const { run, answers, rankUp, line } = view;
   const s = score(answers);
   const promoted = rankUp ? ` You're now a ${rankUp}!` : "";
@@ -487,6 +497,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
             {!stars ? "Try again" : ends ? "Battle a friend" : "Next level"}
           </button>
           <button className="btn alt" onClick={onMap}>Back to the course</button>
+          <button className="btn plain" onClick={onHome}><Icon name="home" />Back home</button>
         </div>
       </section>
     );
@@ -505,7 +516,8 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
             <div className={!win && !draw ? "win" : ""}><Avatar player={{ name: "", img: "", fish: foe.fish }} />{foe.name}<b>{foe.points}</b>{foe.right} of 5 right</div>
           </div>
           <p>{line}{promoted}</p>
-          <button className="btn" onClick={onMap}>Play again</button>
+          <button className="btn" onClick={onRematch}>Play again</button>
+          <button className="btn alt" onClick={onHome}><Icon name="home" />Back home</button>
         </div>
       </section>
     );
@@ -529,7 +541,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
         )}
         <p>{line}{promoted}</p>
         <Share run={run} answers={answers} save={save} points={s.points} rival={rival} />
-        <button className="btn alt" onClick={onMap}>{rival ? "Learn Sui with Kivo" : "Back home"}</button>
+        <button className="btn alt" onClick={onHome}><Icon name="home" />{rival && !save.ready ? "Learn Sui with Kivo" : "Back home"}</button>
       </div>
     </section>
   );

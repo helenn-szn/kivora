@@ -49,6 +49,9 @@ export function matchAnswer(heard: string, options: string[]): number {
   return best >= 0.5 && marks.filter((m) => m === best).length === 1 ? marks.indexOf(best) : -1;
 }
 
+/** Whether they're asking something rather than answering. Speech has no question marks, so the first words decide. */
+export const isQuestion = (t: string) => /\?\s*$/.test(t) || /^(so |but |and |wait |hold on |sorry |kivo )*(what|why|how|when|where|who|which|can (you|i|we)|could (you|i)|do (you|i|we)|does|is (it|that|this|there)|are (you|there|they)|explain|give me|tell me|say (it|that)|repeat|help|just tell|i don'?t (get|understand))\b/i.test(t.trim());
+
 export const canSpeak = () => typeof speechSynthesis !== "undefined";
 export const englishVoices = () => (canSpeak() ? speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en")) : []);
 

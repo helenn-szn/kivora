@@ -1,8 +1,11 @@
+"use client";
+import { useState } from "react";
 import { lessonsAt, minutesFor, type Know, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { courseOf, stageOpen as isOpen, type Course } from "@/lib/courses.ts";
 import { STAGES } from "@/lib/questions.ts";
 import { FishPic, Icon, Stars } from "./bits.tsx";
+import { Pop } from "./Pop.tsx";
 
 export type Progress = {
   stars: number[];
@@ -82,11 +85,23 @@ export function Outline(p: OutlineProps & { course: Course }) {
   return (
     <div className="outline">
       {p.course.stages.map((stage) => <Level key={stage} {...p} stage={stage} />)}
-      <details className="fold">
-        <summary><strong>Course map</strong><Icon name="down" /></summary>
-        <CourseMap course={p.course} progress={p.progress} onLesson={p.onLesson} onBattle={p.onBattle} />
-      </details>
     </div>
+  );
+}
+
+/** The course as a path, in a window of its own. */
+export function MapButton(p: Props & { course: Course }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="mapbtn" onClick={() => setOpen(true)}><Icon name="map" />Course map</button>
+      {open && (
+        <Pop label={`${p.course.name} map`} className="mapbox" onClose={() => setOpen(false)}>
+          <h2>{p.course.name}</h2>
+          <CourseMap {...p} />
+        </Pop>
+      )}
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { POST } from "../app/api/kivo/route.ts";
-import { LESSONS } from "../lib/course.ts";
+import { LESSONS, pagesFor } from "../lib/course.ts";
 import { brief, factsFor, readAsk, tidy } from "../lib/kivo.ts";
 import { load, miss } from "../lib/save.ts";
 
@@ -83,4 +83,22 @@ test("the server: login, daily share, the backup model, and no key", async () =>
     globalThis.fetch = real;
     console.error = log;
   }
+});
+
+test("in class he teaches the page he's on, and reacts to what was said", () => {
+  const here = { l: "blockchain", p: 1 };
+  const first = readAsk({ job: "teach", turns: [], here: { l: "blockchain", p: 0 }, know: "new", level: 0, name: "" })!;
+  assert.match(brief(first), /grumpy hello/);
+  const page = pagesFor(LESSONS.find((l) => l.id === "blockchain")!, "new")[1];
+  const next = brief(readAsk({ job: "teach", turns: [{ me: false, text: "Who?" }, { me: true, text: "everyone" }], here, know: "new", level: 0, name: "" })!);
+  assert.ok(next.includes(page.text) && /React to what the student just said/.test(next));
+  assert.match(brief(readAsk({ job: "teach", turns: [{ me: true, text: "ok" }], here: { l: "blockchain", p: 99 }, know: "new", level: 0, name: "" })!), /quiz time/);
+});
+
+test("a job needs a lesson, and a question needs asking", () => {
+  assert.equal(readAsk({ job: "teach", turns: [] }), null);
+  assert.equal(readAsk({ job: "wrong", turns: [], here: { l: "blockchain", p: 0 } }), null);
+  assert.equal(readAsk({ turns: [] }), null);
+  const wrong = readAsk({ job: "wrong", picked: "Magic", turns: [], here: { l: "blockchain", p: 0, q: 0 } })!;
+  assert.match(brief(wrong), /The student answered "Magic"/);
 });

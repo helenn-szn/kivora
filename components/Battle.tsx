@@ -5,6 +5,7 @@ import { KIVO, type Mood } from "@/lib/fish.ts";
 import { QUESTIONS } from "@/lib/questions.ts";
 import { RIGHT, TOO_SLOW } from "@/lib/roasts.ts";
 import { Avatar, FishPic, Icon, type Player } from "./bits.tsx";
+import { Quit } from "./Pop.tsx";
 
 const RING = 213.6;
 
@@ -20,6 +21,7 @@ type Props = {
   level: number;
   play: (...notes: number[]) => void;
   onDone: (answers: Answer[]) => void;
+  onLeave: () => void;
 };
 
 type VersusProps = {
@@ -38,35 +40,56 @@ type VersusProps = {
   was?: boolean;
   turn: number;
 };
-/** The player, the clock and Kivo. Battles and contests share it. */
-export const Versus = (p: VersusProps) => (
-  <>
-    <div className="vs">
-      <div className="side">
-        <div key={`me${p.turn}${p.was}`} className={p.was === false ? "hit" : ""}><Avatar player={p.player} /></div>
-        <span>{p.name}</span>
-        <div className="hearts" role={p.hearts === undefined ? undefined : "img"} aria-label={p.hearts === undefined ? undefined : `${p.hearts} of ${HEARTS} hearts`}>
-          {p.hearts === undefined ? p.under : [0, 1, 2].map((i) => <Icon key={i} name="heart" color={i < p.hearts! ? "#ff6b5e" : "#ffffff40"} />)}
+/** The player, the clock and Kivo, facing each other. Battles and contests share it. */
+export const Versus = (p: VersusProps) => {
+  const share = Math.max(0, Math.min(1, p.left / p.seconds));
+  return (
+    <>
+      <div className="duel">
+        <div className="side">
+          <div key={`me${p.turn}${p.was}`} className={`who2 ${p.was === false ? "hit" : ""}`}><Avatar player={p.player} /></div>
+          <div className="stat">
+            <strong>{p.name}</strong>
+            <div className="hearts" role={p.hearts === undefined ? undefined : "img"} aria-label={p.hearts === undefined ? undefined : `${p.hearts} of ${HEARTS} hearts`}>
+              {p.hearts === undefined ? p.under : [0, 1, 2].map((i) => <Icon key={i} name="heart" color={i < p.hearts! ? "#ff6b5e" : "#ffffff33"} />)}
+            </div>
+          </div>
+        </div>
+        <div className={`ring ${p.left < 3 && p.was === undefined ? "low" : ""}`}>
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff24" strokeWidth="7" />
+            <circle cx="40" cy="40" r="34" fill="none" stroke={p.left < 3 ? "#ff7a6b" : "#ffd33d"} strokeWidth="7" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - share)} />
+          </svg>
+          <b>{Math.ceil(p.left)}</b>
+        </div>
+        <div className="side foe2">
+          <div key={`kivo${p.turn}${p.was}`} className={`who2 ${p.was === undefined ? "" : p.was ? "hit" : "puff"}`}><FishPic fish={KIVO} mood={p.say.mood} /></div>
+          <div className="stat">
+            <strong>Kivo</strong>
+            <div className="hp" role="img" aria-label={`Kivo's health: ${p.size - p.right} of ${p.size}`}>
+              {Array.from({ length: p.size }, (_, i) => <i key={i} className={i < p.size - p.right ? "" : "off"} />)}
+            </div>
+          </div>
         </div>
       </div>
-      <div className="ring">
-        <svg viewBox="0 0 80 80" aria-hidden="true">
-          <circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff33" strokeWidth="9" />
-          <circle cx="40" cy="40" r="34" fill="none" stroke={p.left < 3 ? "#ff8a7a" : "#fff"} strokeWidth="9" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, p.left / p.seconds))} />
-        </svg>
-        <b>{Math.ceil(p.left)}</b>
-      </div>
-      <div className="side">
-        <div key={`kivo${p.turn}${p.was}`} className={`foe ${p.was === undefined ? "" : p.was ? "hit" : "puff"}`}><FishPic fish={KIVO} mood={p.say.mood} /></div>
-        <span>Kivo</span>
-        <div className="hp" role="img" aria-label={`Kivo's health: ${p.size - p.right} of ${p.size}`}>
-          {Array.from({ length: p.size }, (_, i) => <i key={i} className={i < p.size - p.right ? "" : "off"} />)}
-        </div>
-      </div>
-    </div>
-    <div className="bubble" aria-live="polite">{p.say.text}</div>
-  </>
-);
+      <p className="roast" key={p.say.text} aria-live="polite">{p.say.text}</p>
+    </>
+  );
+};
+
+type TopProps = { /** One entry for each question: right, wrong, or not answered yet. */ marks: (boolean | undefined)[]; now: number; points: number; leaving: string; onLeave: () => void };
+/** The strip along the top: a way out, how far along they are, and the score. */
+export function ArenaTop({ marks, now, points, leaving, onLeave }: TopProps) {
+  const [quit, setQuit] = useState(false);
+  return (
+    <header className="atop">
+      <button className="ico" aria-label="Leave" onClick={() => setQuit(true)}><Icon name="close" /></button>
+      <div className="marks" role="img" aria-label={`Question ${now + 1} of ${marks.length}`}>{marks.map((m, i) => <i key={i} className={m === undefined ? (i === now ? "now" : "") : m ? "good" : "bad"} />)}</div>
+      <span className="pts"><b>{points}</b> points</span>
+      {quit && <Quit title="Leaving already?" text={leaving} stay="Keep playing" onStay={() => setQuit(false)} onLeave={onLeave} />}
+    </header>
+  );
+}
 
 export function Battle(p: Props) {
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -129,16 +152,13 @@ export function Battle(p: Props) {
 
   return (
     <section className="arena">
+      <ArenaTop marks={p.cards.map((_, i) => (answers[i] ? answers[i].picked === 0 : undefined))} now={index} points={s.points} leaving="This battle won't count, and the clock is still running." onLeave={p.onLeave} />
       <Versus player={p.player} name={p.playerName} under={p.underName} hearts={p.hearts ? s.hearts : undefined} left={left} seconds={p.seconds} size={n} right={s.right} say={say} was={answer && answer.picked === 0} turn={index} />
       <div className="card">
-        <div className="line">
-          <span>{index + 1} of {n}</span>
-          <span className="combo">{s.combo > 1 ? `Combo x${s.combo}` : ""}</span>
-          <span>{s.points} points</span>
-        </div>
+        <div className="line"><span>Question {index + 1} of {n}</span>{s.combo > 1 && <span className="combo">Combo x{s.combo}</span>}</div>
         <h2 className="q" ref={heading} tabIndex={-1}>{q.text}</h2>
         <div className="opts">
-          {card.order.map((o) => (
+          {card.order.map((o, i) => (
             <button
               key={o}
               data-o={o}
@@ -146,7 +166,7 @@ export function Battle(p: Props) {
               className={answer && o === 0 ? "yes" : answer?.picked === o ? "no" : cut.includes(o) ? "cut" : ""}
               onClick={() => choose(o)}
             >
-              {q.options[o]}
+              <b>{"ABCD"[i]}</b>{q.options[o]}
             </button>
           ))}
         </div>
@@ -168,7 +188,7 @@ export function Battle(p: Props) {
                 p.play(600, 400);
               }}
             >
-              Remove two
+              <Icon name="cut" />Remove two
             </button>
             <button
               disabled={used.time}
@@ -178,7 +198,7 @@ export function Battle(p: Props) {
                 p.play(700, 900);
               }}
             >
-              5 more seconds
+              <Icon name="clock" />5 more seconds
             </button>
           </div>
         )}

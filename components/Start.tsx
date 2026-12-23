@@ -9,8 +9,11 @@ import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
-import { Outline, type OutlineProps } from "./Path.tsx";
+import { MapButton, Outline, type OutlineProps } from "./Path.tsx";
+import { CourseArt } from "./CourseArt.tsx";
 import { Scene } from "./Picture.tsx";
+import { Sticker } from "./Badges.tsx";
+import { BADGES } from "@/lib/badges.ts";
 
 // Wallets only exist in the browser, so this part loads there.
 const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <button type="button" className="btn light" disabled><Icon name="wallet" />Connect Sui wallet</button> });
@@ -27,13 +30,24 @@ export function Welcome({ problem }: { problem: string }) {
     setSaid(await task);
     setBusy(false);
   };
+  const pick = (to: boolean) => () => {
+    setLogin(to);
+    setSaid("");
+  };
   return (
     <section className="welcome">
-      <span className="brand">Kivora</span>
-      <div className="wart"><span className="kivo"><FishPic fish={KIVO} /></span><p>Learn Sui from me. I will not be nice about it.</p></div>
-      <div>
-        <h1>{login ? "Back again? Log in." : "Learn Sui properly"}</h1>
-        <p>{login ? "Your courses are where you left them. So am I." : "Real lessons, surprise contests, and one very rude teacher. Your first lesson is free."}</p>
+      <div className="pitch">
+        <span className="brand">Kivora</span>
+        <h1>Learn Sui from a teacher who talks back</h1>
+        <p>Live classes, battles and surprise contests, run by one very rude pufferfish.</p>
+        <Preview />
+      </div>
+      <div className="panel">
+        <div className="tabs" role="group" aria-label="New or returning"><button aria-pressed={!login} onClick={pick(false)}>Sign up</button><button aria-pressed={login} onClick={pick(true)}>Log in</button></div>
+        <div>
+          <h2>{login ? "You came back" : "Create your account"}</h2>
+          <p className="mute">{login ? "Your courses are where you left them. So is Kivo." : "It's free, and so is your first lesson."}</p>
+        </div>
         <form
           className="wform"
           onSubmit={(e) => {
@@ -45,16 +59,28 @@ export function Welcome({ problem }: { problem: string }) {
           <WalletLogin onSay={setSaid} />
           {google && <button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><Google />Continue with Google</button>}
           <span className="or">or use your email</span>
-          <input type="email" name="email" aria-label="Email" placeholder="Email address" autoComplete="email" required />
-          <input type="password" name="password" aria-label="Password" placeholder={login ? "Password" : "Password, 8 characters or more"} autoComplete={login ? "current-password" : "new-password"} minLength={login ? undefined : 8} maxLength={72} required />
+          <label>Email<input type="email" name="email" placeholder="you@example.com" autoComplete="email" required /></label>
+          <label>Password<input type="password" name="password" placeholder={login ? "Your password" : "8 characters or more"} autoComplete={login ? "current-password" : "new-password"} minLength={login ? undefined : 8} maxLength={72} required /></label>
           {(said || problem) && <p className="said" role="alert">{said || problem}</p>}
-          <button className="btn" disabled={busy}>{busy ? "One moment…" : login ? "Log in" : "Create account"}</button>
+          <button className="btn ink" disabled={busy}>{busy ? "One moment…" : login ? "Log in" : "Create account"}</button>
         </form>
-        <button className="swap" onClick={() => { setLogin(!login); setSaid(""); }}>{login ? "New here? Sign up" : "Have an account? Log in"}</button>
       </div>
     </section>
   );
 }
+
+/** A peek at the app beside the form: a class in progress, two courses and a few badges. */
+const Preview = () => (
+  <div className="peek" aria-hidden="true">
+    <div className="pk1">
+      <div className="pkcam"><div className="face chatty"><FishPic fish={KIVO} /></div><span className="tname">Kivo<small>Talking</small></span></div>
+      <div className="pksay"><p className="his">So who can spend your coins?</p><p className="mine">Whoever has my key?</p><p className="his">Correct. I had an insult ready and everything.</p></div>
+    </div>
+    <div className="pk2"><CourseArt id="zero" /><strong>Sui from zero</strong><small>First lesson free</small></div>
+    <div className="pk3"><CourseArt id="nft" /><strong>NFTs</strong><small>Owning things</small></div>
+    <div className="pk4">{[1, 3, 7].map((i) => <Sticker key={i} badge={BADGES[i]} on />)}</div>
+  </div>
+);
 
 /** Three short steps after signing up: who you are, what you know, how you want to learn. */
 export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
@@ -218,7 +244,8 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
   return (
     <div className="cpage">
       <section className="ctop2 main">
-        <div className="cin">
+        <div className={c.free ? "cin" : "cin pict"}>
+          {!c.free && <CourseArt id={c.id} />}
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{c.name}</h1>
           <p>{c.about}</p>
@@ -232,7 +259,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
           <button className="btn" onClick={act}>{button}</button>
         </section>
         <div className="col">
-          {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2></div><Outline {...outline} course={c} /></>}
+          {c.free ? <Events course={c} save={save} outline={outline} /> : <><div className="ohead"><h2>What&apos;s inside</h2><MapButton {...outline} course={c} /></div><Outline {...outline} course={c} /></>}
         </div>
       </div>
     </div>
