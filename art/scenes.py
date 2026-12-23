@@ -1,5 +1,5 @@
 # The scenes behind public/art, modelled for Kivora in Blender. To draw them again: pip install bpy, then
-#   python art/scenes.py zero,safe 1400 700 72
+#   python art/scenes.py zero,safe 1260 1080 44
 import bpy,math,sys,random
 from mathutils import Vector
 R=math.radians
@@ -60,19 +60,26 @@ def group(objs,loc=(0,0,0),rot=(0,0,0),sc=1):
 def area(loc,to,size,power,col='#ffffff'):
     l=bpy.data.lights.new('l','AREA'); l.size=size; l.energy=power; l.color=hexc(col)[:3]; o=bpy.data.objects.new('l',l); bpy.context.collection.objects.link(o); o.location=loc
     o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
-def calm(h,white=.2,grey=.24):
-    c=[int(h[i:i+2],16) for i in(1,3,5)]; g=.3*c[0]+.59*c[1]+.11*c[2]; c=[(x*(1-grey)+g*grey)*(1-white)+255*white for x in c]; return '#%02x%02x%02x'%tuple(int(x) for x in c)
-def studio(wall,floor,world='#ffffff',cam=(0,-13.5,3.1),look=(0,0,1.75),lens=62,stripes=.13):
-    """The room: a glossy floor, and the app's four soft stripes standing behind as panels."""
-    wall,floor=calm(wall),calm(floor); lens*=.665
-    s=bpy.context.scene; w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=hexc(world); bg.inputs[1].default_value=.75
-    box(0,0,-.5,60,60,1,mat(floor,.32,coat=.25),0)
+def spot(loc,to,power,angle=50,blend=.9,col='#ffffff',size=.8):
+    l=bpy.data.lights.new('l','SPOT'); l.energy=power; l.spot_size=R(angle); l.spot_blend=blend; l.shadow_soft_size=size; l.color=hexc(col)[:3]; o=bpy.data.objects.new('l',l); bpy.context.collection.objects.link(o); o.location=loc
+    o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
+def studio(wall,floor,world='#ffffff',cam=(0,-13.5,3.0),look=(0,0,1.75),lens=62,stripes=.13,key=1,wash=1,drop=-.13):
+    """A dark stage: a polished floor, the app's four soft stripes as tall panels behind, and one pool of light.
+    The picture is nearly square, with quiet floor at the bottom for a title."""
+    lens*=.665
+    s=bpy.context.scene; w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=hexc(wall); bg.inputs[1].default_value=.10
+    box(0,0,-.5,60,60,1,mat(floor,.16,coat=.6),0)
     c=hexc(wall)
     for i in range(12):
-        m=mat(wall,.75); k=1+(i%4)*stripes; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=tuple(min(1,x*k+ (i%4)*.012) for x in c[:3])+(1,)
-        box(-15.4+i*2.8,5.2,6,2.8,.3+(i%4)*.3,14,m,.02)
-    area((-6,-7,9),(0,0,1.5),6,900); area((7,-4,6),(0,0,1.5),4,420,'#fff1dc'); area((0,3.6,8.5),(0,0,1),5,420); area((0,-11,1.5),(0,0,1.5),6,120)
-    cd=bpy.data.cameras.new('c'); cd.lens=lens; o=bpy.data.objects.new('c',cd); bpy.context.collection.objects.link(o); o.location=cam; o.rotation_euler=(Vector(look)-Vector(cam)).to_track_quat('-Z','Y').to_euler(); s.camera=o
+        m=mat(wall,.72); k=.75+(i%4)*stripes*2; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=tuple(min(1,x*k) for x in c[:3])+(1,)
+        box(-15.4+i*2.8,5.2,6,2.8,.3+(i%4)*.34,16,m,.03)
+    # The pool of light on the wall, the key from the front left, and two thin lights that draw the edges.
+    spot((-1,-4.5,11.5),(.4,5,2.4),3600*wash,74,1); spot((-5.5,-9,9),(0,0,1.5),7600*key,40,.9)
+    for x,p in ((7,620),(-7,420)):
+        # Seen only by what it lights, so its square doesn't show in the floor.
+        area((x,2.6,5),(0,0,1.6),2.4,p,'#dfe8ff').visible_glossy=False
+    area((0,-13,5.5),(0,0,1.6),5,420)
+    cd=bpy.data.cameras.new('c'); cd.lens=lens; cd.shift_y=drop; o=bpy.data.objects.new('c',cd); bpy.context.collection.objects.link(o); o.location=cam; o.rotation_euler=(Vector(look)-Vector(cam)).to_track_quat('-Z','Y').to_euler(); s.camera=o
 GOLD=lambda:mat('#ffbd3d',.24,.72,coat=.5); WHITE=lambda:mat('#f7f8fc',.22,coat=.6)
 
 def together(before,loc,sc):
@@ -83,7 +90,7 @@ def link(x,y,z,m,flat,s=1):
     a=[(-.62,0),(-.36,.42),(.36,.42),(.62,0),(.36,-.42),(-.36,-.42)]
     P=[(x+p*s,y+(q*s if flat else 0),z+(0 if flat else q*s)) for p,q in a]; return tube(P,.15*s,m,True)
 def zero():
-    studio('#2f5df0','#2149cf','#cfe0ff')
+    studio('#1c49f0','#0c2bb0')
     blue=mat('#5f8cff',.12,coat=1); pale=mat('#dfe8ff',.16,coat=.9)
     for i,(x,z,r) in enumerate(((-3.55,1.05,14),(-1.2,1.05,-9),(1.2,1.05,8),(3.6,1.28,-16))):
         s=1.55 if i<3 else 2.0
@@ -95,7 +102,7 @@ def shield(w,h):
     r+=[(w*.5*math.cos(R(90*i/n))**.75 if i<n else 0,h*.05-h*.55*math.sin(R(90*i/n))**1.15) for i in range(n+1)]
     return [(-x,y) for x,y in r[::-1]][1:]+r[1:-0 or None]
 def safe():
-    studio('#d9617a','#c04a65','#ffe3e8')
+    studio('#b3173f','#6d0c28')
     g=[poly(shield(3.3,3.9),.42,mat('#fff4f5',.18,coat=.9),(0,0,2.2),bev=.14),poly(shield(2.55,3.05),.2,mat('#e2506f',.12,coat=1),(0,-.38,2.2),bev=.08)]
     g.append(tube([(-.62,-.68,2.22),(-.14,-.68,1.72),(.72,-.68,2.72)],.15,GOLD(),smooth=False))
     for p in ((-.62,-.68,2.22),(-.14,-.68,1.72),(.72,-.68,2.72)): g.append(sph(*p,.15,GOLD()))
@@ -105,7 +112,7 @@ def safe():
     a=[box(0,0,0,1.7,.22,1.15,msg,.1),box(-.2,-.15,.22,1,.06,.13,mat('#d9617a',.4),.03),box(-.05,-.15,-.06,1.3,.06,.13,mat('#fff',.4),.03)]
     group(a,(3.55,.4,1.05),(0,8,-22)); b=[box(0,0,0,1.5,.22,1,msg,.1),box(0,-.15,.1,1,.06,.13,mat('#fff',.4),.03),box(-.2,-.15,-.15,.6,.06,.13,mat('#fff',.4),.03)]; group(b,(-3.5,.5,.85),(0,-9,20))
 def walrus():
-    studio('#6f5fd8','#5746bd','#e4deff')
+    studio('#4d30c9','#2a1690')
     old=set(bpy.context.scene.objects)
     sh=[mat('#f1eeff',.2,coat=.8),mat('#a99bff',.14,coat=1),GOLD()]
     # An open grid of trays, with the pieces of one file spread through it.
@@ -123,7 +130,7 @@ def lockbody(col,m2,s=1):
     b.append(tube(pts,.2,m2)); b+= [cyl(0,-.54,1.12,.27,.12,mat('#3a1c10',.3),.03,(90,0,0)),box(0,-.55,.75,.17,.1,.55,mat('#3a1c10',.3),.04)]
     return b
 def seal():
-    studio('#c98f5c','#ab7142','#fff0dc')
+    studio('#d0813c','#8a4a1a',wash=1.9)
     old=set(bpy.context.scene.objects)
     env=mat('#fff9ef',.35,coat=.3); fl=mat('#f3e3c9',.35,coat=.3)
     g=[box(0,0,0,4.6,.26,3.0,env,.12)]
@@ -136,7 +143,7 @@ def seal():
     # Off to one side, like the shelves: Seal's own logo goes beside it.
     together(old,(3.05,.2,.1),.6)
 def money():
-    studio('#3a9c97','#25807c','#dafff8')
+    studio('#07736c','#04443f')
     g=GOLD(); e=mat('#f0a02a',.3,.7,coat=.4)
     def pile(x,y,n,r=.78):
         random.seed(n)
@@ -145,7 +152,7 @@ def money():
     c=[cyl(0,0,0,1.0,.24,g,.07,(90,0,0)),tor(0,-.13,0,.74,.05,e,(90,0,0)),poly([(0,.44),(.36,0),(0,-.44),(-.36,0)],.08,mat('#fff4cf',.2,coat=.6),(0,-.16,0),bev=.03)]
     group(c,(3.75,-.9,1.03),(0,0,-22))
 def nft():
-    studio('#d9a93b','#b98620','#fff3d2')
+    studio('#c47a08','#6e3f03')
     fr=mat('#fffaf0',.22,coat=.7)
     def pic(x,y,w,h,rot,art):
         o=[box(0,0,0,w,.24,h,fr,.08),box(0,-.1,0,w-.36,.12,h-.36,mat(art,.4),.02)]; return o
@@ -160,7 +167,7 @@ def nft():
     F=[(0,1+(i+1)%n,1+i) for i in range(n)]+[(1+i,1+(i+1)%n,9+i) for i in range(n)]+[(1+(i+1)%n,9+(i+1)%n,9+i) for i in range(n)]+[tuple(range(9,17))]
     me=bpy.data.meshes.new('gem'); me.from_pydata(V,[],F); o=bpy.data.objects.new('gem',me); bpy.context.collection.objects.link(o); me.materials.append(st); o.location=(0,-.5,2.2); o.rotation_euler=(R(6),R(-7),R(12))
 def agents():
-    studio('#4fa874','#348a58','#e0ffea')
+    studio('#0a7a45','#054726')
     w=WHITE(); d=mat('#0f3323',.08,coat=1); gl=mat('#7dffb0',.3,emit=3.2); g=mat('#3f9464',.18,coat=.9)
     h=[box(0,0,0,2.9,2.0,2.2,w,.62),box(0,-.86,.02,2.2,.42,1.35,d,.3)]
     h+=[sph(x,-1.07,.12,.2,gl,(1,.35,1.25)) for x in(-.5,.5)]+[tube([(-.26,-1.09,-.32),(0,-1.1,-.42),(.26,-1.09,-.32)],.045,gl)]
@@ -169,7 +176,7 @@ def agents():
     c=[box(0,0,0,2.5,.12,1.55,mat('#123d2a',.16,coat=1),.1),box(0,-.05,.42,2.5,.06,.26,mat('#0a2418',.3),.0),box(-.72,-.08,-.02,.46,.05,.34,GOLD(),.03),box(-.35,-.08,-.48,1.3,.05,.12,mat('#8be0ac',.3),.03)]
     group(c,(2.6,-.5,1.45),(0,-14,-22))
 def move():
-    studio('#22358f','#182873','#b9c6ff',stripes=.2)
+    studio('#16268f','#0b1452',stripes=.2)
     y=GOLD(); 
     def br(s,x):
         P=[(x+s*.5,0,3.6),(x-s*.05,0,3.45),(x-s*.18,0,2.75),(x-s*.32,0,2.15),(x-s*.75,0,1.9),(x-s*.32,0,1.65),(x-s*.18,0,1.05),(x-s*.05,0,.35),(x+s*.5,0,.22)]

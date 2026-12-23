@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/mona-sans/wdth.css";
 import "./globals.css";
+import "./look.css";
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 

@@ -1,0 +1,79 @@
+/* The finish on top of globals.css: type, shape and light.
+   One idea: every course is a lit stage, and the page around it stays quiet. */
+:root{--bg:#fff;--ink:#090c18;--mute:#5b6275;--mid:#3d4458;--line:#e7e9f0;--soft:#f3f4f8;--well:#eceef4;--card:#f5f6fa;--sea:#1b46f5;--deep:#1233c4;--up:none;--night:#070b1c;--r1:28px;--r2:20px}
+body{font-family:"Mona Sans Variable","Mona Sans",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you strong,.amount,.event b,.event strong{font-stretch:112%;letter-spacing:-.032em;font-weight:640}
+.brand{font-weight:720;letter-spacing:-.04em}
+.btn,.askbtn,.handup,.chip,.pow button,.cash,.ctop2 .go,.event em,.event .mic{border-radius:999px}
+.btn{font-weight:600;padding:8px 26px}.btn:not(.light,.alt,.ghosty,.ink,.plain){background:linear-gradient(#3a63ff,#1b46f5);box-shadow:inset 0 1px #ffffff40,0 1px 2px #0a1c6b40}
+.btn:not(:disabled):hover{filter:brightness(1.07)}.btn.alt{background:var(--well)}
+.card,.fold{border-radius:var(--r2)}.tabs,.seg{border-radius:999px}.tabs button,.seg button{border-radius:999px}
+.ico{background:var(--soft)}
+
+/* The colour each stage fades into */
+.lk-zero{--g:#020c52}.lk-safe{--g:#3a0312}.lk-walrus{--g:#12055c}.lk-seal{--g:#4a2203}.lk-money{--g:#022321}.lk-nft{--g:#3a2002}.lk-agents{--g:#02230f}.lk-move{--g:#04082f}.lk-camp{--g:#0a1030}
+.main,.welcome,.asking>header{background:repeating-linear-gradient(90deg,#fff0 0,#ffffff12 var(--band)),radial-gradient(70% 120% at 72% -10%,#4d7dff,#4d7dff00 70%),linear-gradient(165deg,#1c46ea,#0a1c8e)}
+
+/* Home */
+.home{gap:18px}.head h1{font-size:30px}.ohead{margin-top:18px}.ohead h2{font-size:24px}
+.hero.main{border-radius:var(--r1);padding:28px 24px}
+.hero.lit{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r1);padding:0;min-height:470px;display:flex;align-items:flex-end;background:var(--g,var(--night))}
+.hero.lit>.art1,.hero.lit>.cities{position:absolute;inset:0;z-index:-2}.hero.lit>.art1>img:first-child{object-position:50% 0}
+.hero.lit::before,.ctop2.lit::before{content:"";position:absolute;inset:0;z-index:-1}.hero.lit::before{background:linear-gradient(180deg,#0000 34%,color-mix(in srgb,var(--g,#0000) 82%,#0000) 62%,var(--g,#0000) 92%)}
+.hin{width:100%;padding:24px 22px}.hero.lit h2{font-size:clamp(33px,5vw,58px);line-height:1.02;margin:8px 0 20px;max-width:13em}.lit .hrow{justify-content:flex-start}.hero small{font-size:16px;font-weight:560;color:#fff}
+.left,.ctag{background:#ffffff2b!important;color:#fff;backdrop-filter:blur(10px)}.lit .cta{margin-top:0}.hero.lit .hprog{margin-top:20px}
+.ghosty{background:#ffffff24;backdrop-filter:blur(12px)}
+.under{display:grid;gap:18px}.note{padding:0}.kivo{width:48px;height:48px}.note p{font-size:16px;color:var(--mid)}.askbtn{padding:0 20px}
+.tiles{gap:0}.tiles div{background:none;box-shadow:none;border-radius:0;padding:2px 8px}.tiles div+div{border-left:1px solid var(--line)}.tiles b,.tot b{font-stretch:112%;font-size:30px}
+
+/* Course posters */
+.ccard,.mini,.campline{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--g);border-radius:var(--r1);text-align:left}
+.ccard .art1,.ccard .cities,.mini .art1{position:absolute;inset:0;height:100%;margin:0;z-index:-2}.ccard .art1>img:first-child,.mini .art1>img:first-child{object-position:50% 0}
+.ccard::before,.mini::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 38%,color-mix(in srgb,var(--g) 78%,#0000) 60%,var(--g) 88%)}
+.ccard{min-height:410px;padding:22px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.ccard .ctag{order:-1}.ccard strong{margin-top:auto!important;font-size:30px;line-height:1.05}.ccard>span:nth-of-type(2),.ccard>span:not(.ctag,.cfoot,.art1,.cities){font-size:16px;line-height:1.4;color:#ffffffe0;max-width:38ch}
+.ccard .cfoot{color:#ffffffc9;margin-top:12px}.ccard .cfoot b{background:#fff;color:var(--ink);border-radius:999px;padding:11px 20px;font-weight:620;font-size:15px}
+.ccard:hover,.mini:hover{filter:none}.ccard .mark,.mini .mark{bottom:auto!important}
+.ccard .a-walrus .mark,.mini .a-walrus .mark{height:57%;top:7%;left:0}.ccard .a-seal .mark,.mini .a-seal .mark{top:26%;width:52%}
+.rail{gap:14px}.mini{flex:0 0 218px;height:270px;padding:18px;justify-content:flex-end;gap:2px}.mini strong{font-size:21px;line-height:1.1;padding:0}.mini>span:last-child{padding:0;color:#ffffffc9;font-size:15px}
+.cities{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%}.cities img{width:100%;height:100%;object-fit:cover;display:block}
+.campline{--g:#0a1030;display:flex;align-items:flex-end;min-height:330px;width:100%;margin-top:14px}.campline .cities{position:absolute;inset:0;z-index:-2}.campline::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 20%,#0a1030b8 62%,#0a1030f2)}
+.cwords{display:grid;gap:6px;padding:24px 22px;justify-items:start}.cwords strong{font-size:32px;line-height:1.05}.cwords>span{color:#ffffffe0}.cwords b{margin-top:10px;background:#fff;color:var(--ink);border-radius:999px;padding:12px 22px;font-weight:620;font-size:15px}
+
+/* A course */
+.ctop2.lit{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--g);display:flex;min-height:540px;align-items:stretch}
+.ctop2>.art1{position:absolute;inset:0;z-index:-2}.ctop2>.art1>img:first-child{object-position:50% 0}.ctop2.lit::before{background:linear-gradient(180deg,#0000 30%,color-mix(in srgb,var(--g) 82%,#0000) 58%,var(--g) 90%)}
+.ctop2 .cin{width:100%;margin:0 auto}.lit .cin{display:flex;flex-direction:column;align-items:flex-start}.ctop2.lit h1{margin-top:auto}.ctop2 h1{font-size:40px;line-height:1.03}.ctop2 p{font-size:17px;color:#ffffffe6}.ctop2 .hprog{width:100%;max-width:420px}.ctop2 .ico{backdrop-filter:blur(12px)}.facts span{background:#ffffff24;backdrop-filter:blur(10px);padding:6px 14px}
+.ctop2 .a-walrus .mark{height:50%;top:6%;bottom:auto}.ctop2 .a-seal .mark{top:26%}
+
+/* Surfaces that sit on a tinted card need to stand out from it */
+.panel,.sheet,.num,.how b,.namebox input,.wform input,input[type=text],.tabs [aria-pressed=true],.opts button>b,.faces .tool{background:var(--bg)}.card .meter,.card .opts button{--soft:var(--well)}
+.mapbtn,.opts button{border-radius:16px}.mapbtn{border-radius:999px!important}.sheet{border-radius:28px 28px 0 0}.panel{border-radius:32px 32px 0 0}
+.pk4{display:none!important}.pk2,.pk3{padding:0!important;color:#fff!important}.pk2 .art1,.pk3 .art1{height:150px!important;margin:0!important}.pk2 .art1::after,.pk3 .art1::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#02083aeb)}.pk3 .art1::after{background:linear-gradient(#0000 45%,#2a1702f0)}.pk2>:is(strong,small),.pk3>:is(strong,small){position:absolute;left:14px;bottom:28px;padding:0!important}.pk2>small,.pk3>small{bottom:10px;color:#ffffffd0!important}
+
+.lk-walrus::before{background:linear-gradient(180deg,#0000 36%,color-mix(in srgb,var(--g) 88%,#0000) 56%,var(--g) 66%)!important}
+
+/* Menus */
+.dock{background:color-mix(in srgb,var(--bg) 86%,#0000);backdrop-filter:blur(20px) saturate(1.6)}.dock nav button{color:var(--mute)}.dock [aria-current]{color:var(--ink)!important}
+.setting{padding:2px 22px}
+
+@media(min-width:700px){.sheet{border-radius:28px}.campline{min-height:380px}.cwords{padding:32px}}
+@media(min-width:960px){
+.panel{border-radius:32px}.pk2 .art1,.pk3 .art1{height:200px!important}.pk2{top:-14px!important}.pk3{top:auto!important;bottom:4px!important}
+.lit.lk-walrus::before{background:linear-gradient(90deg,var(--g) 27%,color-mix(in srgb,var(--g) 60%,#0000) 40%,#0000 58%)!important}
+.side-nav{background:var(--bg);border:0;padding:30px 18px 20px;width:248px}.frame{padding-left:248px}.side-nav .brand{font-size:26px;padding-bottom:30px}.side-nav nav button{border-radius:999px;padding:0 16px;color:var(--mute);font-weight:560}.side-nav [aria-current]{background:var(--soft)!important;color:var(--ink)!important}
+.home{max-width:1240px;padding:30px 40px 72px 16px;gap:24px}.head h1{font-size:40px}.ohead h2{font-size:30px}.ohead{margin-top:26px}
+.hero.main{padding:36px}.hero.lit{min-height:500px}.lit:is(.hero,.ctop2)>.art1{left:auto;right:0;width:min(74%,860px)}.lit:is(.hero,.ctop2)>.art1>img:first-child{object-position:50% 12%}.hero.lit::before{background:linear-gradient(90deg,var(--g) 27%,color-mix(in srgb,var(--g) 60%,#0000) 44%,#0000 66%),linear-gradient(180deg,#0000 66%,color-mix(in srgb,var(--g) 85%,#0000))}
+.hin{padding:44px;max-width:660px}.lit .cta .btn{flex:none!important;min-height:56px;padding:8px 30px}.hero.lit .hprog{max-width:380px;margin-top:26px}
+.under{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px;padding:4px 0}.under .tiles{width:auto;grid-template-columns:repeat(3,auto)}.under .tiles div{padding:0 26px;text-align:left}.under .askbtn{margin-left:8px}.under .note{justify-content:flex-start}
+.rail{gap:18px}.mini{height:330px;padding:22px}.mini strong{font-size:24px}
+.cgrid{gap:20px}.ccard{min-height:470px;padding:28px}.four .ccard{min-height:540px}.four .ccard strong{font-size:38px}
+.campline{min-height:420px}.cwords{padding:40px}.cwords strong{font-size:44px}
+.cpage{padding:16px 24px 0 0}.ctop2{border-radius:var(--r1);padding:28px 40px 40px}.ctop2.lit{min-height:480px}.lit .cin{max-width:none}.lit:is(.hero,.ctop2) .a-walrus .mark{height:82%;top:auto;bottom:0;left:24%}.lit:is(.hero,.ctop2) .a-seal .mark{width:40%;left:20%;top:34%}.ctop2 h1{font-size:60px}.ctop2.lit::before{background:linear-gradient(90deg,var(--g) 27%,color-mix(in srgb,var(--g) 60%,#0000) 44%,#0000 66%),linear-gradient(180deg,#0000 66%,color-mix(in srgb,var(--g) 85%,#0000))}.ctop2 .cin>p{max-width:23em}
+.split .pay{margin-top:58px}
+}
+[data-look=dark]{color-scheme:dark;--bg:#070a16;--ink:#f3f5fd;--mute:#98a1bd;--mid:#c3cadf;--line:#ffffff17;--soft:#141a2f;--well:#1b2240;--card:#10152a;--hi:#1a2858;--hiink:#b9caff;--deep:#9db5ff}
+[data-look=dark] :is(.btn.light,.cfoot b,.cwords b,.btn.ink){color:#090c18}[data-look=dark] :is(.askbtn,.handup,.btn.ink){background:#fff;color:#090c18}
+
+/* Rooms with a coloured floor keep white cards. Boxes inside any card sit one shade deeper. */
+.klass,.arena,.lesson{--card:#fff}.card,.fold,.kboard,.ktalk{--soft:#eceef5}.klass :is(.kboard,.ktalk),.lesson .card{--soft:#f1f3f9}.asking footer{background:var(--bg)}
+.vault .seal:not(.shut){background:var(--bg)}

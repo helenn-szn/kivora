@@ -246,9 +246,9 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
     : ["First lesson free", `Like it? The rest unlocks with $${STAKE} you get back`, "Try it", onTry] as const;
   return (
     <div className="cpage">
-      <section className="ctop2 main">
-        <div className={c.free ? "cin" : "cin pict"}>
-          {!c.free && <Art name={c.id} />}
+      <section className={c.free ? "ctop2 main" : `ctop2 lit lk-${c.id}`}>
+        {!c.free && <Art name={c.id} />}
+        <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
           <h1>{c.name}</h1>
           <p>{c.about}</p>

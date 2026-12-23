@@ -2,6 +2,7 @@
 import { COURSES, DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
 import type { Contests } from "@/lib/contest.ts";
 import { KNOW } from "@/lib/course.ts";
+import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
 import { BOSS, STAGES } from "@/lib/questions.ts";
@@ -10,7 +11,7 @@ import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Art } from "./CourseArt.tsx";
-import { Scene } from "./Picture.tsx";
+import { Poster } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Match.tsx";
 import { Leaders } from "./Podium.tsx";
 import { Dock } from "./Side.tsx";
@@ -134,18 +135,17 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, co
     ? "That battle link is broken. Or somebody tried to cheat. I respect it."
     : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : save.xp ? "Oh. You again. Good. Sit." : "First lesson's on me. Don't make it weird.";
   const other = <button className="btn ghosty" aria-label={call ? "Read it instead" : "Join a live class instead"} onClick={() => c && onGo(c, !call)}><Icon name={call ? "book" : "mic"} />{call ? "Read" : "Live class"}</button>;
+  const courses = [...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp);
   return (
     <>
-      <div className="cols">
-      <div className="col">
-      <section className="hero main">
+      <section className={c ? `hero lit lk-${c.id}` : "hero main"}>
+        {c && (c.free ? <Cities /> : <Art name={c.id} />)}
         {!c || !place || !free ? (
-          <><small>All done</small><h2>You finished every course</h2><div className="cta"><button className="btn light" onClick={() => onTab("battle")}>Go and win something</button></div></>
+          <div className="hin"><small>All done</small><h2>You finished every course</h2><div className="cta"><button className="btn light" onClick={() => onTab("battle")}>Go and win something</button></div></div>
         ) : (
-          <>
+          <div className="hin">
             <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "free" ? "Free course" : deal === "none" ? tried ? `$${STAKE} to unlock` : "Free lesson" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : "Time's up"}</span>}</div>
             <h2>{deal === "none" ? (tried ? "Liked it? Keep going" : free.title) : place.lesson?.title ?? `Battle: ${STAGES[place.stage].name}`}</h2>
-            <div className="hprog"><div className="meter"><i style={{ width: `${(doneIn(save, c) / total) * 100}%` }} /></div><span>{doneIn(save, c)} of {total} lessons</span></div>
             {deal === "none" && tried ? (
               <div className="cta"><button className="btn light" onClick={() => onCommit(c)}>Unlock the course</button></div>
             ) : (
@@ -154,35 +154,41 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, co
                 {place.lesson && other}
               </div>
             )}
-          </>
+            <div className="hprog"><div className="meter"><i style={{ width: `${(doneIn(save, c) / total) * 100}%` }} /></div><span>{doneIn(save, c)} of {total} lessons</span></div>
+          </div>
         )}
       </section>
-      <section className="note">
-        <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
-        <p>{says}</p>
-        <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Kivo</button>
-      </section>
-      <section className="tiles">
-        <div><b>{save.lessons.length}</b>{save.lessons.length === 1 ? "lesson done" : "lessons done"}</div>
-        <div><b>{Object.keys(save.badges).length}</b>{Object.keys(save.badges).length === 1 ? "badge" : "badges"}</div>
-        <div><b>{save.xp}</b>XP</div>
-      </section>
+      <div className="under">
+        <section className="note">
+          <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
+          <p>{says}</p>
+          <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Kivo</button>
+        </section>
+        <section className="tiles">
+          <div><b>{save.lessons.length}</b>{save.lessons.length === 1 ? "lesson done" : "lessons done"}</div>
+          <div><b>{Object.keys(save.badges).length}</b>{Object.keys(save.badges).length === 1 ? "badge" : "badges"}</div>
+          <div><b>{save.xp}</b>XP</div>
+        </section>
       </div>
-      <div className="col">
       <ContestLine live={contests?.live} onOpen={() => onTab("battle")} />
-      <div className="ohead"><h2>What&apos;s new on Sui</h2></div>
-      <CourseCard course={camp} save={save} onOpen={() => onCourse(camp)} />
-      </div>
-      </div>
-      <div className="ohead"><h2>All courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
+      <div className="ohead"><h2>Courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
       <div className="rail">
-        {[...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp).map((x) => (
-          <button key={x.id} className={`mini ${x.look}`} onClick={() => onCourse(x)}><Art name={x.id} /><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
+        {courses.map((x) => (
+          <button key={x.id} className={`mini lk-${x.id}`} onClick={() => onCourse(x)}><Art name={x.id} /><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
         ))}
       </div>
+      {c !== camp && (
+        <button className="campline" onClick={() => onCourse(camp)}>
+          <Cities />
+          <span className="cwords"><strong>{camp.name}</strong><span>{camp.about}</span><b>{doneIn(save, camp) ? "Continue" : "Start free"}</b></span>
+        </button>
+      )}
     </>
   );
 }
+
+/** Basecamp's three cities, side by side. */
+const Cities = () => <span className="cities">{YEARS.map((y) => <Poster key={y.year} name={y.picture} />)}</span>;
 
 function CourseCard({ course: c, save, step, onOpen }: { course: Course; save: Save; /** Where it comes on their path. */ step?: number; onOpen: () => void }) {
   const n = lessonsIn(c, save.know).length;
@@ -190,8 +196,8 @@ function CourseCard({ course: c, save, step, onOpen }: { course: Course; save: S
   const tried = save.lessons.includes(freeLesson(c, save.know).id);
   const all = finished(save, c);
   return (
-    <button className={`ccard ${c.look}`} onClick={onOpen}>
-      {c.free ? <i className="strip">{lessonsIn(c, save.know).map((l) => <Scene key={l.id} name={l.picture} />)}</i> : <i className="strip one"><Art name={c.id} /></i>}
+    <button className={`ccard lk-${c.id}`} onClick={onOpen}>
+      {c.free ? <Cities /> : <Art name={c.id} />}
       <span className="ctag">{deal === "back" ? "Finished" : deal === "on" ? `${daysLeft(save.deposits[c.id])} days left` : step === 1 ? "Start here" : step ? `Step ${step}` : c.tag}</span>
       <strong>{c.name}</strong>
       <span>{c.about}</span>

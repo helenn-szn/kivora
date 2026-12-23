@@ -13,7 +13,7 @@ export const ownerNote = (name: string) => MARK[name]?.note;
 /** Our own 3D graphics, one for each course. The files are in public/art, and the scenes that made them are in art/. */
 export const Art = ({ name }: { name: string }) => (
   <span className={`art1 a-${name}`}>
-    <img src={`/art/${name}.webp`} alt="" width={1400} height={700} loading="lazy" />
+    <img src={`/art/${name}.webp`} alt="" width={1260} height={1080} loading="lazy" />
     {MARK[name] && <img className="mark" src={`/brand/${MARK[name].file}`} alt={MARK[name].alt} loading="lazy" />}
   </span>
 );
