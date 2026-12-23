@@ -1,5 +1,6 @@
 // Progress lives in this browser until accounts arrive.
 import { randomFish, type Fish } from "./fish.ts";
+import type { Entry } from "./contest.ts";
 import type { Know } from "./course.ts";
 import { STAGES } from "./questions.ts";
 
@@ -38,6 +39,9 @@ export type Save = {
   know: Know;
   /** Test dollars, and where they came from and went. */
   wallet: number;
+  /** The last contest they entered, and one dropped by hand for testing. */
+  contest?: Entry;
+  dropped?: string;
   log: { what: string; amount: number; day: string }[];
 };
 /** Moves test dollars in or out, and writes it down. */

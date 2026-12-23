@@ -13,7 +13,7 @@ Built for CLAY Hackathon III.
 - **Sui Basecamp 2026:** 4 lessons on what Sui announced at its yearly event
 - **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
 - **Three skill levels:** new, some crypto, or builder. They change which lessons and pages you get
-- **Matches for test dollars:** the other player is the computer until accounts are connected
+- **Surprise contests:** they drop at random for one hour, free to enter, with test-dollar prizes for the top three. Until accounts are connected, the other players are the computer
 - **Sign up:** the screens are here, but accounts aren't connected yet
 - **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Calls with Kivo:** he teaches the lesson out loud with captions, then asks questions. Answer by speaking or tapping

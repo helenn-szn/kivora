@@ -1,6 +1,5 @@
 "use client";
-import { COURSES, DAYS, STAKE, STAKES, atStake, daysLeft, dealFor, doneIn, freeLesson, lessonsIn, minutesIn, nextCourse, placeIn, type Course } from "@/lib/courses.ts";
-import { useState } from "react";
+import { COURSES, DAYS, STAKE, atStake, daysLeft, dealFor, doneIn, freeLesson, lessonsIn, minutesIn, nextCourse, placeIn, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
 import { BOSS, STAGES } from "@/lib/questions.ts";
@@ -8,6 +7,7 @@ import { LEVELS } from "@/lib/roasts.ts";
 import { streakNow, type Rival, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { ContestCard, ContestLine } from "./Match.tsx";
 
 export type Tab = "home" | "courses" | "battle" | "progress";
 type Props = {
@@ -21,8 +21,12 @@ type Props = {
   onGo: (c: Course, call: boolean) => void;
   onCommit: (c: Course) => void;
   onWallet: () => void;
-  /** Looks for a stranger to play, for this much each. */
-  onMatch: (stake: number) => void;
+  onContest: () => void;
+  onBoard: () => void;
+  /** Starts a contest by hand, while testing. */
+  onDrop: () => void;
+  /** Looks for a stranger to play. */
+  onMatch: () => void;
   onBattle: () => void;
   onPlayer: () => void;
   onSound: () => void;
@@ -54,7 +58,8 @@ export function Home(p: Props) {
 
       {tab === "battle" && (
         <>
-          <Stranger save={save} onMatch={p.onMatch} />
+          <ContestCard save={save} onEnter={p.onContest} onBoard={p.onBoard} onDrop={p.onDrop} />
+          <button className="card playnow" onClick={p.onMatch}><span><strong>Play a stranger</strong><small>A quick match for XP and pride. Always free.</small></span><Icon name="right" /></button>
           <section className="card">
             <h2>Play a friend</h2>
             <ol className="how">
@@ -147,7 +152,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onWallet 
         <div><b>${atStake(save)}</b>to win back</div>
         <div><b>{save.xp}</b>XP</div>
       </section>
-      <button className="card playnow" onClick={() => onTab("battle")}><span><strong>Play a stranger</strong><small>Five questions. Winner takes the pot.</small></span><Icon name="right" /></button>
+      <ContestLine save={save} onOpen={() => onTab("battle")} />
       <div className="ohead"><h2>What&apos;s new on Sui</h2></div>
       <CourseCard course={camp} save={save} onOpen={() => onCourse(camp)} />
       <div className="ohead"><h2>All courses</h2><button className="more" onClick={() => onTab("courses")}>See all</button></div>
@@ -171,23 +176,6 @@ function CourseCard({ course: c, save, onOpen }: { course: Course; save: Save; o
       <span>{c.about}</span>
       <span className="cfoot"><span>{deal === "none" ? `${n} lessons, ${minutesIn(c, save.know)} min` : `${doneIn(save, c)} of ${n} lessons`}</span><b>{deal === "back" ? "Done" : deal !== "none" ? "Continue" : tried ? "Unlock" : "Try free"}</b></span>
     </button>
-  );
-}
-
-/** Matches with people you don't know, for nothing or for money. */
-function Stranger({ save, onMatch }: { save: Save; onMatch: (stake: number) => void }) {
-  const [stake, setStake] = useState(0);
-  const short = stake > save.wallet;
-  return (
-    <section className="hero main">
-      <small>Match</small>
-      <h2>Play a stranger</h2>
-      <p>Same five questions. The higher score takes the pot.</p>
-      <div className="stakes" role="group" aria-label="How much to play for">
-        {STAKES.map((n) => <button key={n} aria-pressed={n === stake} onClick={() => setStake(n)}>{n ? `$${n}` : "Free"}</button>)}
-      </div>
-      <div className="cta"><button className="btn light" disabled={short} onClick={() => onMatch(stake)}>{short ? "Not enough in your wallet" : stake ? `Play to win $${stake * 2}` : "Find a match"}</button></div>
-    </section>
   );
 }
 

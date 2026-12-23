@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KNOW, LESSONS, pagesFor } from "../lib/course.ts";
-import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, matchPay, nextCourse, placeIn, settle, stageOpen, type Course } from "../lib/courses.ts";
+import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, nextCourse, placeIn, settle, stageOpen, type Course } from "../lib/courses.ts";
 import { DEEP } from "../lib/lessons/deep.ts";
 import { STAGES } from "../lib/questions.ts";
 import { load, type Save } from "../lib/save.ts";
@@ -49,12 +49,6 @@ test("what you know decides what you get", () => {
   assert.ok(Object.keys(DEEP).every((id) => LESSONS.some((l) => l.id === id)));
   assert.equal(nextCourse({ ...load(), know: "pro" })?.id, "move");
   assert.equal(placeIn({ ...load(), know: "some" }, c).lesson?.id, "what-is-sui");
-});
-
-test("a match pays the winner, splits a draw, and never makes money", () => {
-  assert.equal(matchPay(5, 300, 200), 10);
-  assert.equal(matchPay(5, 200, 200), 5);
-  assert.equal(matchPay(5, 100, 200), 0);
 });
 
 test("days count down and stop at zero", () => {

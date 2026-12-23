@@ -17,7 +17,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       <div className="wart"><span className="kivo"><FishPic fish={KIVO} /></span><p>Learn Sui from me. I will not be nice about it.</p></div>
       <div>
         <h1>{login ? "Back again? Log in." : "Learn Sui properly"}</h1>
-        <p>{login ? "Your courses are where you left them. So am I." : "Real lessons, real games, and one very rude teacher. Your first lesson is free."}</p>
+        <p>{login ? "Your courses are where you left them. So am I." : "Real lessons, surprise contests, and one very rude teacher. Your first lesson is free."}</p>
         <form className="wform" onSubmit={(e) => { e.preventDefault(); onDone(); }}>
           <button type="button" className="btn light" onClick={onDone}><Google />Continue with Google</button>
           <span className="or">or</span>

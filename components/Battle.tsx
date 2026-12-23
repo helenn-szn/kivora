@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { HEARTS, oneOf, PER_RUN, score, shuffle, type Answer, type Card } from "@/lib/game.ts";
+import { HEARTS, oneOf, score, shuffle, type Answer, type Card } from "@/lib/game.ts";
 import { KIVO, type Mood } from "@/lib/fish.ts";
 import { QUESTIONS } from "@/lib/questions.ts";
 import { RIGHT, TOO_SLOW } from "@/lib/roasts.ts";
@@ -15,6 +15,8 @@ type Props = {
   playerName: string;
   /** Dives end when the hearts run out. Friend battles always ask all five. */
   hearts: boolean;
+  /** Contests have no helpers, and leaving the page costs you the question. */
+  strict?: boolean;
   underName: string;
   hello: string;
   level: number;
@@ -33,11 +35,12 @@ export function Battle(p: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const next = useRef<HTMLButtonElement>(null);
 
+  const n = p.cards.length;
   const card = p.cards[index];
   const q = QUESTIONS[card.q];
   const answer = answers[index] as Answer | undefined;
   const s = score(answers);
-  const over = index === PER_RUN - 1 || (p.hearts && s.hearts < 1);
+  const over = index === n - 1 || (p.hearts && s.hearts < 1);
 
   function choose(picked: number) {
     if (answer) return;
@@ -73,6 +76,16 @@ export function Battle(p: Props) {
     return () => clearInterval(clock);
   }, [index, answer, p.seconds]);
 
+  // In a contest, going off to look something up counts as running out of time.
+  useEffect(() => {
+    if (!p.strict) return;
+    const away = () => {
+      if (document.hidden) latest.current(-1);
+    };
+    document.addEventListener("visibilitychange", away);
+    return () => document.removeEventListener("visibilitychange", away);
+  }, [p.strict]);
+
   function goOn() {
     if (over) return p.onDone(answers);
     setCut([]);
@@ -104,9 +117,9 @@ export function Battle(p: Props) {
             <FishPic fish={KIVO} mood={say.mood} />
           </div>
           <span>Kivo</span>
-          <div className="hp" role="img" aria-label={`Kivo's health: ${PER_RUN - s.right} of ${PER_RUN}`}>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <i key={i} className={i < PER_RUN - s.right ? "" : "off"} />
+          <div className="hp" role="img" aria-label={`Kivo's health: ${n - s.right} of ${n}`}>
+            {p.cards.map((_, i) => (
+              <i key={i} className={i < n - s.right ? "" : "off"} />
             ))}
           </div>
         </div>
@@ -114,7 +127,7 @@ export function Battle(p: Props) {
       <div className="bubble" aria-live="polite">{say.text}</div>
       <div className="card">
         <div className="line">
-          <span>{index + 1} of {PER_RUN}</span>
+          <span>{index + 1} of {n}</span>
           <span className="combo">{s.combo > 1 ? `Combo x${s.combo}` : ""}</span>
           <span>{s.points} points</span>
         </div>
@@ -140,6 +153,8 @@ export function Battle(p: Props) {
             </p>
             <button className="btn" ref={next} onClick={goOn}>{over ? "See the result" : "Next question"}</button>
           </>
+        ) : p.strict ? (
+          <p className="mute">No helpers. If you leave this page, the question is gone.</p>
         ) : (
           <div className="pow">
             <button

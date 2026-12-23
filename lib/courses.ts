@@ -48,7 +48,3 @@ export const commit = (s: Save, c: Course): Save => ({ ...move(s, `Put down for 
 /** Pays back every course finished in time. */
 export const settle = (s: Save): Save =>
   COURSES.filter((c) => dealFor(s, c) === "on" && finished(s, c)).reduce((now, c) => ({ ...move(now, `Finished ${c.name}`, STAKE), refunds: [...now.refunds, c.id] }), s);
-
-// Matches against strangers. Both players put in the same, and the higher score takes the pot.
-export const STAKES = [0, 1, 5, 10];
-export const matchPay = (stake: number, mine: number, theirs: number) => (mine > theirs ? stake * 2 : mine === theirs ? stake : 0);

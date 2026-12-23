@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
-import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, matchPay, placeIn, settle, type Course } from "@/lib/courses.ts";
+import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
@@ -18,18 +18,21 @@ import { Editor } from "./Editor.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import type { Progress } from "./Path.tsx";
-import { Finding, Wallet, computerPlayer, type MatchDeal } from "./Match.tsx";
+import { CONTEST_SECONDS, computerPlayer, contestCards, liveContest, payContest, testDrop, type Contest, type Foe } from "@/lib/contest.ts";
+import { ContestBoard, ContestRules, Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
 
 
-type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge; match?: MatchDeal };
+type Run = { id: number; cards: Card[]; stage?: number; rival?: Challenge; foe?: Foe; contest?: Contest };
 type View =
   | { at: "map" }
   | { at: "player" }
   | { at: "course"; course: Course }
   | { at: "commit"; course: Course }
   | { at: "wallet"; back: View }
-  | { at: "finding"; match: MatchDeal }
+  | { at: "finding"; foe: Foe }
+  | { at: "rules"; contest: Contest }
+  | { at: "board" }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
   | { at: "invite"; rival: Challenge }
@@ -43,7 +46,12 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   const [tab, setTab] = useState<Tab>("home");
 
   // The save is only in the browser, so the first drawing waits for it.
-  useEffect(() => setSave(load()), []);
+  useEffect(() => {
+    // A contest may have closed while they were away.
+    const s = payContest(load());
+    store(s);
+    setSave(s);
+  }, []);
   // The braces matter: some browsers return a promise from scrollTo, and React would call it.
   useEffect(() => {
     scrollTo(0, 0);
@@ -51,7 +59,7 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   if (!save) return <main aria-busy="true" />;
 
   const update = (now: Save) => {
-    const s = award(settle(now));
+    const s = award(settle(payContest(now)));
     setSave(s);
     store(s);
   };
@@ -110,8 +118,9 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
   function finish(run: Run, answers: Answer[]) {
     const s = score(answers);
     const stars = run.stage === undefined ? 0 : starsFor(s);
-    let after = { ...playedToday(save!), xp: save!.xp + xpFor(s.points) };
-    if (run.match) after = move(after, s.points === run.match.foe.points ? "Match drawn" : "Match won", matchPay(run.match.stake, s.points, run.match.foe.points));
+    const after = { ...playedToday(save!), xp: save!.xp + xpFor(s.points) };
+    if (run.contest) after.contest = { id: run.contest.id, end: run.contest.end, points: s.points, right: s.right };
+    else if (run.foe) after.xp += s.points > run.foe.points ? 20 : 0;
     else if (run.stage !== undefined) after.stars = save!.stars.map((n, i) => (i === run.stage ? Math.max(n, stars) : n));
     else {
       after.best = Math.max(save!.best, s.points);
@@ -121,6 +130,10 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
       }
     }
     update(after);
+    if (run.contest) {
+      play(523, 659, 784, 1047);
+      return setView({ at: "board" });
+    }
     const rank = rankFor(after.xp);
     if (run.stage === undefined || stars) play(523, 659, 784, 1047);
     else play(300, 220, 150);
@@ -168,7 +181,13 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
             onGo={go}
             onCommit={(course) => setView({ at: "commit", course })}
             onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
-            onMatch={(stake) => setView({ at: "finding", match: { stake, foe: computerPlayer() } })}
+            onMatch={() => setView({ at: "finding", foe: computerPlayer() })}
+            onContest={() => {
+              const contest = liveContest(save.dropped);
+              if (contest) setView({ at: "rules", contest });
+            }}
+            onBoard={() => setView({ at: "board" })}
+            onDrop={() => update({ ...save, dropped: testDrop().id })}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onSound={() => update({ ...save, sound: !save.sound })}
@@ -206,16 +225,22 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
         )}
         {view.at === "wallet" && <Wallet save={save} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
         {view.at === "finding" && (
-          <Finding
-            save={save}
-            deal={view.match}
+          <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), foe: view.foe })} />
+        )}
+        {view.at === "rules" && (
+          <ContestRules
+            contest={view.contest}
             onBack={() => setView({ at: "map" })}
             onStart={() => {
-              update(move(save, "Match entry", -view.match.stake));
-              begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), match: view.match });
+              const { contest } = view;
+              if (Date.now() >= contest.end) return setView({ at: "map" });
+              // The try is used up the moment the clock starts, so a reload can't buy another one.
+              update({ ...save, contest: { id: contest.id, end: contest.end, points: 0, right: 0 } });
+              begin({ cards: contestCards(contest.id), contest });
             }}
           />
         )}
+        {view.at === "board" && save.contest && <ContestBoard save={save} entry={save.contest} onBack={() => { update(save); setView({ at: "map" }); }} />}
         {view.at === "lesson" && view.call && (
           <Call key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} voice={save.voice} onVoice={(voice) => update({ ...save, voice })} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect, true)} />
         )}
@@ -256,11 +281,12 @@ export function Game({ challenge, brokenLink }: { challenge?: Challenge | null; 
           <Battle
             key={view.run.id}
             cards={view.run.cards}
-            seconds={view.run.stage === undefined ? 10 : STAGES[view.run.stage].seconds}
+            strict={!!view.run.contest}
+            seconds={view.run.contest ? CONTEST_SECONDS : view.run.stage === undefined ? 10 : STAGES[view.run.stage].seconds}
             player={save}
             playerName={name}
             hearts={view.run.stage !== undefined}
-            underName={view.run.match ? (view.run.match.stake ? `$${view.run.match.stake * 2} pot` : "Free match") : view.run.rival ? `${view.run.rival.points} to beat` : "Set the score"}
+            underName={view.run.contest ? "One try" : view.run.foe ? "Quick match" : view.run.rival ? `${view.run.rival.points} to beat` : "Set the score"}
             hello={view.run.stage === BOSS ? "So you made it. Seven seconds. No mercy." : oneOf(["Go on, then. Impress me.", "This should be short."])}
             level={save.level}
             play={play}
@@ -317,21 +343,19 @@ function Result({ view, save, onMap, onDive, onNext, onDuel }: ResultProps) {
     );
   }
 
-  const { rival, match } = run;
-  if (match) {
-    const pay = matchPay(match.stake, s.points, match.foe.points);
-    const win = s.points > match.foe.points;
-    const draw = s.points === match.foe.points;
+  const { rival, foe } = run;
+  if (foe) {
+    const win = s.points > foe.points;
+    const draw = s.points === foe.points;
     return (
       <section className="mid res">
         <div className="card">
-          <h1>{draw ? "A draw. How boring." : win ? (pay ? `You won $${pay}` : "You won") : `${match.foe.name} wins`}</h1>
+          <h1>{draw ? "A draw. How boring." : win ? "You won" : `${foe.name} wins`}</h1>
           <div className="duo">
             <div className={win ? "win" : ""}><Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of 5 right</div>
-            <div className={!win && !draw ? "win" : ""}><Avatar player={{ name: "", img: "", fish: match.foe.fish }} />{match.foe.name}<b>{match.foe.points}</b>{match.foe.right} of 5 right</div>
+            <div className={!win && !draw ? "win" : ""}><Avatar player={{ name: "", img: "", fish: foe.fish }} />{foe.name}<b>{foe.points}</b>{foe.right} of 5 right</div>
           </div>
           <p>{line}{promoted}</p>
-          {match.stake > 0 && <p className="mute">Wallet: ${save.wallet} in test dollars</p>}
           <button className="btn" onClick={onMap}>Play again</button>
         </div>
       </section>
