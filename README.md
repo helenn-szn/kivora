@@ -25,7 +25,7 @@ Built for CLAY Hackathon III.
 - **A memory only you can open:** Lofi remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
-- **A free first lesson in every course,** then a $20 commitment you get back when you finish, however long you take (test dollars only)
+- **A free first lesson in every course,** then a commitment you get back when you finish, however long you take: 0.5 test SUI held on Sui Testnet, or $20 in test dollars if you have no wallet
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
@@ -41,8 +41,6 @@ Every lesson links to the official guide its facts came from. The working Move e
 
 ## What comes next
 
-- [ ] Sign in with Google through zkLogin
-- [ ] Publish the course deposit on Sui Testnet. It's written and tested, in `move-deposit/`
 - [ ] Reset a forgotten password by email. It's built, and needs an email account to send from
 - [ ] Battle results on Sui
 - [ ] A shared leaderboard
@@ -51,11 +49,12 @@ Every lesson links to the official guide its facts came from. The working Move e
 
 - **Package:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
 - **Memory lock, for Seal:** `0x93d20f0c8c9d35ea838527ee6ce4d66d8065e7db2c0b7375b8aaa5040e00a912`
+- **Course deposit:** `0xcbfe7ceb1b91c760af2415f64be6b534640d182632419590bd1b3b6b55bd2a0a`
 - **Book of certificates given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
 
 The server checks your login and your saved progress before it issues one. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
 
-**The course deposit** isn't published yet, so the app still uses test dollars. In `move-deposit/`, a player's coins can only ever go back to the address that put them down. There's no deadline, nobody can take them early, and Kivora can't move them anywhere else. Kivora's server is what says a course is finished, so if Kivora ever shut down, coins still held would stay held. It's for Testnet's free coins only.
+**The course deposit** is in `move-deposit/`, and it's published so that nobody can change it. A player's coins can only ever go back to the address that put them down. There's no deadline, nobody can take them early, and Kivora can't move them anywhere else. Kivora's server is what says a course is finished, so if Kivora ever shut down, coins still held would stay held. It's for Testnet's free coins only.
 
 What you ask Lofi still goes to Groq at that moment, with a few related things you asked before, because they run his AI. Testnet's Walrus keeps a file for 53 days at most, and each save starts that again. Testnet's key services come with no promise to run forever, so the memory on your device stays the main copy.
 
