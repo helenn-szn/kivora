@@ -7,14 +7,14 @@ import { RIGHT, TOO_SLOW, WRONG } from "@/lib/roasts.ts";
 import { ArenaTop, Versus } from "./Battle.tsx";
 import type { Player } from "./bits.tsx";
 
-type Props = { id: string; size: number; player: Player; playerName: string; level: number; play: (...notes: number[]) => void; onDone: (points: number) => void; onLeave: () => void };
+type Props = { id: string; size: number; /** Seconds for each question. */ secs?: number; player: Player; playerName: string; level: number; play: (...notes: number[]) => void; onDone: (points: number) => void; onLeave: () => void };
 
 /** A contest run. The server deals each question, keeps the time and marks the answer. */
-export function ContestRun({ id, size, player, playerName, level, play, onDone, onLeave }: Props) {
+export function ContestRun({ id, size, secs = CONTEST_SECONDS, player, playerName, level, play, onDone, onLeave }: Props) {
   const [q, setQ] = useState<Asked | null>(null);
   const [marked, setMarked] = useState<Marked | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const [left, setLeft] = useState(CONTEST_SECONDS);
+  const [left, setLeft] = useState(secs);
   const [lost, setLost] = useState(false);
   const [marks, setMarks] = useState<boolean[]>([]);
   const [say, setSay] = useState<{ text: string; mood: Mood }>({ text: "One try. Don't embarrass me.", mood: "flat" });
@@ -80,7 +80,7 @@ export function ContestRun({ id, size, player, playerName, level, play, onDone, 
   return (
     <section className="arena">
       <ArenaTop marks={Array.from({ length: size }, (_, i) => marks[i])} now={q?.n ?? 0} points={marked?.points ?? q?.points ?? 0} leaving="You lose the question you're on. You can come back for the rest until the contest closes." onLeave={onLeave} />
-      <Versus player={player} name={playerName} under="One try" left={left} seconds={CONTEST_SECONDS} size={size} right={right} say={say} was={marked ? marked.ok : undefined} turn={q?.n ?? 0} />
+      <Versus player={player} name={playerName} under="One try" left={left} seconds={secs} size={size} right={right} say={say} was={marked ? marked.ok : undefined} turn={q?.n ?? 0} />
       <div className="card">
         {q && (
           <>

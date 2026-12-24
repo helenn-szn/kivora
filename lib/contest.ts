@@ -4,8 +4,9 @@ import { PER_RUN, score } from "./game.ts";
 import { randomFish, type Fish } from "./fish.ts";
 import { move, type Save } from "./save.ts";
 
-/** Short on purpose: enough to read and answer, not enough to look it up. */
-export const CONTEST_SECONDS = 8;
+/** How long each question can last. Short on purpose: enough to read and answer, not enough to look it up. The first is the usual one. */
+export const PACES: [number, string][] = [[8, "Quick"], [12, "Steady"], [20, "Relaxed"]];
+export const CONTEST_SECONDS = PACES[0][0];
 
 export type Row = { name: string; fish: Fish; points: number; me: boolean };
 /** A contest a player is hosting. The times are on this device's clock. */
@@ -17,7 +18,9 @@ export type Contest = {
   topic: Topic;
   /** How many questions. */
   size: number;
-  /** For first, second and third. Empty when there's no prize. */
+  /** Seconds for each question. Missing until the database has been updated, when it's always CONTEST_SECONDS. */
+  secs?: number;
+  /** For first, second and third, or for the winner alone. Empty when there's no prize. */
   prizes: number[];
   starts: number;
   ends: number;
@@ -34,12 +37,18 @@ export type Contests = { list: Contest[]; last: { id: string } | null; won: Win[
 /** What a contest can be about. The names match the ones in the database. */
 export const TOPICS = { all: "A bit of everything", basics: "Sui basics", safe: "Staying safe", storage: "Walrus and Seal", money: "Money", move: "Move code" };
 export type Topic = keyof typeof TOPICS;
-export const POTS = [0, 10, 20, 50];
-export const WAITS: [number, string][] = [[0, "Now"], [60, "In 1 hour"], [1440, "Tomorrow"]];
-export const LASTS: [number, string][] = [[15, "15 min"], [60, "1 hour"], [1440, "1 day"]];
-/** How a prize is split between the top three. */
-export const splitOf = (pot: number) => [pot * 0.5, pot * 0.3, pot * 0.2];
-export type Plan = { name: string; topic: Topic; size: 5 | 10; pot: number; wait: number; lasts: number };
+/** How many questions the database has on each topic, at least. A contest can't ask for more. */
+const HAVE: Record<Topic, number> = { all: 20, basics: 15, safe: 12, storage: 15, money: 12, move: 12 };
+export const sizesFor = (t: Topic) => [5, 8, 10, 12, 15, 20].filter((n) => n <= HAVE[t]);
+export const POTS = [0, 10, 20, 50, 100];
+export const [POT_MIN, POT_MAX] = [5, 500];
+export const WAITS: [number, string][] = [[0, "Right now"], [15, "In 15 minutes"], [60, "In 1 hour"], [180, "In 3 hours"], [1440, "This time tomorrow"]];
+/** The furthest ahead a contest can start, in minutes. */
+export const WAIT_MAX = 14 * 1440;
+export const LASTS: [number, string][] = [[15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [180, "3 hours"], [360, "6 hours"], [1440, "1 day"], [4320, "3 days"], [10080, "1 week"]];
+/** How a prize is shared, in whole dollars. The database does the same sum. */
+export const splitOf = (pot: number, winners = 3) => (!pot ? [] : winners === 1 ? [pot] : [pot - Math.floor(pot * 3 / 10) - Math.floor(pot / 5), Math.floor(pot * 3 / 10), Math.floor(pot / 5)]);
+export type Plan = { name: string; topic: Topic; size: number; secs: number; pot: number; winners: 1 | 3; wait: number; lasts: number };
 export const NAME_MAX = 40;
 
 export type Asked = { n: number; ask: string; options: string[]; left: number; points: number; right: number };
@@ -66,7 +75,7 @@ export async function getBoard(key: string): Promise<Board | null> {
   const b = await call<(Board & { now: number }) | null>("contest_board", { k: key });
   return b?.host ? onThisClock(b, b.now) : null; // One without a host is from before players ran them.
 }
-export const hostContest = (p: Plan) => call<Contest>("contest_host", { name: p.name, about: p.topic, size: p.size, pot: p.pot, wait: p.wait, lasts: p.lasts });
+export const hostContest = (p: Plan) => call<Contest>("contest_host", { name: p.name, about: p.topic, size: p.size, pot: p.pot, wait: p.wait, lasts: p.lasts, secs: p.secs, winners: p.winners });
 /** Only works while nobody has entered. */
 export const cancelContest = (id: string) => call<void>("contest_cancel", { c: id });
 
@@ -84,7 +93,7 @@ export const potOf = (c: { prizes: number[] }) => c.prizes.reduce((a, b) => a + 
 /** How long until a time, in words. */
 export function until(end: number, now = Date.now()): string {
   const m = Math.max(0, Math.ceil((end - now) / 60000));
-  return m < 90 ? `${m} min` : `${Math.round(m / 60)} hours`;
+  return m < 90 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} hours` : `${Math.round(m / 1440)} days`;
 }
 /** What a contest pays this player, or would if it closed now. */
 export const prizeFor = (c: Pick<Contest, "prizes" | "mine">) => (c.mine?.points ? c.prizes[c.mine.place - 1] ?? 0 : 0);

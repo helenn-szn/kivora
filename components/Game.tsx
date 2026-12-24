@@ -530,6 +530,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             key={view.contest.id}
             id={view.contest.id}
             size={view.contest.size}
+            secs={view.contest.secs}
             player={save}
             playerName={name}
             level={save.level}

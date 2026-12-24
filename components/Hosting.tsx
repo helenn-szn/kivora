@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, potOf, POTS, prizeFor, splitOf, TOPICS, until, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
+import { cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, PACES, potOf, POT_MAX, POT_MIN, POTS, prizeFor, sizesFor, splitOf, TOPICS, until, WAIT_MAX, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { defaultLook, factsOf, getFlyer, LOOKS, saveFlyer, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
 import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Flyer, shareFlyer, shrink } from "./Flyer.tsx";
-import { Pic, type PicName } from "./Pics.tsx";
+import type { PicName } from "./Pics.tsx";
 import { Podium, contestClimbers } from "./Podium.tsx";
+import { Select } from "./Select.tsx";
 
 /** Redraws now and then, so countdowns move. */
 function useNow() {
@@ -88,17 +89,17 @@ export function AllContests({ contests, onOpen, onHost, onBack }: Omit<CardProps
   );
 }
 
-const Pick = <T extends string | number>({ name, options, value, onPick }: { name: string; options: [T, string][]; value: T; onPick: (v: T) => void }) => (
-  <fieldset className="hpick"><legend>{name}</legend>
-    <div>{options.map(([v, text]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>)}</div>
-  </fieldset>
-);
-const TOPIC_PIC: Record<Topic, PicName> = { all: "globe", basics: "box", safe: "shield", storage: "film", money: "coins", move: "code" };
-const PROBLEMS: [string, string][] = [["bad name", "Use a name of 3 to 40 characters."], ["three open", "You already have three contests going. Let one finish first."], ["enough", "That's ten today. Try again tomorrow."]];
+const TOPIC_PIC: Record<Topic, PicName> = { all: "globe", basics: "box", safe: "shield", storage: "servers", money: "coins", move: "code" };
+const TOPIC_NOTE: Record<Topic, string> = { all: "Every topic, mixed", basics: "Objects, coins, fees and validators", safe: "Scams, fake links and what you sign", storage: "Storing files, and locking them", money: "Staking, trading and stablecoins", move: "Reading and fixing real code" };
+/** Picking your own instead of one from the list. */
+const OWN = -1;
+const clockFor = (t: number) => { const d = new Date(t); return new Date(t - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const dayAndTime = (t: number) => new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const PROBLEMS: [string, string][] = [["bad choice", "This contest needs an update on our side first. Try 5 or 10 questions."], ["bad name", "Use a name of 3 to 40 characters."], ["three open", "You already have three contests going. Let one finish first."], ["enough", "That's ten today. Try again tomorrow."]];
 
 /** Setting up a contest: the choices on one side, and the flyer they make on the other. */
 export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Contest, pot: number) => void; onBack: () => void }) {
-  const [p, setP] = useState<Plan>({ name: "", topic: "all", size: 5, pot: 0, wait: 0, lasts: 60 });
+  const [p, setP] = useState<Plan>({ name: "", topic: "all", size: 10, secs: CONTEST_SECONDS, pot: 0, winners: 3, wait: 0, lasts: 60 });
   const [look, setLook] = useState<Look | null>(null);
   const [image, setImage] = useState("");
   const [own, setOwn] = useState(false);
@@ -109,10 +110,15 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
   const pick = useRef<HTMLInputElement>(null);
   const [opened] = useState(() => Date.now());
   const set = (x: Partial<Plan>) => { setProblem(""); setP({ ...p, ...x }); };
-  const short = p.pot > save.wallet;
-  const starts = opened + p.wait * 60000;
-  const facts: Facts = { title: p.name.trim() || "Friday Sui night", topic: p.topic, size: p.size, pot: p.pot, starts, ends: starts + p.lasts * 60000, now: opened, host: save.name.trim() || "you" };
-  const shown = look ?? defaultLook(p.pot);
+  /** The start and the prize, when they'd rather set their own. Empty means they picked from the list. */
+  const [date, setDate] = useState("");
+  const [sum, setSum] = useState<string | null>(null);
+  const pot = sum === null ? p.pot : Math.floor(Number(sum)) || 0;
+  const short = pot > save.wallet;
+  const starts = date ? new Date(date).getTime() : opened + p.wait * 60000;
+  const facts: Facts = { title: p.name.trim() || "Friday Sui night", topic: p.topic, size: p.size, secs: p.secs, pot, starts, ends: starts + p.lasts * 60000, now: opened, host: save.name.trim() || "you" };
+  const shown = look ?? defaultLook(pot);
+  const split = splitOf(pot, p.winners);
   const design: Design = own && image ? { look: shown, image } : { look: shown };
 
   async function upload(file?: File) {
@@ -127,11 +133,14 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
   }
   async function create() {
     if (p.name.trim().length < 3) { name.current?.focus(); return setProblem("Give it a name first."); }
+    const wait = date ? Math.ceil((starts - Date.now()) / 60000) : p.wait;
+    if (!(wait >= 0 && wait <= WAIT_MAX)) return setProblem("Pick a start in the next two weeks.");
+    if (sum !== null && (pot < POT_MIN || pot > POT_MAX)) return setProblem(`A prize can be $${POT_MIN} to $${POT_MAX}.`);
     setBusy(true);
     try {
-      const c = await hostContest(p);
+      const c = await hostContest({ ...p, pot, wait });
       await saveFlyer(c.id, design).catch(() => {});
-      onDone(c, p.pot);
+      onDone(c, pot);
     } catch (e) {
       const why = String((e as Error).message);
       setProblem(PROBLEMS.find(([k]) => why.includes(k))?.[1] ?? "That didn't work. Check your internet and try again.");
@@ -161,19 +170,21 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
         </div>
         <div className="cxside">
           <header><button type="button" className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button><h1>Host a contest</h1></header>
-          <input ref={name} className={p.name.length > 20 ? "cxname long" : "cxname"} type="text" aria-label="Contest name" value={p.name} maxLength={NAME_MAX} placeholder="Name your contest" onChange={(e) => set({ name: e.target.value })} />
-          <div className="cxtopics" role="group" aria-label="What it's about">
-            {(Object.entries(TOPICS) as [Topic, string][]).map(([k, text]) => <button type="button" key={k} aria-pressed={k === p.topic} onClick={() => set({ topic: k })}><Pic name={TOPIC_PIC[k]} />{text}</button>)}
-          </div>
-          <div className="cxrows">
-            <Pick name="Questions" options={[[5, "5"], [10, "10"]]} value={p.size} onPick={(size) => set({ size: size as 5 | 10 })} />
-            <Pick name="Starts" options={WAITS} value={p.wait} onPick={(wait) => set({ wait })} />
-            <Pick name="Open for" options={LASTS} value={p.lasts} onPick={(lasts) => set({ lasts })} />
-            <Pick name="Prize" options={POTS.map((n) => [n, n ? `$${n}` : "None"])} value={p.pot} onPick={(pot) => set({ pot })} />
+          <label className="cxnamed"><span>Name<small>{p.name.length ? `${p.name.length} of ${NAME_MAX}` : ""}</small></span><input ref={name} type="text" value={p.name} maxLength={NAME_MAX} autoComplete="off" placeholder="Friday Sui night" onChange={(e) => set({ name: e.target.value })} /></label>
+          <div className="cxgrid">
+            <div className="wide"><Select name="What it's about" value={p.topic} options={(Object.keys(TOPICS) as Topic[]).map((v) => ({ v, text: TOPICS[v], note: TOPIC_NOTE[v], pic: TOPIC_PIC[v] }))} onPick={(topic) => set({ topic, size: Math.min(p.size, sizesFor(topic).at(-1)!) })} /></div>
+            <Select name="Questions" pic="list" value={p.size} shown={String(p.size)} options={sizesFor(p.topic).map((v) => ({ v, text: `${v} questions` }))} onPick={(size) => set({ size })} />
+            <Select name="Time each" pic="clock" value={p.secs} shown={`${p.secs} sec`} options={PACES.map(([v, about]) => ({ v, text: `${v} seconds`, note: about }))} onPick={(secs) => set({ secs })} />
+            <Select name="Starts" pic="calendar" value={date ? OWN : p.wait} shown={date && starts ? dayAndTime(starts) : undefined} options={[...WAITS.map(([v, text]) => ({ v, text })), { v: OWN, text: "Pick a day and time" }]} onPick={(wait) => { if (wait !== OWN) { setDate(""); return set({ wait }); } setProblem(""); const d = new Date(opened + 86400000); d.setHours(19, 0, 0, 0); setDate(clockFor(d.getTime())); }} />
+            <Select name="Open for" pic="queue" value={p.lasts} options={LASTS.map(([v, text]) => ({ v, text }))} onPick={(lasts) => set({ lasts })} />
+            {date && <label className="cxown wide"><span>Day and time it starts</span><input type="datetime-local" value={date} min={clockFor(opened)} max={clockFor(opened + WAIT_MAX * 60000)} onChange={(e) => { setProblem(""); if (e.target.value) setDate(e.target.value); }} /></label>}
+            <div className={pot || sum !== null ? "" : "wide"}><Select name="Prize" pic="gift" value={sum === null ? p.pot : OWN} shown={sum === null ? undefined : pot ? `$${pot}` : "Your own amount"} options={[...POTS.map((v) => ({ v, text: v ? `$${v}` : "No prize", note: v > save.wallet ? "More than you have" : undefined })), { v: OWN, text: "Your own amount" }]} onPick={(v) => { setProblem(""); if (v === OWN) setSum(""); else { setSum(null); set({ pot: v }); } }} /></div>
+            {(pot > 0 || sum !== null) && <Select name="Who wins it" pic="trophy" value={p.winners} options={[{ v: 3, text: "Top three", note: "They share it" }, { v: 1, text: "First place only", note: "Winner takes all" }]} onPick={(v) => set({ winners: v as 1 | 3 })} />}
+            {sum !== null && <label className="cxown wide"><span>Your prize, in test dollars</span><input type="text" inputMode="numeric" autoFocus placeholder={`${POT_MIN} to ${POT_MAX}`} value={sum} onChange={(e) => { setProblem(""); setSum(e.target.value.replace(/\D/g, "").slice(0, 3)); }} /></label>}
           </div>
         </div>
         <div className="cxgo">
-          {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{p.pot ? `Top three get ${splitOf(p.pot).map((n) => `$${n}`).join(", ")} from your test wallet.` : "Free to enter. Kivo asks the questions and keeps score."}</p>}
+          {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{!pot ? "Free to enter. Kivo asks the questions and keeps score." : p.winners === 1 ? `First place gets $${pot} from your test wallet.` : `The top three get ${split.map((n) => `$${n}`).join(", ")} from your test wallet.`}</p>}
           <button className="btn" disabled={busy || short}>{busy ? "Creating it…" : "Create contest"}</button>
         </div>
       </form>
@@ -254,7 +265,7 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
             <h1>{b.title}</h1>
             <p className="cxby">{news || `${host ? "Your contest" : by(b)}. ${TOPICS[b.topic]}.`}</p>
           </div>
-          <dl className="cxfacts"><div><dt>Questions</dt><dd>{b.size}</dd></div><div><dt>Time for each</dt><dd>{CONTEST_SECONDS} sec</dd></div><div><dt>Prize</dt><dd>{b.prizes.length ? `$${facts.pot}` : "None"}</dd></div></dl>
+          <dl className="cxfacts"><div><dt>Questions</dt><dd>{b.size}</dd></div><div><dt>Time for each</dt><dd>{facts.secs} sec</dd></div><div><dt>Prize</dt><dd>{b.prizes.length ? `$${facts.pot}` : "None"}</dd></div></dl>
           {!host && !over && !b.mine?.done && (
             <div className="cxplay">
               {(b.mine || open) && <button className="btn" onClick={() => onPlay(b)}>{b.mine ? "Carry on playing" : "Start playing"}</button>}

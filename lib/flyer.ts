@@ -6,7 +6,7 @@ export const LOOKS = { kivo: "Kivo", trophy: "Trophy", coins: "Prize", topic: "T
 export type Look = keyof typeof LOOKS;
 export type Flyer = { look: Look; /** The host's own picture, small enough to keep in the database. */ image?: string };
 /** Everything a design needs to draw itself. */
-export type Facts = { title: string; topic: Topic; size: number; pot: number; starts: number; ends: number; now: number; code?: string; host: string };
+export type Facts = { title: string; topic: Topic; size: number; secs: number; pot: number; starts: number; ends: number; now: number; code?: string; host: string };
 
 /** What a contest gets when nobody picked a flyer: money up front if there's a prize, or else Kivo. */
 export const defaultLook = (pot: number): Look => (pot ? "coins" : "kivo");
@@ -17,7 +17,7 @@ const clock = (t: number, zone?: string) =>
   new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short", timeZone: zone });
 /** When to turn up. It says the time zone, because people everywhere will read it. */
 export const whenLine = (f: Pick<Facts, "starts" | "ends" | "now">, zone?: string) => (f.starts > f.now + 60000 ? `Starts ${clock(f.starts, zone)}` : `On now, closes ${clock(f.ends, zone)}`);
-export const howLine = (f: Pick<Facts, "size">) => `${f.size} questions, ${CONTEST_SECONDS} seconds each`;
+export const howLine = (f: Pick<Facts, "size" | "secs">) => `${f.size} questions, ${f.secs} seconds each`;
 export const topicLine = (t: Topic) => (t === "all" ? "Everything about Sui" : TOPICS[t]);
 
 /** Breaks a title into lines that fit, using the biggest size that needs no more than `most` lines. */
@@ -36,7 +36,7 @@ export function fit(text: string, width: number, most: number, sizes: number[], 
   return best;
 }
 
-export const factsOf = (c: Contest, now = Date.now()): Facts => ({ title: c.title, topic: c.topic, size: c.size, pot: c.prizes.reduce((a, b) => a + b, 0), starts: c.starts, ends: c.ends, now, code: c.code, host: c.host.name });
+export const factsOf = (c: Contest, now = Date.now()): Facts => ({ title: c.title, topic: c.topic, size: c.size, secs: c.secs ?? CONTEST_SECONDS, pot: c.prizes.reduce((a, b) => a + b, 0), starts: c.starts, ends: c.ends, now, code: c.code, host: c.host.name });
 
 /** Flyers made on this device since the page opened, and whether they were saved for everyone else to see. */
 const mine = new Map<string, Flyer & { kept: boolean }>();

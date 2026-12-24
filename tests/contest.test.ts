@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanCode, collect, onThisClock, POTS, prizeFor, splitOf } from "../lib/contest.ts";
+import { cleanCode, collect, onThisClock, POT_MAX, POT_MIN, prizeFor, sizesFor, splitOf, TOPICS, until, type Topic } from "../lib/contest.ts";
 import { load } from "../lib/save.ts";
 
 test("a prize goes in the wallet once", () => {
@@ -33,6 +33,15 @@ test("a code works however it's pasted", () => {
   for (const t of ["", "U4H4Y", "https://kivora-weld.vercel.app/"]) assert.equal(cleanCode(t), "");
 });
 
-test("the split adds up to the prize, in whole dollars", () => {
-  for (const pot of POTS) assert.ok(splitOf(pot).every(Number.isInteger) && splitOf(pot).reduce((a, b) => a + b) === pot);
+test("the split adds up to the prize, in whole dollars, biggest first", () => {
+  for (let pot = POT_MIN; pot <= POT_MAX; pot++) {
+    const [a, b, c] = splitOf(pot);
+    assert.ok([a, b, c].every(Number.isInteger) && a + b + c === pot && a > b && b >= c && c > 0, `${pot}`);
+  }
+  assert.deepEqual([splitOf(20), splitOf(20, 1), splitOf(0), splitOf(0, 1)], [[10, 6, 4], [20], [], []]);
+});
+
+test("every topic can be hosted, and long waits read as days", () => {
+  for (const t of Object.keys(TOPICS) as Topic[]) assert.ok(sizesFor(t).length >= 4 && sizesFor(t)[0] === 5, t);
+  assert.deepEqual([until(60000 * 45, 0), until(3600000 * 26, 0), until(86400000 * 6, 0)], ["45 min", "26 hours", "6 days"]);
 });
