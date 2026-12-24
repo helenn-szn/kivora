@@ -30,7 +30,7 @@ export default async function Page({ params }: Props) {
               <dt>Certificate</dt><dd>{c.id}</dd>
               <dt>Network</dt><dd>Sui Testnet, the practice network</dd>
             </dl>
-            <div className="acts"><a className="btn alt" href={onSui(c.id)} target="_blank" rel="noreferrer">Check it on Sui</a><Link className="btn" href="/">Learn Sui with Kivo</Link></div>
+            <div className="acts"><a className="btn alt" href={onSui(c.id)} target="_blank" rel="noreferrer">Check it on Sui</a><Link className="btn" href="/">Learn Sui with Lofi</Link></div>
           </div>
         </>
       ) : (

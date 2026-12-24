@@ -6,10 +6,10 @@ import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
 import { STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
-import { KIVO, randomFish, type Fish, type Mood } from "@/lib/fish.ts";
+import { randomFish, type Fish, type Mood } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { Brand, Avatar, FishPic, Icon, Icon3, GoogleMark } from "./bits.tsx";
+import { Brand, Avatar, Icon, Icon3, GoogleMark, Teacher } from "./bits.tsx";
 import { Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
@@ -44,7 +44,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
       <div className="pitch">
         <Brand />
         <h1>Forgot it already?</h1>
-        <p>Kivo isn&apos;t surprised. Pick one you&apos;ll remember.</p>
+        <p>Lofi isn&apos;t surprised. Pick one you&apos;ll remember.</p>
       </div>
       <div className="panel">
         <div>
@@ -72,7 +72,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
   );
 }
 
-/** The first screen: a new account, or back into an old one. Kivo watches, and looks away for the password. */
+/** The first screen: a new account, or back into an old one. Lofi watches, and looks away for the password. */
 export function Welcome({ problem, start, tried, onTry, onBack }: { problem: string; /** Whether to open on logging in. */ start?: boolean; /** Back to the first page, if they came from there. */ onBack?: () => void; /** They've done a lesson, and need an account to keep it. */ tried: boolean; onTry: (call: boolean) => void }) {
   const [login, setLogin] = useState(!!start);
   const [said, setSaid] = useState(LINK_SAID);
@@ -95,7 +95,7 @@ export function Welcome({ problem, start, tried, onTry, onBack }: { problem: str
     setSaid("");
   };
   const wrong = said || problem;
-  const line = secret ? "I'm not looking." : wrong ? "Well, that went badly." : step === "forgot" ? "Forgot it already?" : step === "sent" ? "Now go and look." : step === "email" ? "Go on. I don't bite." : login ? "You came back. I'm almost touched." : tried ? "You survived. Now sign up." : "I teach Sui. Loudly.";
+  const line = secret ? "I'm trying not to look." : wrong ? "Well, that went badly." : step === "forgot" ? "Forgot it already?" : step === "sent" ? "Now go and look." : step === "email" ? "Go on. I don't bite." : login ? "You came back. I'm almost touched." : tried ? "You survived. Now sign up." : "I teach Sui. Loudly.";
   const title = step === "sent" ? "Check your email" : step === "forgot" ? "Get a new password" : login ? "Log in" : tried ? "Keep your progress" : "Create your account";
   const under = step === "sent" ? `If ${email.trim()} has a Kivora account, a link is on its way. Open it on this device. Look in spam too.` : step === "forgot" ? "We'll email you a link to pick one." : step === "email" ? "" : login ? "Your courses are where you left them." : tried ? "Your lessons and XP come with you." : "It's free, and so is your first lesson.";
   const mail = <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" autoFocus required /></label>;
@@ -104,7 +104,7 @@ export function Welcome({ problem, start, tried, onTry, onBack }: { problem: str
       <div className="greet">
         <div className="wtop">{onBack && <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>}<Brand /></div>
         <p key={line} className="bub" aria-live="polite">{line}</p>
-        <div className="dkivo"><FishPic fish={KIVO} mood={secret ? "shut" : wrong ? "shout" : "smug"} /></div>
+        <div className="dkivo"><Teacher mood={secret ? "shut" : wrong ? "shout" : "smug"} /></div>
       </div>
       <div className="panel">
         <div className="dform">
@@ -146,7 +146,7 @@ export function Welcome({ problem, start, tried, onTry, onBack }: { problem: str
   );
 }
 
-/** The 3D picture for each level, and what Kivo sounds like at each setting. */
+/** The 3D picture for each level, and what Lofi sounds like at each setting. */
 const LEVEL_ART: Record<Know, string> = { new: "zero", some: "money", pro: "move" };
 const SOUNDS: { line: string; mood: Mood }[] = [
   { line: "Not quite. Try again.", mood: "flat" },
@@ -154,7 +154,7 @@ const SOUNDS: { line: string; mood: Mood }[] = [
   { line: "WHAT was that?", mood: "shout" },
 ];
 
-/** Three short steps after signing up: who you are, what you know, how you want to learn. Your fish introduces you, then Kivo takes over. */
+/** Three short steps after signing up: who you are, what you know, how you want to learn. Your fish introduces you, then Lofi takes over. */
 export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [know, setKnow] = useState<Know | null>(null);
@@ -167,7 +167,7 @@ export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange
       <div className="greet">
         <div className="wtop"><Brand /></div>
         <p key={step ? line : 0} className="bub" aria-live="polite">{line}</p>
-        <div className="dkivo">{step === 0 ? <Avatar player={save} big /> : <FishPic fish={KIVO} mood={step === 2 ? SOUNDS[save.level].mood : know ? "smug" : "flat"} />}</div>
+        <div className="dkivo">{step === 0 ? <Avatar player={save} big /> : <Teacher mood={step === 2 ? SOUNDS[save.level].mood : know ? "smug" : "flat"} />}</div>
       </div>
       <div className="panel">
         <div className="ask">
@@ -258,7 +258,7 @@ function Who({ save, name, onType, onChange, onDone }: WhoProps) {
       <div className="namebox">
         <label className="f" htmlFor="name">Name</label>
         <div className={known ? (known.taken ? "no" : "yes") : ""}>
-          <input id="name" type="text" maxLength={MOST} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="What should Kivo call you?" value={name} aria-describedby="namesays" onChange={(e) => { onType(e.target.value); setProblem(""); }} />
+          <input id="name" type="text" maxLength={MOST} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="What should Lofi call you?" value={name} aria-describedby="namesays" onChange={(e) => { onType(e.target.value); setProblem(""); }} />
           {known && !known.taken && <Icon name="tick" />}
         </div>
         <p id="namesays" className={problem || known?.taken ? "err" : "mute"} aria-live="polite">{problem || (!known ? `Up to ${MOST} letters` : known.taken ? "Someone already has that name." : "It's yours if you want it.")}</p>
@@ -307,8 +307,8 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
   const done = doneIn(save, c);
   const tried = save.lessons.includes(freeLesson(c, save.know).id);
   const [title, line, button, act] =
-    deal === "free" ? finished(save, c) ? ["All done", "Kivo has nothing left to say. Enjoy the quiet.", "Again", onGo] : ["Free from start to finish", "No deposit needed", done ? "Continue" : "Start", onGo]
-    : deal === "back" ? [`${stakeIn(save, c)} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
+    deal === "free" ? finished(save, c) ? ["All done", "Lofi has nothing left to say. Enjoy the quiet.", "Again", onGo] : ["Free from start to finish", "No deposit needed", done ? "Continue" : "Start", onGo]
+    : deal === "back" ? [`${stakeIn(save, c)} back in your wallet`, "You kept your word. Lofi is pretending not to care.", "Again", onGo]
     : deal === "on" && finished(save, c) ? [`${stakeIn(save, c)} is on its way back`, "Sui usually needs a few seconds.", "Again", onGo]
     : deal === "on" ? [`${stakeIn(save, c)} on this one`, "Finish and it all comes back. Take as long as you need.", "Continue", onGo]
     : tried ? [`Unlock it with $${STAKE}`, "Finish and it all comes back, however long you take", "Unlock", onCommit]
@@ -375,8 +375,8 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
         })}
       </div>
       <button className="vsbar" onClick={() => outline.onBattle(stage)}>
-        <span className="kivo"><FishPic fish={KIVO} mood="smug" /></span>
-        <span><strong>{finishedIn(lessons) === lessons.length ? "Now battle Kivo" : "Know it already? Battle Kivo"}</strong><small>Five questions about all three years</small></span>
+        <span className="kivo"><Teacher mood="smug" /></span>
+        <span><strong>{finishedIn(lessons) === lessons.length ? "Now battle Lofi" : "Know it already? Battle Lofi"}</strong><small>Five questions about all three years</small></span>
         <Icon name="right" />
       </button>
       {open && (
@@ -412,7 +412,7 @@ export function Commit({ course: c, save, onBack, onPay, onAdd, onAsk, onHeld }:
     <section className="commit main">
       <div className="cin">
         <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
-        <div className="note"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>People quit free things. Let&apos;s make this one count.</p></div>
+        <div className="note"><span className="kivo"><Teacher mood="smug" /></span><p>People quit free things. Let&apos;s make this one count.</p></div>
         <p className={sui ? "amount coin" : "amount"}>{what}</p>
         <h1>A promise to finish {c.name}</h1>
         <ol>

@@ -1,9 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 import { STAKE, dealFor, stakeIn, type Course } from "@/lib/courses.ts";
-import { KIVO } from "@/lib/fish.ts";
 import type { Save } from "@/lib/save.ts";
-import { FishPic, Icon } from "./bits.tsx";
+import { Icon, Teacher } from "./bits.tsx";
 
 // Wallets only exist in the browser, so this part loads there.
 const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your certificate…</p></section> });
@@ -28,7 +27,7 @@ export function Finish({ course, save, line, guest, onClaim, onJoin, onHome }: P
   return (
     <section className="mid done">
       <header>
-        <span className="kivo"><FishPic fish={KIVO} mood="flat" /></span>
+        <span className="kivo"><Teacher mood="flat" /></span>
         <div>
           <h1>You finished {course.name}</h1>
           <p>{line ?? "You kept your word. I had money on you quitting."}</p>
@@ -66,7 +65,7 @@ export function Judge({ taken, onBattle, onLesson, onHome }: { /** Someone is lo
   return (
     <section className="commit main judge">
       <div className="cin">
-        <div className="note"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>{taken ? "You already have an account here. I'm not touching it." : "Judging me? Bold. Go on, then."}</p></div>
+        <div className="note"><span className="kivo"><Teacher mood="smug" /></span><p>{taken ? "You already have an account here. I'm not touching it." : "Judging me? Bold. Go on, then."}</p></div>
         <h1>{taken ? "Open this in a private window" : "Skip to the end of a course"}</h1>
         {taken ? (
           <p>This shortcut starts a fresh player, and it won&apos;t replace the one you&apos;re logged in as.</p>

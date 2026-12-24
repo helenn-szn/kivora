@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { KIVO, type Mood } from "@/lib/fish.ts";
+import type { Mood } from "@/lib/fish.ts";
 import { LEVELS, RIGHT as WELL_DONE } from "@/lib/roasts.ts";
-import { Brand, FishPic, Icon } from "./bits.tsx";
+import { Brand, Icon, Teacher } from "./bits.tsx";
 
 type Props = { onTry: (call: boolean) => void; onForm: (login: boolean) => void };
 
@@ -22,7 +22,7 @@ const between = (p: number, from: number, to: number) => ease(clamp((p - from) /
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * The first thing visitors see. Kivo is a pufferfish, so scrolling puffs him up until he fills the screen.
+ * The first thing visitors see. Scrolling brings him closer until he fills the screen.
  * Then he steps aside and asks them a question. With motion turned off, it's all simply there.
  */
 export function Hero({ onTry, onForm }: Props) {
@@ -105,7 +105,7 @@ export function Hero({ onTry, onForm }: Props) {
   const asking = act === 3;
 
   return (
-    <section ref={track} className={still ? "hx still" : "hx"} aria-label="Meet Kivo">
+    <section ref={track} className={still ? "hx still" : "hx"} aria-label="Meet Lofi">
       <div ref={stage} className="hx-stage main" onPointerMove={look}>
         <span className="hx-bars" aria-hidden="true"><i /><i /><i /><i /></span>
         <nav className="lp-nav" aria-label="Main">
@@ -116,15 +116,15 @@ export function Hero({ onTry, onForm }: Props) {
 
         <div className="hx-head" inert={!still && act > 1}>
           <h1>Learn Sui from a teacher who talks back</h1>
-          <p>Kivo teaches you out loud, quizzes you, and has opinions.</p>
+          <p>Lofi teaches you out loud, quizzes you, and has opinions.</p>
           <div className="tryit">
             <button className="btn light" onClick={() => onTry(true)}><Icon name="mic" />Try a class now</button>
             <button className="btn ghosty" onClick={() => onTry(false)}><Icon name="book" />Read a lesson</button>
           </div>
         </div>
 
-        <button className="hx-kivo" aria-label="Poke Kivo" onClick={() => { setPokes(pokes + 1); setPicked(-1); }}>
-          <span key={`${pokes}${mood}${picked}`} className={pokes || done || act === 2 ? "puff" : ""}><FishPic fish={KIVO} mood={mood} /></span>
+        <button className="hx-kivo" aria-label="Poke Lofi" onClick={() => { setPokes(pokes + 1); setPicked(-1); }}>
+          <span key={`${pokes}${mood}${picked}`} className={pokes || done || act === 2 ? "puff" : ""}><Teacher mood={mood} /></span>
         </button>
         <p className={act === 2 ? "hx-cap loud" : "hx-cap"} aria-hidden="true">{caption}</p>
 

@@ -1,10 +1,9 @@
 "use client";
 import { KIVO_WALLET, PACKAGE, onSui } from "@/lib/certificate.ts";
 import { COURSES, STAKE, lessonsIn } from "@/lib/courses.ts";
-import { KIVO } from "@/lib/fish.ts";
-import { FishPic, Icon, Icon3 } from "./bits.tsx";
+import { Icon, Icon3, Teacher } from "./bits.tsx";
 import { Hero, useScroll } from "./Hero.tsx";
-import { Art, ownerNote } from "./CourseArt.tsx";
+import { Art, LOFI_NOTE, ownerNote } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { YEARS } from "@/lib/lessons/camp.ts";
 
@@ -38,9 +37,9 @@ export function Landing({ onTry, onForm }: Props) {
       <section className="lp-pin lp-show" data-pin="3">
         <div className="pin-stage">
           <div className="lp-phone">
-            <Shot src="class" alt="A live class in Kivora. Kivo asks a question out loud beside the page." />
+            <Shot src="class" alt="A live class in Kivora. Lofi asks a question out loud beside the page." />
             <Shot src="lesson" alt="A lesson page about the $1.5 billion Bybit theft of February 2025." />
-            <Shot src="wrong" alt="A quiz question answered wrong, with Kivo explaining why." />
+            <Shot src="wrong" alt="A quiz question answered wrong, with Lofi explaining why." />
           </div>
           <ol className="lp-turns">
             <li><h2>He teaches out loud. You answer out loud.</h2><p>Raise your hand and ask him anything about the lesson. Would you rather read? Every class is a written lesson too.</p></li>
@@ -54,7 +53,7 @@ export function Landing({ onTry, onForm }: Props) {
       <section className="lp-pin lp-row" data-pin="1">
         <div className="pin-stage">
           <Lit>{`${COURSES.length} courses, ${lessons} lessons`}</Lit>
-          <p className="lp-lead">Tell Kivo what you already know, and he gives you a path as a beginner, an intermediate or an expert.</p>
+          <p className="lp-lead">Tell Lofi what you already know, and he gives you a path as a beginner, an intermediate or an expert.</p>
           <ul className="lp-courses" data-run="">
             {COURSES.map((c) => (
               <li key={c.id} className={`lk-${c.id}`}>
@@ -79,19 +78,19 @@ export function Landing({ onTry, onForm }: Props) {
           <p className="lp-lead">It all runs on Testnet, the practice network, where coins are free. Don&apos;t take our word for it.</p>
           <ul>
             <li data-scroll=""><Icon3 name="cap" /><div><h3>Your certificate is on Sui</h3><p>Finish a course and it goes to your wallet. Nobody can sell it or give it away.</p></div><Out href={onSui(PACKAGE)}>See the contract</Out></li>
-            <li data-scroll=""><Icon3 name="lock" /><div><h3>Only you can open Kivo&apos;s memory</h3><p>If you turn it on, what you ask him is locked with Seal and stored on Walrus. Even we can&apos;t read the saved copy.</p></div><Out href={onSui(MEMORY_LOCK)}>See the lock</Out></li>
-            <li data-scroll=""><Icon3 name="wallet" /><div><h3>You send your first SUI</h3><p>Kivora checks on the network that it really arrived, then shows you what the fee was for.</p></div><Out href={`https://suiscan.xyz/testnet/account/${KIVO_WALLET}`}>See Kivo&apos;s wallet</Out></li>
+            <li data-scroll=""><Icon3 name="lock" /><div><h3>Only you can open Lofi&apos;s memory</h3><p>If you turn it on, what you ask him is locked with Seal and stored on Walrus. Even we can&apos;t read the saved copy.</p></div><Out href={onSui(MEMORY_LOCK)}>See the lock</Out></li>
+            <li data-scroll=""><Icon3 name="wallet" /><div><h3>You send your first SUI</h3><p>Kivora checks on the network that it really arrived, then shows you what the fee was for.</p></div><Out href={`https://suiscan.xyz/testnet/account/${KIVO_WALLET}`}>See Kivora&apos;s wallet</Out></li>
           </ul>
         </div>
       </section>
 
       <section className="lp-end main" data-scroll="">
-        <span className="kivo"><FishPic fish={KIVO} mood="smug" /></span>
+        <span className="kivo"><Teacher mood="smug" /></span>
         <h2>Still reading?<br />Class started without you.</h2>
         <div className="tryit"><button className="btn light" onClick={() => onTry(true)}><Icon name="mic" />Try a class now</button><button className="btn ghosty" onClick={() => onForm(false)}>Make a free account</button></div>
         <footer>
           <p>Made by a team of two for CLAY Hackathon III. Kivora will never ask for your recovery phrase.</p>
-          <p>{ownerNote("walrus")} {ownerNote("seal")}</p>
+          <p>{LOFI_NOTE} {ownerNote("walrus")} {ownerNote("seal")}</p>
           <nav aria-label="More"><a href={REPO} target="_blank" rel="noreferrer">Read the code</a><a href="/judge">For judges</a><a href="/privacy">Privacy</a><a href="https://docs.sui.io" target="_blank" rel="noreferrer">Official Sui docs</a></nav>
         </footer>
       </section>

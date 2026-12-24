@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { pagesFor, quizFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
-import { KIVO, type Mood } from "@/lib/fish.ts";
+import type { Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
 import { AGAIN, RIGHT, WRONG } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { Ask } from "./Ask.tsx";
-import { FishPic, Icon } from "./bits.tsx";
+import { Icon, Teacher } from "./bits.tsx";
 import { Code, ExerciseView } from "./Exercises.tsx";
 import { isCity, Picture } from "./Picture.tsx";
 import { ShowIt, captionOf } from "./ShowIt.tsx";
@@ -16,7 +16,7 @@ type Props = {
   know: Know;
   level: number;
   play: (...notes: number[]) => void;
-  /** Who is asking, for Kivo's AI. */
+  /** Who is asking, for Lofi's AI. */
   save: Save;
   onLeave: () => void;
   /** Questions in this lesson they got wrong before, and a way to report a new one. */
@@ -118,7 +118,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
         )}
         {at === 0 && (
           <div className="quiztime">
-            <div className="rfish"><FishPic fish={KIVO} mood="smug" /></div>
+            <div className="rfish"><Teacher mood="smug" /></div>
             <h1 ref={top} tabIndex={-1}>Quiz time</h1>
             <p>{quiz.length} questions, no clock. Let&apos;s see if any of that stayed in.</p>
             <button className="btn" onClick={forward}>Start the quiz</button>
@@ -145,7 +145,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
       </div>
       {(reply || slip) && ex && (
         <div className={`reply ${reply ? (reply.right ? "good" : "bad") : "bad"}`}>
-          <div className={mood === "shout" ? "puff" : ""} key={(reply?.line ?? slip) + step}><FishPic fish={KIVO} mood={mood} /></div>
+          <div className={mood === "shout" ? "puff" : ""} key={(reply?.line ?? slip) + step}><Teacher mood={mood} /></div>
           <div aria-live="polite">
             <strong>{reply?.line ?? slip}</strong>
             {reply && <p>{ex.why}</p>}

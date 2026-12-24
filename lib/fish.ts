@@ -1,4 +1,4 @@
-// Draws Kivo and every player's pufferfish as SVG text.
+// Draws the logo and every player's pufferfish as SVG text.
 export type Fish = { c: number; w: number; e: number; x: number };
 export type Mood = "flat" | "smug" | "shout" | /** Eyes closed, for passwords. */ "shut";
 
@@ -13,6 +13,8 @@ const EXTRA=['',
 '<path d="M58 54q42-46 84 0Z" fill="#cf2a1c"/><path d="M128 54h38q-4 10-38 8Z" fill="#8e1a10"/>',
 'SHADES',
 '<circle cx="100" cy="137" r="17" fill="#ff7ab8"/><circle cx="94" cy="131" r="4" fill="#fff"/>'];
+/** The teacher's picture for a mood. He has two faces: calm, and shouting. */
+export const faceOf = (mood?: Mood) => `/teacher/${mood === "shout" ? "loud" : "calm"}.webp`;
 export const KIVO: Fish = { c: 0, w: 0, e: 0, x: 0 };
 
 /** The belly: where a wide ellipse overlaps the body. Drawn as one shape, because clip ids clash when many fish share a page. */

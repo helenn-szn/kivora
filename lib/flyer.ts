@@ -2,13 +2,13 @@
 import { db } from "./account.ts";
 import { CONTEST_SECONDS, TOPICS, type Contest, type Topic } from "./contest.ts";
 
-export const LOOKS = { kivo: "Kivo", trophy: "Trophy", coins: "Prize", topic: "Topic" };
+export const LOOKS = { kivo: "Lofi", trophy: "Trophy", coins: "Prize", topic: "Topic" };
 export type Look = keyof typeof LOOKS;
 export type Flyer = { look: Look; /** The host's own picture, small enough to keep in the database. */ image?: string };
 /** Everything a design needs to draw itself. */
 export type Facts = { title: string; topic: Topic; size: number; secs: number; pot: number; starts: number; ends: number; now: number; code?: string; host: string };
 
-/** What a contest gets when nobody picked a flyer: money up front if there's a prize, or else Kivo. */
+/** What a contest gets when nobody picked a flyer: money up front if there's a prize, or else Lofi. */
 export const defaultLook = (pot: number): Look => (pot ? "coins" : "kivo");
 export const IMAGE_MAX = 340000;
 export const isImage = (t: unknown): t is string => typeof t === "string" && t.length <= IMAGE_MAX && /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(t);

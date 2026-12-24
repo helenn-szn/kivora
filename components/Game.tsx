@@ -5,7 +5,6 @@ import { LINK_SAID, askDeposit, pass, claimCertificate, cameToReset, claimName, 
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { COURSES, atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
-import { KIVO } from "@/lib/fish.ts";
 import { didTask, type Task } from "@/lib/tasks.ts";
 import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
@@ -17,7 +16,7 @@ import { stillTheirs } from "@/lib/pictures.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
-import { Avatar, FishPic, Icon, Icon3, Stars, type Player } from "./bits.tsx";
+import { Avatar, Icon, Icon3, Stars, type Player, Teacher } from "./bits.tsx";
 import { Ask } from "./Ask.tsx";
 import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
@@ -211,7 +210,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
   useEffect(() => {
     if (user) giveBack();
   }, [user?.id, owed, view.at]);
-  /** Puts anything new Kivo remembers in the locked copy, if they've turned that on. */
+  /** Puts anything new Lofi remembers in the locked copy, if they've turned that on. */
   const tuckIn = async () => {
     const [u, l] = [who.current, last.current?.memory];
     if (!u || !l?.blob) return;
@@ -280,7 +279,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
   const guest = !user;
   const start: View = save.tour ? { at: "judge" } : { at: "map" };
   const backTo = (stage: number) => () => setView(guest ? start : { at: "course", course: courseOf(stage) });
-  /** One lesson with Kivo, without an account. */
+  /** One lesson with Lofi, without an account. */
   const tryLesson = (call: boolean) => learn(0, lessonsAt(0, "some")[0], call);
 
   function learned(stage: number, lesson: Lesson, perfect: boolean, call?: boolean) {
@@ -565,7 +564,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
         {view.at === "learned" && (
           <section className="mid res">
             <div className="card">
-              <div className="rfish"><FishPic fish={KIVO} mood="smug" /></div>
+              <div className="rfish"><Teacher mood="smug" /></div>
               <h1>{view.perfect ? "Perfect lesson" : "Lesson complete"}</h1>
               <p>{view.perfect ? "Not one mistake. I feel sick." : "You got there. Eventually."}{view.rankUp ? ` You're now a ${view.rankUp}!` : ""}</p>
               <div className="tot two">
@@ -576,7 +575,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
                 <>
                   <button className="btn" onClick={() => setView({ at: "map" })}>Save my progress</button>
                   <button className="btn alt" onClick={() => begin({ cards: deal() })}>Battle a friend</button>
-                  <p className="mute small">It&apos;s free. Kivo has eight more lessons in this course, and he&apos;ll remember what you got wrong.</p>
+                  <p className="mute small">It&apos;s free. Lofi has eight more lessons in this course, and he&apos;ll remember what you got wrong.</p>
                 </>
               ) : (
               <>
@@ -658,8 +657,8 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch, 
       <section className="mid res">
         <div className="card">
           <Stars n={stars} />
-          <h1>{!stars ? "Kivo wins" : stage === BOSS ? "You beat Kivo!" : all ? "Course finished" : "Level cleared"}</h1>
-          <div className="rfish"><FishPic fish={KIVO} mood={stars ? "flat" : "smug"} /></div>
+          <h1>{!stars ? "Lofi wins" : stage === BOSS ? "You beat Lofi!" : all ? "Course finished" : "Level cleared"}</h1>
+          <div className="rfish"><Teacher mood={stars ? "flat" : "smug"} /></div>
           <p>{line}{promoted}</p>
           {all && ["on", "back"].includes(dealFor(save, course)) && <p className="earned">{stakeIn(save, course)} is {dealFor(save, course) === "back" ? "back in your wallet" : "on its way back to you"}</p>}
           <div className="tot">
@@ -712,11 +711,11 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch, 
             </div>
           </div>
         ) : (
-          <div className="rfish"><FishPic fish={KIVO} mood="smug" /></div>
+          <div className="rfish"><Teacher mood="smug" /></div>
         )}
         <p>{line}{promoted}</p>
         <Share run={run} answers={answers} save={save} points={s.points} rival={rival} />
-        <button className="btn alt" onClick={onHome}><Icon name="home" />{rival && !save.ready ? "Learn Sui with Kivo" : "Back home"}</button>
+        <button className="btn alt" onClick={onHome}><Icon name="home" />{rival && !save.ready ? "Learn Sui with Lofi" : "Back home"}</button>
       </div>
     </section>
   );
@@ -761,9 +760,9 @@ function Share({ run, answers, save, points, rival }: { run: Run; answers: Answe
 
   const text = rival
     ? points > rival.points
-      ? `I just beat ${rival.name} on Kivora with ${points} points, and the pufferfish still insulted me. Your turn.`
-      : `${rival.name} beat me on Kivora and a pufferfish laughed about it. Somebody avenge me.`
-    : `I scored ${points} on Kivora while a rude pufferfish insulted me. Same five questions about Sui. Beat me.`;
+      ? `I just beat ${rival.name} on Kivora with ${points} points, and Lofi still insulted me. Your turn.`
+      : `${rival.name} beat me on Kivora and a yeti laughed about it. Somebody avenge me.`
+    : `I scored ${points} on Kivora while a grumpy yeti insulted me. Same five questions about Sui. Beat me.`;
   return (
     <div className="stack">
       <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?${new URLSearchParams({ text, url: link })}`}>Challenge friends on X</a>

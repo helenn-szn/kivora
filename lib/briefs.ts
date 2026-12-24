@@ -1,4 +1,4 @@
-// The one line under each lesson page's title. The full explanation is a tap away, and Kivo says it out loud in class.
+// The one line under each lesson page's title. The full explanation is a tap away, and Lofi says it out loud in class.
 // By lesson, then by page, counted from 0. A page with code has none: its text explains the code beside it.
 type Lines = string[] | Record<number, string>;
 export const BRIEFS: Record<string, Lines> = {

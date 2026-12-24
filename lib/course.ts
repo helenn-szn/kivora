@@ -27,7 +27,7 @@ export type PictureName =
 
 export type Idea = {
   title: string;
-  /** The whole explanation. Kivo says it in class. */
+  /** The whole explanation. Lofi says it in class. */
   text: string;
   /** The one line shown under the title, with the rest a tap away. */
   brief?: string;

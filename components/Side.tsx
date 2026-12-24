@@ -1,7 +1,6 @@
 import { rankFor } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { KIVO } from "@/lib/fish.ts";
-import { Brand, Avatar, FishPic, Icon3 } from "./bits.tsx";
+import { Brand, Avatar, Icon3, Teacher } from "./bits.tsx";
 import type { Tab } from "./Home.tsx";
 
 const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Contest", "bolt"], ["progress", "Progress", "bars"]] as const;
@@ -24,7 +23,7 @@ export function Side({ save, onWallet, onPlayer, onAsk, at, ...nav }: SideProps)
       <Brand />
       <nav aria-label="Main">
         <Links {...nav} />
-        <button onClick={onAsk}><span className="i3"><FishPic fish={KIVO} /></span>Ask Kivo</button>
+        <button onClick={onAsk}><span className="i3"><Teacher /></span>Ask Lofi</button>
         <button aria-current={at === "wallet" ? "page" : undefined} onClick={onWallet}><Icon3 name="wallet" />Wallet</button>
       </nav>
       <button className="whoami" aria-current={at === "player" ? "page" : undefined} onClick={onPlayer}>

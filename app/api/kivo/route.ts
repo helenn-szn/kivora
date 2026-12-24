@@ -9,7 +9,7 @@ const MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 export const maxDuration = 30;
 const no = (problem: string, status: number) => Response.json({ problem }, { status });
 
-/** One answer from Kivo's live AI. Players only, 60 a day each. */
+/** One answer from Lofi's live AI. Players only, 60 a day each. */
 export async function POST(request: Request) {
   const text = await request.text();
   if (text.length > 16000) return no("bad", 413);

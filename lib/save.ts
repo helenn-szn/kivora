@@ -46,7 +46,7 @@ export type Save = {
   know: Know;
   /** Test dollars, and where they came from and went. */
   wallet: number;
-  /** Quiz questions they got wrong, newest first. Kivo brings them up. */
+  /** Quiz questions they got wrong, newest first. Lofi brings them up. */
   missed: Miss[];
   /** Lesson id to the questions they have been asked, oldest first, so a retake starts with new ones. */
   asked: Record<string, number[]>;
@@ -58,7 +58,7 @@ export type Save = {
   did: Record<string, string>;
   /** The NFT they use as their picture, and the wallet that owns it. */
   nft?: Nft | null;
-  /** Where the locked copy of Kivo's memory is. Never the memory itself. */
+  /** Where the locked copy of Lofi's memory is. Never the memory itself. */
   memory?: Locked;
   /** Came in through the judges' shortcut, so the certificate says so. */
   tour?: boolean;

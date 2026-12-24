@@ -1,4 +1,4 @@
-/* The first page. Its one loud thing is Kivo's question; everything under it is quiet and wide. */
+/* The first page. Its one loud thing is Lofi's question; everything under it is quiet and wide. */
 .lp{--gut:20px}
 .lp h2{font-size:clamp(31px,4.3vw,54px);line-height:1.04;max-width:17em}.lp h3{font-size:21px;letter-spacing:-.02em;font-weight:620;margin:0}
 .lp-sec,.lp-sui>div,.lp-nav{width:100%;max-width:1220px;margin-inline:auto;padding-inline:var(--gut)}

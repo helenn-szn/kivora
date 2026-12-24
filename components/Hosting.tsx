@@ -184,7 +184,7 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
           </div>
         </div>
         <div className="cxgo">
-          {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{!pot ? "Free to enter. Kivo asks the questions and keeps score." : p.winners === 1 ? `First place gets $${pot} from your test wallet.` : `The top three get ${split.map((n) => `$${n}`).join(", ")} from your test wallet.`}</p>}
+          {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{!pot ? "Free to enter. Lofi asks the questions and keeps score." : p.winners === 1 ? `First place gets $${pot} from your test wallet.` : `The top three get ${split.map((n) => `$${n}`).join(", ")} from your test wallet.`}</p>}
           <button className="btn" disabled={busy || short}>{busy ? "Creating it…" : "Create contest"}</button>
         </div>
       </form>

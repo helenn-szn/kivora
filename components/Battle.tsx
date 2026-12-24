@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { HEARTS, oneOf, score, shuffle, type Answer, type Card } from "@/lib/game.ts";
-import { KIVO, type Mood } from "@/lib/fish.ts";
+import type { Mood } from "@/lib/fish.ts";
 import { questionAt } from "@/lib/questions.ts";
 import { RIGHT, TOO_SLOW } from "@/lib/roasts.ts";
-import { Avatar, FishPic, Icon, type Player } from "./bits.tsx";
+import { Avatar, Icon, type Player, Teacher } from "./bits.tsx";
 import { Quit } from "./Pop.tsx";
 
 const RING = 213.6;
@@ -40,7 +40,7 @@ type VersusProps = {
   was?: boolean;
   turn: number;
 };
-/** The player, the clock and Kivo, facing each other. Battles and contests share it. */
+/** The player, the clock and Lofi, facing each other. Battles and contests share it. */
 export const Versus = (p: VersusProps) => {
   const share = Math.max(0, Math.min(1, p.left / p.seconds));
   return (
@@ -63,10 +63,10 @@ export const Versus = (p: VersusProps) => {
           <b>{Math.ceil(p.left)}</b>
         </div>
         <div className="side foe2">
-          <div key={`kivo${p.turn}${p.was}`} className={`who2 ${p.was === undefined ? "" : p.was ? "hit" : "puff"}`}><FishPic fish={KIVO} mood={p.say.mood} /></div>
+          <div key={`kivo${p.turn}${p.was}`} className={`who2 ${p.was === undefined ? "" : p.was ? "hit" : "puff"}`}><Teacher mood={p.say.mood} /></div>
           <div className="stat">
-            <strong>Kivo</strong>
-            <div className="hp" role="img" aria-label={`Kivo's health: ${p.size - p.right} of ${p.size}`}>
+            <strong>Lofi</strong>
+            <div className="hp" role="img" aria-label={`Lofi's health: ${p.size - p.right} of ${p.size}`}>
               {Array.from({ length: p.size }, (_, i) => <i key={i} className={i < p.size - p.right ? "" : "off"} />)}
             </div>
           </div>

@@ -107,8 +107,8 @@ function Send({ proof, onDone }: Props) {
           </div>
         )}
       </Step>
-      <Step n={3} title="Send 0.1 SUI to Kivo" state={done ? "done" : me && enough ? "now" : "later"}>
-        {!receipt && !done && <p>Your wallet shows what will happen before you sign. Read it. That habit saves people money. Kivo&apos;s wallet uses these coins to pay for certificates.</p>}
+      <Step n={3} title="Send 0.1 SUI to Kivora" state={done ? "done" : me && enough ? "now" : "later"}>
+        {!receipt && !done && <p>Your wallet shows what will happen before you sign. Read it. That habit saves people money. Kivora&apos;s wallet uses these coins to pay for certificates.</p>}
         {(!done || receipt) && <button className={receipt ? "btn alt" : "btn"} disabled={!!busy || !enough} onClick={send}>{busy || (receipt ? "Send another" : "Send 0.1 SUI")}</button>}
         {done && !receipt && <a className="btn alt" href={onSui(proof)} target="_blank" rel="noreferrer">See your transaction</a>}
       </Step>
@@ -117,7 +117,7 @@ function Send({ proof, onDone }: Props) {
         <section className="card receipt">
           <h2>Sui says you did it</h2>
           <dl>
-            <Row k="Kivo received" v={sui(receipt.sent)} />
+            <Row k="Kivora received" v={sui(receipt.sent)} />
             <Row k="Computation" v={sui(receipt.computation)} />
             <Row k="Storage" v={sui(receipt.storage)} />
             <Row k="Storage given back" v={`-${sui(receipt.back)}`} />

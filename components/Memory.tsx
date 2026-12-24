@@ -11,7 +11,7 @@ type Props = { player: string; locked?: Locked; /** The new place of the locked 
 const when = (d: string | number) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const DAY = 86400000;
 
-/** What Kivo remembers about a player, and the lock on it. */
+/** What Lofi remembers about a player, and the lock on it. */
 export default function Memory(p: Props) {
   const [mind, setMind] = useState(() => memoryOf(p.player));
   const [sure, setSure] = useState(false);
@@ -22,7 +22,7 @@ export default function Memory(p: Props) {
       <section className="ctop2 main">
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={p.onBack}><Icon name="left" /></button>
-          <h1>What Kivo remembers</h1>
+          <h1>What Lofi remembers</h1>
           <p>The questions you ask him, so he can build on them next time.</p>
         </div>
       </section>
@@ -30,7 +30,7 @@ export default function Memory(p: Props) {
         <DAppKitProvider dAppKit={kit}><Lock {...p} mind={mind} onChange={() => setMind(memoryOf(p.player))} /></DAppKitProvider>
         <div className="ohead"><h2>{notes.length ? `${notes.length} ${notes.length === 1 ? "thing" : "things"} on this device` : "Nothing yet"}</h2></div>
         <p className="mute">When you ask something, it goes to Groq with a few related things from here, because they run his AI.</p>
-        {!notes.length && <p className="mute">{behind(mind, p.locked) ? "Your memory is locked. Open it with your wallet to see it here." : "Ask Kivo something and it'll show up here."}</p>}
+        {!notes.length && <p className="mute">{behind(mind, p.locked) ? "Your memory is locked. Open it with your wallet to see it here." : "Ask Lofi something and it'll show up here."}</p>}
         {!!notes.length && (
           <section className="card notes">
             <ul>
@@ -113,9 +113,9 @@ function Lock({ player, locked, mind, onLocked, onChange }: Props & { mind: Mind
         <h2>{closed ? "Open your memory" : on ? "Locked with your wallet" : "Lock it with your wallet"}</h2>
         <p>
           {closed
-            ? mind.notes.length ? "You've talked to Kivo on another device since. Open the latest to bring it here." : "It was saved on another device. Your wallet is the only thing that opens it."
+            ? mind.notes.length ? "You've talked to Lofi on another device since. Open the latest to bring it here." : "It was saved on another device. Your wallet is the only thing that opens it."
             : on
-              ? `Kivo's memory is locked by Seal and kept on Walrus. Only ${shortAddress(locked!.address)} can open it. We can't.`
+              ? `Lofi's memory is locked by Seal and kept on Walrus. Only ${shortAddress(locked!.address)} can open it. We can't.`
               : "Seal locks it so only your wallet can open it, and Walrus keeps it safe. Then he remembers you on any device. It's free, and even we can't read the saved copy."}
         </p>
         {closed || !on ? (

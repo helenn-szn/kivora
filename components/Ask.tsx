@@ -1,18 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { askKivo } from "@/lib/account.ts";
-import { KIVO, type Mood } from "@/lib/fish.ts";
+import type { Mood } from "@/lib/fish.ts";
 import type { Here, Turn } from "@/lib/kivo.ts";
 import { NO_ANSWER } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { canListen, listen, sayOne, sentences } from "@/lib/voice.ts";
-import { FishPic, Icon } from "./bits.tsx";
+import { Icon, Teacher } from "./bits.tsx";
 
 const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "WHAT do you want to know NOW?"];
 type About = Pick<Save, "missed" | "know" | "level" | "name" | "voice">;
 type Props = { onMemory?: () => void; save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void };
 
-/** A chat with Kivo's AI: ask anything about the courses, by typing or out loud. */
+/** A chat with Lofi's AI: ask anything about the courses, by typing or out loud. */
 export function Ask({ save, here, onLeave, onMemory }: Props) {
   const starters = here ? ["Explain that more simply", "Show me a real example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "How are gas fees worked out?", "Why would anyone use Sui?"].slice(0, 3);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -105,18 +105,18 @@ export function Ask({ save, here, onLeave, onMemory }: Props) {
 
   const mood: Mood = busy ? "flat" : talking && save.level === 2 ? "shout" : turns.length ? "smug" : "flat";
   return (
-    <section className={`asking ${here ? "over" : ""}`} aria-label="Ask Kivo">
+    <section className={`asking ${here ? "over" : ""}`} aria-label="Ask Lofi">
       <header>
         <button className="ico" aria-label={here ? "Back to the lesson" : "Back"} onClick={onLeave}><Icon name="left" /></button>
-        <div className={`face ${talking ? "chatty" : ""}`}><FishPic fish={KIVO} mood={mood} /></div>
-        <div><h1>Kivo</h1><span>{busy ? "Thinking…" : ear === "on" ? "Listening…" : talking ? "Talking" : "Live"}</span></div>
+        <div className={`face ${talking ? "chatty" : ""}`}><Teacher mood={mood} /></div>
+        <div><h1>Lofi</h1><span>{busy ? "Thinking…" : ear === "on" ? "Listening…" : talking ? "Talking" : "Live"}</span></div>
         {onMemory && <button className="handup" onClick={onMemory}><Icon name="lock" />Memory</button>}
         <button className="ico" aria-pressed={silent} aria-label={silent ? "Turn his voice on" : "Turn his voice off"} onClick={() => { if (!silent) hush.current(); setSilent(!silent); }}><Icon name={silent ? "soundOff" : "soundOn"} /></button>
       </header>
       <div className="talkbox" aria-live="polite">
         <p className="his">{HELLO[save.level]}</p>
         {turns.map((t, i) => <p key={i} className={t.me ? "mine" : "his"}>{t.text}</p>)}
-        {busy && <p className="his dots" aria-label="Kivo is thinking"><i /><i /><i /></p>}
+        {busy && <p className="his dots" aria-label="Lofi is thinking"><i /><i /><i /></p>}
         {!turns.length && <div className="row">{starters.map((s) => <button key={s} disabled={busy} onClick={() => send(s)}>{s}</button>)}</div>}
         {problem && <p className="oops" role="alert">{problem}</p>}
         <div ref={end} />
@@ -130,7 +130,7 @@ export function Ask({ save, here, onLeave, onMemory }: Props) {
             <button aria-label="Send" disabled={busy || !text.trim()}><Icon name="right" /></button>
           )}
         </form>
-        <p>{left !== null && left <= 5 ? `${left} questions left today. ` : ""}Kivo is an AI and can be wrong. Your questions, and a few related older ones, go to Groq, who run it. Never share a password or recovery phrase.</p>
+        <p>{left !== null && left <= 5 ? `${left} questions left today. ` : ""}Lofi is an AI and can be wrong. Your questions, and a few related older ones, go to Groq, who run it. Never share a password or recovery phrase.</p>
       </footer>
     </section>
   );

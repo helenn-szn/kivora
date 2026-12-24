@@ -9,5 +9,5 @@ export default async function Image({ params }: { params: Promise<{ token: strin
   const c = fromToken((await params).token);
   return c
     ? ogImage(`${c.name} scored ${c.points}. Beat it.`, `${c.right} of 5 right about Sui`)
-    : ogImage("Think you know Sui?", "Five questions. One rude pufferfish.");
+    : ogImage("Think you know Sui?", "Five questions. One grumpy yeti.");
 }

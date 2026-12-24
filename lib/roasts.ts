@@ -1,4 +1,4 @@
-// Kivo's lines. Each list has three groups: Mild, Rude, Full Madness.
+// Lofi's lines. Each list has three groups: Mild, Rude, Full Madness.
 // The rule: roast the answer, never the person.
 
 export const LEVELS = ["Mild","Rude","Full Madness"];
@@ -6,7 +6,7 @@ export const LEVELS = ["Mild","Rude","Full Madness"];
 export const TOO_SLOW: string[][] = [
   [
     "Time ran out. It does that.",
-    "I grew a new spike waiting for you.",
+    "I grew a winter coat waiting for you.",
   ],
   [
     "Ten seconds. Elevators decide faster.",
@@ -73,7 +73,7 @@ export const CLASS_HELLO: string[][] = [
 ];
 export const YELL: string[][] = [
   ["No! No, no, no! That is wrong!", "Wrong! Were you even listening to me?", "Oh, come on! I just told you this!", "Stop! Stop talking! That's not it!"],
-  ["Wrong! I said it! Out loud! With my mouth!", "No! That answer hurt my actual spikes!", "Are you kidding me? Wrong!", "What was that? No! Absolutely not!"],
+  ["Wrong! I said it! Out loud! With my mouth!", "No! That answer hurt my actual horns!", "Are you kidding me? Wrong!", "What was that? No! Absolutely not!"],
   ["What was THAT? Wrong! So VERY wrong!", "No! NONSENSE! Try using the answer I GAVE you!", "No! NO! I was talking about this ONE minute ago!", "Wrong! WRONG! My blood pressure has its own weather now!"],
 ];
 export const NOT_CLEAR: string[][] = [

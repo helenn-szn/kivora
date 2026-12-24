@@ -6,6 +6,8 @@ const MARK: Record<string, { file: string; alt: string; note: string }> = {
   walrus: { file: "walrus-mascot.webp", alt: "The Walrus mascot", note: "The Walrus name and mascot belong to the Walrus team. Kivora is independent and isn't made by them." },
   seal: { file: "seal-logo.svg", alt: "The Seal logo", note: "The Seal name and logo belong to Mysten Labs. Kivora is independent and isn't made by them." },
 };
+/** Who the teacher belongs to. */
+export const LOFI_NOTE = "Lofi the Yeti belongs to the Lofi team and teaches here with their permission. Kivora is independent and isn't made by them.";
 /** Said on the course page, so nobody takes it for the official course. */
 export const ownerNote = (name: string) => MARK[name]?.note;
 

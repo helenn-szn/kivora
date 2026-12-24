@@ -1,4 +1,4 @@
-// Kivo's voice for calls. It uses the voice built into the player's phone or
+// Lofi's voice for calls. It uses the voice built into the player's phone or
 // browser, so it's free and nothing is sent to us.
 
 /** Some words need spelling differently to be said correctly. */

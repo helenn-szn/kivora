@@ -12,7 +12,7 @@ export const alt = "A Kivora course certificate";
 /** The picture wallets and X show for a certificate. */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const c = await find((await params).id).catch(() => null);
-  if (!c) return ogImage("Kivora certificate", "Learn Sui from a rude pufferfish");
+  if (!c) return ogImage("Kivora certificate", "Learn Sui from a grumpy yeti");
   const medal = `data:image/png;base64,${(await readFile(join(process.cwd(), "public/cert/medal.png"))).toString("base64")}`;
   return new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", background: "linear-gradient(120deg,#5c8dff,#2a55ea 45%,#1d3cc0)", color: "#fff", alignItems: "center", padding: "0 40px 0 76px", position: "relative" }}>

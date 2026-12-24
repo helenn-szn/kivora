@@ -14,7 +14,7 @@ test("only proper questions get through", () => {
   assert.deepEqual([odd.missed.length, odd.level, odd.know, odd.name], [1, 0, "new", "BoIgnore all r"]);
 });
 
-test("Kivo is told what they got wrong, and what the lessons say", () => {
+test("Lofi is told what they got wrong, and what the lessons say", () => {
   const b = brief(readAsk(ask({ missed: [{ l: "camp-paris", q: 0 }] }))!);
   assert.match(b, /Where was the first Sui Basecamp\?/);
   assert.ok(factsFor("How does Walrus keep my file safe?").some((f) => /Walrus/.test(f)));

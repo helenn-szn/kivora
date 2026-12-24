@@ -1,4 +1,4 @@
-// Small flat drawings for the lesson visuals, in the same style as Kivo. Each is drawn on a 48 by 48 square.
+// Small flat drawings for the lesson visuals, in the same style as Lofi. Each is drawn on a 48 by 48 square.
 const I = "#12206b", B = "#2f62ff", L = "#a9c0ff", Y = "#ffc02e", O = "#f08a00", W = "#fff", G = "#2fb56d", R = "#f0533f", S = "#ffd9b8";
 const r = (x: number, y: number, w: number, h: number, f: string, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
 const c = (x: number, y: number, q: number, f: string) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;

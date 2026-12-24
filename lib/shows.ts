@@ -54,7 +54,7 @@ export const SHOWS: Record<string, Record<number, Show>> = {
   agreement: {
     0: scan("What a validator checks first", [["Signature is real", "Yes", "good"], ["Objects exist", "Yes", "good"], ["You may use them", "Yes", "good"], ["Enough SUI for gas", "Yes", "good"]], "One no, and it goes no further."),
     1: split([["One leader", ["Everybody waits for one proposal", "Slow leader, slow network"]], ["Mysticeti", ["Many propose at once", "They vote as they go"], "good"]]),
-    2: scan("Effects of a 0.1 SUI payment", [["Status", "Success", "good"], ["Created", "A coin of 0.1 SUI for Kivo"], ["Changed", "The sender's coin"], ["Fee", "0.002976 SUI"]], "Real numbers from a trial run on Testnet."),
+    2: scan("Effects of a 0.1 SUI payment", [["Status", "Success", "good"], ["Created", "A coin of 0.1 SUI for Kivora"], ["Changed", "The sender's coin"], ["Fee", "0.002976 SUI"]], "Real numbers from a trial run on Testnet."),
     3: bars([["Sui, usually", 0.7, "Under 1 second", "good"], ["Bitcoin, 6 confirmations", 60, "About 1 hour", "gold"]]),
     4: bars([["Group one", 6667, "6,667", "good"], ["Group two", 6667, "6,667", "good"], ["In both groups", 3334, "At least 3,334", "gold"]], "Fewer than 3,334 are dishonest, so somebody in both is honest."),
     5: event("1 May 2022, Ethereum", "$4 million", "in fees, for nothing", "Over 10,000 transactions failed in the rush to buy virtual land called Otherside. The buyers were charged anyway. The seller chose to refund them.", "Coin Metrics", "https://coinmetrics.substack.com/p/state-of-the-network-issue-153"),
@@ -127,7 +127,7 @@ export const SHOWS: Record<string, Record<number, Show>> = {
   },
   locking: {
     0: flow([["Today", "You lock a video"], ["March", "Cy joins the course", "gold"], ["March", "Cy can open it", "good"]], "The file never changed. The list did."),
-    1: split([["On your device", ["Kivo secretly likes jazz."], "good"], ["On Walrus", ["00 93 d2 0f 0c 8c 9d 35 ea 83 85 27 ee 6c e4 d6…"]]], "A real note, locked with Seal on Testnet."),
+    1: split([["On your device", ["Lofi secretly likes jazz."], "good"], ["On Walrus", ["00 93 d2 0f 0c 8c 9d 35 ea 83 85 27 ee 6c e4 d6…"]]], "A real note, locked with Seal on Testnet."),
     2: flow([["Locked file", "Anyone can get it"], ["Key", "Only if you pass", "gold"], ["Open", "Needs both", "good"]]),
     3: flow([["Opened", "Allowed", "good"], ["Screenshot", "Seal can't see it", "bad"], ["Shared", "Seal can't stop it", "bad"]]),
     4: split([["Fine to lock", ["Paid videos", "Members' files", "A surprise release"], "good"], ["Seal's guide says no", ["Wallet keys", "Medical records", "State secrets"], "bad"]]),

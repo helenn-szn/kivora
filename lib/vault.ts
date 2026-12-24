@@ -1,4 +1,4 @@
-// Locks what Kivo remembers with Seal, and keeps the locked file on Walrus. Runs in the player's browser.
+// Locks what Lofi remembers with Seal, and keeps the locked file on Walrus. Runs in the player's browser.
 import { SealClient, SessionKey } from "@mysten/seal";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";

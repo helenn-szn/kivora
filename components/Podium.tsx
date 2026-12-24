@@ -74,7 +74,7 @@ export function Leaders({ save }: { save: Save }) {
   const mine = all?.find((p) => p.me);
   const foot: Record<Tab, string> = {
     all: lost ? "Couldn't load it. Check your internet and try again." : !all ? "Loading…" : mine ? `You're number ${mine.place}. Lessons and battles earn XP.` : "Finish a lesson and you're on the board.",
-    friends: !save.rivals.length ? "Battle your friends to fill the podium." : place ? `${pals[place - 1].points - pals[place].points} more points and you pass ${pals[place - 1].name}.` : "You're on top. Kivo is disgusted.",
+    friends: !save.rivals.length ? "Battle your friends to fill the podium." : place ? `${pals[place - 1].points - pals[place].points} more points and you pass ${pals[place - 1].name}.` : "You're on top. Lofi is disgusted.",
   };
   return (
     <section className="stage leaders">

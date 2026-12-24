@@ -3,13 +3,12 @@ import { COURSES, STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessons
 import type { Contests } from "@/lib/contest.ts";
 import { KNOW } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
-import { KIVO } from "@/lib/fish.ts";
 import { rankFor, rankProgress, toNextRank } from "@/lib/game.ts";
 import { BOSS, STAGES } from "@/lib/questions.ts";
 import { LEVELS } from "@/lib/roasts.ts";
 import { streakNow, type Save } from "@/lib/save.ts";
 import { BadgeCard } from "./Badges.tsx";
-import { Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
+import { Avatar, Icon, Icon3, Teacher } from "./bits.tsx";
 import { Art } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Hosting.tsx";
@@ -38,7 +37,7 @@ type Props = {
   onMatch: () => void;
   onBattle: () => void;
   onPlayer: () => void;
-  /** Opens a live chat with Kivo's AI. */
+  /** Opens a live chat with Lofi's AI. */
   onAsk: () => void;
   onMemory: () => void;
   onSound: () => void;
@@ -108,8 +107,8 @@ export function Home(p: Props) {
           </section>
           <section className="card setting">
             <button onClick={p.onSound} role="switch" aria-checked={save.sound}><Icon3 name="bell" /><span><strong>Sounds</strong><small>Beeps, buzzers and victory notes</small></span><i className="sw" /></button>
-            <button onClick={p.onPlayer}><span className="i3"><FishPic fish={KIVO} mood={save.level ? "shout" : "flat"} /></span><span><strong>Kivo&apos;s mood: {LEVELS[save.level]}</strong><small>Change how rude he is, your name and your picture</small></span><Icon name="right" /></button>
-            <button onClick={p.onMemory}><Icon3 name="lock" /><span><strong>What Kivo remembers</strong><small>{save.memory?.blob ? "Locked with your wallet, on Walrus" : "See it, clear it, or lock it with your wallet"}</small></span><Icon name="right" /></button>
+            <button onClick={p.onPlayer}><span className="i3"><Teacher mood={save.level ? "shout" : "flat"} /></span><span><strong>Lofi&apos;s mood: {LEVELS[save.level]}</strong><small>Change how rude he is, your name and your picture</small></span><Icon name="right" /></button>
+            <button onClick={p.onMemory}><Icon3 name="lock" /><span><strong>What Lofi remembers</strong><small>{save.memory?.blob ? "Locked with your wallet, on Walrus" : "See it, clear it, or lock it with your wallet"}</small></span><Icon name="right" /></button>
           </section>
           </div>
           <BadgeCard save={save} />
@@ -168,9 +167,9 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
       </div>
       <div className="under">
         <section className="note">
-          <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
+          <span className="kivo"><Teacher mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
           <p>{says}</p>
-          <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Kivo</button>
+          <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Lofi</button>
         </section>
         <section className="tiles">
           <div><b>{save.lessons.length}</b>{save.lessons.length === 1 ? "lesson done" : "lessons done"}</div>

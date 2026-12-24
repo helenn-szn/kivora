@@ -2,7 +2,7 @@
 
 **Learn Sui. Get roasted. Beat your friends.**
 
-Kivora is a full course on Sui, Walrus and Seal, taught in plain language by Kivo, a rude pufferfish. Read a lesson, or join his live class and let him teach you out loud. Then he quizzes you, and yells when you're wrong.
+Kivora is a full course on Sui, Walrus and Seal, taught in plain language by Lofi the Yeti, who has no patience. Read a lesson, or join his live class and let him teach you out loud. Then he quizzes you, and yells when you're wrong.
 
 Built for CLAY Hackathon III.
 
@@ -21,8 +21,8 @@ Built for CLAY Hackathon III.
 - **Every page shows the real thing:** over 200 visuals in `lib/shows.ts`, one per page: wallet screens, explorer records, comparisons, and real events with their source, from the $1.5 billion Bybit theft to the Myspace songs that vanished
 - **Learning by doing, on Sui Testnet:** send your first SUI and read its receipt, put a public note on Walrus and read it back, then lock a note with Seal and open it with your wallet. Kivora checks each one on the network. The payment only counts if your own wallet really sent it
 - **Your NFT as your picture:** connect a wallet that owns a Mystic Yeti, Popkins, Suiball or Aeon and wear it, even if it sits in a kiosk. Sign a free message and other players see it too: on the podium, in contests and in your battle links. The server checks the signature, asks Sui Mainnet who owns the NFT, and checks again each day you play (`supabase/functions/wear`)
-- **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
-- **A memory only you can open:** Kivo remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
+- **Ask Lofi:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
+- **A memory only you can open:** Lofi remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a $20 commitment you get back when you finish, however long you take (test dollars only)
@@ -31,7 +31,7 @@ Built for CLAY Hackathon III.
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
 - **The end of a course on one screen:** your money comes back and your certificate is ready, together
 - **A quiz after every lesson:** 12 questions each in Sui from zero, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
-- **Live class:** Kivo teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
+- **Live class:** Lofi teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
 - **Battles:** a timed battle ends each level, with a boss fight in the final
 - **Battle links:** finish five questions, share the link on X, and your friend gets the same five. The podium shows friends you've really battled
 - Nine badges, stars, XP, ranks and a daily streak
@@ -57,7 +57,7 @@ The server checks your login and your saved progress before it issues one. That 
 
 **The course deposit** isn't published yet, so the app still uses test dollars. In `move-deposit/`, a player's coins can only ever go back to the address that put them down. There's no deadline, nobody can take them early, and Kivora can't move them anywhere else. Kivora's server is what says a course is finished, so if Kivora ever shut down, coins still held would stay held. It's for Testnet's free coins only.
 
-What you ask Kivo still goes to Groq at that moment, with a few related things you asked before, because they run his AI. Testnet's Walrus keeps a file for 53 days at most, and each save starts that again. Testnet's key services come with no promise to run forever, so the memory on your device stays the main copy.
+What you ask Lofi still goes to Groq at that moment, with a few related things you asked before, because they run his AI. Testnet's Walrus keeps a file for 53 days at most, and each save starts that again. Testnet's key services come with no promise to run forever, so the memory on your device stays the main copy.
 
 ## Run it
 
@@ -86,18 +86,18 @@ The answers are checked in the player's browser first, so someone technical coul
 
 ## How the live class works
 
-Kivo speaks with the voice built into the player's phone or browser, so classes cost nothing to run. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
+Lofi speaks with the voice built into the player's phone or browser, so classes cost nothing to run. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
 
 ## Where things are
 
 | Folder | What's inside |
 |---|---|
 | `lib/lessons/` | The lessons and their quizzes, one file per level |
-| `lib/voice.ts`, `components/LiveClass.tsx` | Live classes: Kivo's voice, and understanding spoken answers |
+| `lib/voice.ts`, `components/LiveClass.tsx` | Live classes: Lofi's voice, and understanding spoken answers |
 | `lib/badges.ts` | Badges and how to earn them |
 | `lib/questions.ts` | Battle questions, roasts and levels |
-| `lib/roasts.ts` | Kivo's other lines |
+| `lib/roasts.ts` | Lofi's other lines |
 | `lib/game.ts` | Dealing and scoring |
 | `lib/challenge.ts` | Making and checking battle links |
-| `lib/fish.ts` | Draws every pufferfish |
+| `lib/fish.ts` | Draws the players' pufferfish |
 | `components/` | The screens |

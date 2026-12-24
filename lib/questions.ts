@@ -8,7 +8,7 @@ export type Question = {
   options: [string, string, string, string];
   why: string;
   source: string;
-  /** What Kivo says to a wrong answer: Mild, Rude, Full Madness. */
+  /** What Lofi says to a wrong answer: Mild, Rude, Full Madness. */
   roasts: [string, string, string];
 };
 
@@ -661,7 +661,7 @@ export const STAGES: Stage[] = [
   { name: "Walrus storage", about: "Keeping big files safe", overview: "Where big files go, how they survive when computers fail, what storage really costs, and why everything on Walrus is public.", questions: [3, 4, 9, 14, 15, 24, 25], seconds: 10 },
   { name: "Seal and secrets", about: "Who gets to open what", overview: "Lock a file to a rule instead of a person, choose who hands out the keys, and learn what Seal can't protect.", questions: [5, 16, 17, 18, 19, 26, 27], seconds: 10 },
   { name: "Money and apps", about: "Staking, trading and design", overview: "Back a validator, read an order book, and design a whole app with everything you've learned.", questions: [28, 29, 30, 31, 32], seconds: 10 },
-  { name: "The final", about: "Everything, against Kivo", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
+  { name: "The final", about: "Everything, against Lofi", overview: "A mix of everything so far, with only seven seconds for each question.", questions: CORE, seconds: 7 },
   { name: "Reading Move", about: "Sui's coding language", overview: "Read real Move, Sui's coding language, and fix small broken pieces. No experience needed.", questions: [33, 34, 35, 36, 37], seconds: 15 },
   { name: "Building safely", about: "Checks, tests and publishing", overview: "Guard your functions, test like a thief, and publish code you won't regret.", questions: [38, 39, 40, 41, 42], seconds: 15 },
   { name: "Sui Basecamp", about: "Three years of big announcements", overview: "Sui's yearly event, from Paris in 2024 to Singapore in 2026: what was worth knowing, and what came true.", questions: [43, 44, 45, 46, 47, 48, 49], seconds: 12 },

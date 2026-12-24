@@ -10,7 +10,7 @@ export const COURSES: Course[] = [
   { id: "safe", name: "Stay safe", about: "Spot scams, read what you sign, and learn from a real robbery.", tag: "Everyone needs this", stages: [9], look: "k6" },
   { id: "walrus", name: "Walrus", about: "Where big files go, what storing them costs, and who can see them.", tag: "Storage", stages: [2], look: "k2" },
   { id: "seal", name: "Seal", about: "Lock a file so only the right people can open it.", tag: "Secrets", stages: [3], look: "k4" },
-  { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Kivo waits at the end.", tag: "Using Sui", stages: [4, 5], look: "k3" },
+  { id: "money", name: "Money and apps", about: "Staking, trading and designing an app. Lofi waits at the end.", tag: "Using Sui", stages: [4, 5], look: "k3" },
   { id: "nft", name: "NFTs", about: "What you really own, how shops work, and things you can't sell.", tag: "Owning things", stages: [10], look: "k7" },
   { id: "agents", name: "AI agents", about: "Give an AI a job and a budget, without giving it everything.", tag: "New", stages: [11], look: "k8" },
   { id: "move", name: "Write Sui code", about: "Read real code, fix it, and publish it safely.", tag: "For builders", stages: [6, 7], look: "k1" },

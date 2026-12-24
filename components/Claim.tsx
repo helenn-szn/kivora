@@ -28,7 +28,7 @@ export default function Claim(p: Props) {
 
 function Got({ course, id }: Props & { id: string }) {
   const link = `${location.origin}/c/${id}`;
-  const text = `I finished ${course} on Kivora, and a rude pufferfish had to put it in writing. My certificate is on Sui:`;
+  const text = `I finished ${course} on Kivora, and a grumpy yeti had to put it in writing. My certificate is on Sui:`;
   return (
     <>
       <h2>Your certificate is on Sui</h2>

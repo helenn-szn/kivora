@@ -20,7 +20,7 @@ export const WALLETS: Lesson[] = [
       { kind: "pick", ask: "A site offers a free NFT. Your wallet says the transaction will send away 40 SUI. What do you do?", options: ["Reject it", "Sign, as the 40 SUI is probably a deposit", "Lower the gas budget and then sign", "Sign, then cancel it if the NFT doesn't come"], why: "The preview shows what the transaction will really do. The website's words are just words, and you can't cancel afterwards." },
       { kind: "true", ask: "If you post your address on X, people can see everything that address has done.", answer: true, why: "The record is public. Now it has your name on it." },
       { kind: "match", ask: "What if a stranger gets it?", pairs: [["Your address", "They can look"], ["Your recovery phrase", "They take everything"], ["Your signature", "They get what you approved"]], why: "Looking is mostly harmless. The phrase and careless signatures aren't." },
-      { kind: "build", ask: "Kivo's golden rule", words: ["read", "it", "before", "you", "sign"], extra: ["never", "after"], why: "A signature can't be taken back." },
+      { kind: "build", ask: "Lofi's golden rule", words: ["read", "it", "before", "you", "sign"], extra: ["never", "after"], why: "A signature can't be taken back." },
     ],
   },
   {

@@ -23,12 +23,12 @@ export default function Page() {
         <h2>Who else sees something</h2>
         <ul>
           <li><b>Supabase and Vercel</b> store our data and run the site.</li>
-          <li><b>Groq</b> runs Kivo&apos;s AI. What you say to him in class or ask him goes there, with your username and a few related things he remembers.</li>
+          <li><b>Groq</b> runs Lofi&apos;s AI. What you say to him in class or ask him goes there, with your username and a few related things he remembers.</li>
           <li><b>Your browser&apos;s maker</b> may turn your speech into text when you use the microphone. We never receive or keep the sound.</li>
           <li><b>Other players</b> see your username, character, XP and contest scores.</li>
         </ul>
         <h2>What&apos;s public for good</h2>
-        <p>Sui is a public record. If you claim a certificate, your username and level are on it, and nobody can remove it, not even us. If you turn on Kivo&apos;s memory, a locked copy is kept on Walrus until its time runs out. Only your wallet can open it.</p>
+        <p>Sui is a public record. If you claim a certificate, your username and level are on it, and nobody can remove it, not even us. If you turn on Lofi&apos;s memory, a locked copy is kept on Walrus until its time runs out. Only your wallet can open it.</p>
         <h2>On your device</h2>
         <p>We save your progress and your login in your browser. There are no advertising cookies.</p>
         <h2>Seeing it or deleting it</h2>

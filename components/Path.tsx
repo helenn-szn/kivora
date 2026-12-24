@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { lessonsAt, minutesFor, type Know, type Lesson } from "@/lib/course.ts";
-import { KIVO } from "@/lib/fish.ts";
 import { stageOpen as isOpen, type Course } from "@/lib/courses.ts";
 import { STAGES } from "@/lib/questions.ts";
 import { TASK_XP, taskIn, type Task } from "@/lib/tasks.ts";
-import { FishPic, Icon, Icon3, Stars } from "./bits.tsx";
+import { Icon, Icon3, Stars, Teacher } from "./bits.tsx";
 import { Pic, type PicName } from "./Pics.tsx";
 import { Pop } from "./Pop.tsx";
 import { Scene } from "./Picture.tsx";
@@ -35,7 +34,7 @@ function lessonOpen(p: Progress, stage: number, i: number) {
 }
 
 const battleName = (p: Progress, stage: number) =>
-  !lessonsAt(stage, p.know).length ? "Fight Kivo" : lessonsAt(stage, p.know).every((l) => p.lessons.includes(l.id)) || p.stars[stage] || !stageOpen(p, stage) ? "Battle Kivo" : "Know this? Skip to the battle";
+  !lessonsAt(stage, p.know).length ? "Fight Lofi" : lessonsAt(stage, p.know).every((l) => p.lessons.includes(l.id)) || p.stars[stage] || !stageOpen(p, stage) ? "Battle Lofi" : "Know this? Skip to the battle";
 
 /** The drawing on each lesson's stop. */
 const STOPS: Record<string, PicName> = {
@@ -83,7 +82,7 @@ function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course
                 <button disabled={!open} aria-label={`${open ? "" : "Locked: "}${g.name} battle`} onClick={() => onBattle(stage)}>
                   <i>{fight === "done" ? <Icon name="tick" /> : <Icon name="bolt" />}</i>
                   <span><strong>{battleName(p, stage)}</strong><small>Five questions, {g.seconds} seconds each</small></span>
-                  <span className="kivo"><FishPic fish={KIVO} mood="smug" /></span>
+                  <span className="kivo"><Teacher mood="smug" /></span>
                 </button>
               </li>
             </ol>
@@ -190,7 +189,7 @@ function Level({ course, stage, progress: p, onLesson, onBattle, onCall, onTask,
           </button>
         )}
         <button className="vsbar" disabled={!open} onClick={() => onBattle(stage)}>
-          <span className="kivo"><FishPic fish={KIVO} mood={p.stars[stage] ? "smug" : "flat"} /></span>
+          <span className="kivo"><Teacher mood={p.stars[stage] ? "smug" : "flat"} /></span>
           <span><strong>{battleName(p, stage)}</strong><small>Five questions, {g.seconds} seconds each</small></span>
           {open ? <Stars n={p.stars[stage]} /> : <Icon name="lock" />}
         </button>

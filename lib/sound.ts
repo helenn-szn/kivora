@@ -21,7 +21,7 @@ export function beep(...notes: number[]) {
   }
 }
 
-/** The buzzer before Kivo yells. */
+/** The buzzer before Lofi yells. */
 export function buzz() {
   try {
     const ac = (audio ??= new AudioContext());

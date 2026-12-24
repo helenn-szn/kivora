@@ -98,7 +98,7 @@ export async function namesTaken(names: string[]): Promise<string[]> {
   return data ?? [];
 }
 
-/** Asks Kivo's live AI, with what he remembers about them. A question he answers joins his memory. */
+/** Asks Lofi's live AI, with what he remembers about them. A question he answers joins his memory. */
 export async function askKivo(ask: Ask): Promise<{ said: string; left: number } | { problem: string }> {
   try {
     const { data } = await db.auth.getSession();

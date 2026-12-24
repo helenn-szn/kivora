@@ -1,4 +1,4 @@
-// What Kivo remembers: the questions a player asked him, and what he said.
+// What Lofi remembers: the questions a player asked him, and what he said.
 // It stays on this device. If they turn on the lock, a copy that only their wallet can open goes on Walrus.
 // None of it is ever saved in Kivora's own database.
 export type Note = { q: string; a: string; day: string };

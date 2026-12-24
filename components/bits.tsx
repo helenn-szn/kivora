@@ -1,5 +1,5 @@
 import { Photo } from "./Face.tsx";
-import { KIVO, drawFish, SEA, type Fish, type Mood } from "@/lib/fish.ts";
+import { KIVO, drawFish, SEA, type Fish, type Mood, faceOf } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
 
@@ -8,7 +8,14 @@ export const FishPic = ({ fish, mood }: { fish: Fish; mood?: Mood }) => (
   <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawFish(fish, mood) }} />
 );
 
-/** Kivo and the name. */
+/** Lofi the Yeti, who teaches. The two faces are cut from pictures his own team made. Don't redraw or recolour them. */
+export const Teacher = ({ mood }: { mood?: Mood }) => (
+  <span style={{ display: "block" }}>
+    <svg viewBox="0 0 200 200" role="img" aria-label="Lofi the Yeti"><image href={faceOf(mood)} x={mood === "shout" ? -4 : 8} y={mood === "shout" ? -4 : 8} width={mood === "shout" ? 208 : 184} height={mood === "shout" ? 208 : 184} /></svg>
+  </span>
+);
+
+/** The logo and the name. */
 export const Brand = () => <span className="brand"><FishPic fish={KIVO} mood="smug" />Kivora</span>;
 
 /** A photo from the device, or their NFT, or their fish. */

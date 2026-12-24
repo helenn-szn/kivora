@@ -33,5 +33,5 @@
 .s-phone .scr{padding:12px 13px;gap:8px;border-width:5px;border-radius:26px}.s-phone .plate{width:60px;height:60px}.s-phone .shead{font-size:16px}.sbtns span{padding:8px 10px}
 .s-case{padding:16px;gap:6px 10px}.sbig{font-size:32px}.sbig span{font-size:16px;margin-top:4px}.s-case .plate{width:72px;height:72px}.s-chat{padding:16px}.s-chat p{font-size:15.5px;padding:9px 14px}}
 .opts.pair{display:grid;margin:0}
-/* A class also has Kivo, his captions and the controls on screen, so its drawings are a little smaller. */
+/* A class also has Lofi, his captions and the controls on screen, so its drawings are a little smaller. */
 @media(max-width:639px){.klass{padding-bottom:82px}.kboard .illus{padding:11px 10px;gap:8px}.kboard .plate,.kboard .s-case .plate,.kboard .s-scan .plate,.kboard .s-phone .plate{width:52px;height:52px}.kboard .illus .cols>div{padding:9px 7px}.kboard .s-flow li .plate,.kboard .illus .cols .plate{margin-bottom:6px}.kboard .sbig{font-size:28px}.kboard .say.brief{font-size:17px}.kboard .s-flow li+li::before{top:24px}}

@@ -208,7 +208,7 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 .plan{display:grid;gap:9px}.plan ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;counter-reset:n}.plan li{counter-increment:n;display:flex;align-items:center;gap:8px;background:var(--hi);color:var(--hiink);border-radius:12px;padding:8px 13px 8px 8px;font-weight:560;font-size:15px}.plan li:before{content:counter(n);display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--card);font-size:13px}
 .cgrid+.ohead{margin-top:14px}
 @media(min-width:900px){.cgrid.four{grid-template-columns:repeat(2,1fr)}}
-/* Ask Kivo */
+/* Ask Lofi */
 .askbtn{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:560;font-size:15px}.askbtn svg{width:17px}
 .asking{height:100dvh;display:flex;flex-direction:column;background:var(--bg)}.asking>header{display:flex;align-items:center;gap:12px;padding:12px max(14px,calc(50% - 340px));color:#fff;--band:25%;background:repeating-linear-gradient(90deg,#ffffff00 0,#ffffff21 var(--band)),linear-gradient(160deg,#3b6df5,#2348d6)}.asking header .face{width:58px}.asking h1{font-size:21px;line-height:1.1}.asking header span{font-size:14px;color:#ffffffd9}.asking header .ico:last-child{margin-left:auto}
 .talkbox{flex:1;overflow-y:auto;padding:20px max(16px,calc(50% - 340px));display:flex;flex-direction:column;gap:10px}.talkbox p{max-width:84%;padding:12px 16px;border-radius:18px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.talkbox .his{background:var(--card);align-self:flex-start;border-bottom-left-radius:5px;box-shadow:var(--up)}.talkbox .mine{background:var(--sea);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}.talkbox .oops{align-self:center;color:var(--red);font-weight:560;font-size:15px;text-align:center}
@@ -304,7 +304,7 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 @media(min-width:900px){.certpage{grid-template-columns:1fr 1fr;gap:28px}.certpage>.about:only-child{grid-column:1/-1;justify-self:center}}
 @media(max-width:560px){.claim{flex-direction:column;text-align:center;gap:6px}.claim>div{justify-items:center;width:100%}.claim .btn,.acts{width:100%}.acts .btn{flex:1}}
 
-/* What Kivo remembers */
+/* What Lofi remembers */
 .vault .seal{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:var(--soft);color:var(--mute);flex:none}.vault .seal svg{width:38px;height:38px}.vault .shut{background:linear-gradient(150deg,#5c8dff,#1d3cc0);color:#fff}
 .notes{padding:4px 22px}.notes ul{list-style:none;margin:0;padding:0}.notes li{display:flex;align-items:flex-start;gap:10px;padding:10px 0}.notes li+li{border-top:1px solid var(--line)}.notes details{flex:1;min-width:0}.notes summary{cursor:pointer;padding:9px 0;font-weight:560;overflow-wrap:anywhere}.notes summary small{display:block;font-weight:400;font-size:14px;color:var(--mute)}.notes details p{padding-bottom:8px}.sure{display:grid;gap:10px}.wipe{justify-self:start;min-height:44px;text-decoration:underline}
 @media(max-width:560px){.vault .seal{margin:4px 0 8px}}

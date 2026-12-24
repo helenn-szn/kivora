@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Topic } from "@/lib/contest.ts";
-import { drawFish, KIVO } from "@/lib/fish.ts";
+import { drawFish, faceOf, KIVO } from "@/lib/fish.ts";
 import { fit, howLine, IMAGE_MAX, isImage, topicLine, whenLine, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
 
 const [W, H] = [1080, 1350];
@@ -30,13 +30,13 @@ const load = (src: string) => {
   }
   return pictures.get(src)!;
 };
-const fish = (mood: "shout" | "smug") => load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawFish(KIVO, mood).replace("<svg ", '<svg width="900" height="900" '))}`);
+const logo = () => load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawFish(KIVO, "smug").replace("<svg ", '<svg width="900" height="900" '))}`);
 
 /** Draws one of our designs, 1080 by 1350. */
 async function paint(canvas: HTMLCanvasElement, look: Look, f: Facts, wide: number, current: () => boolean) {
   const [art, face] = await Promise.all([
-    look === "kivo" ? fish("shout") : load(look === "trophy" ? "/flyers/cup.webp" : look === "coins" ? "/flyers/pile.webp" : TOPIC_ART[f.topic].file),
-    fish("smug"),
+    look === "kivo" ? load(faceOf("shout")) : load(look === "trophy" ? "/flyers/cup.webp" : look === "coins" ? "/flyers/pile.webp" : TOPIC_ART[f.topic].file),
+    logo(),
     document.fonts.load(`700 40px ${FACE}`),
   ]);
   if (!current()) return;

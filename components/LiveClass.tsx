@@ -2,14 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { askKivo } from "@/lib/account.ts";
 import { pagesFor, quizFor, type Exercise, type Know, type Lesson } from "@/lib/course.ts";
-import { KIVO, type Mood } from "@/lib/fish.ts";
+import type { Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
 import type { Job, Turn } from "@/lib/kivo.ts";
 import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
 import { canListen, englishVoices, isQuestion, listen, matchAnswer, sayOne, sentences, type Tone } from "@/lib/voice.ts";
-import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Avatar, Icon, Teacher } from "./bits.tsx";
 import { IdeaView } from "./LessonView.tsx";
 import { Quit } from "./Pop.tsx";
 
@@ -23,7 +23,7 @@ type Props = {
   onMiss: (question: number) => void;
   onFixed: (question: number) => void;
   onAsked: (questions: number[]) => void;
-  /** Who is in class, for the screen and for Kivo's AI. */
+  /** Who is in class, for the screen and for Lofi's AI. */
   save: Save;
   onLeave: () => void;
   onDone: (perfect: boolean) => void;
@@ -56,7 +56,7 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const soon = (r: ReturnType<typeof askKivo>, ms: number) => Promise.race([r, wait(ms).then(() => ({ problem: "down" }))]);
 
 /**
- * A live class. Kivo explains one part in his own words and asks about it. He listens to the answer,
+ * A live class. Lofi explains one part in his own words and asks about it. He listens to the answer,
  * reacts to it, and moves on. The student can cut in at any moment. The quiz comes last.
  * If his AI can't answer, he teaches from his notes instead, so a class always works.
  */
@@ -350,12 +350,12 @@ export function LiveClass(props: Props) {
   // What tapping instead of talking can say.
   const chips = phase === "thinking" || phase === "bell" ? [] : ex ? (reply ? [] : ["Give me a hint"]) : s.notes ? [] : phase === "yours" && !midway ? ["I don't know"] : ["Say it more simply", "Give me an example"];
   return (
-    <section className={`klass ${yelling ? "rage" : ""}`} aria-label="Live class with Kivo">
+    <section className={`klass ${yelling ? "rage" : ""}`} aria-label="Live class with Lofi">
       <header className="kbar">
         <button className="ico" aria-label="Leave the class" onClick={() => setLeaving(true)}><Icon name="close" /></button>
         <div className="ktitle"><strong>{lesson.title}</strong><div className="ksteps" role="img" aria-label={`Part ${Math.min(done + 1, total)} of ${total}`}>{Array.from({ length: total }, (_, i) => <i key={i} className={i < done ? "on" : i === done ? "now" : ""} />)}</div></div>
         {voices.length > 1 && (
-          <label className="kvoice"><span className="sr">Kivo&apos;s voice</span>
+          <label className="kvoice"><span className="sr">Lofi&apos;s voice</span>
             <select value={voices.includes(voice) ? voice : ""} onChange={(e) => onVoice(e.target.value)}>
               <option value="">Voice</option>
               {voices.map((v) => <option key={v}>{v}</option>)}
@@ -367,8 +367,8 @@ export function LiveClass(props: Props) {
       <div className="kgrid">
         <div className="kcam">
           <div className={`tile him main ${phase === "talking" && !s.paused ? "on" : ""}`}>
-            <div key={yelling ? "yell" : "calm"} className={`face ${phase === "talking" && !s.paused ? "chatty" : phase === "thinking" ? "hmm" : ""}`}><FishPic fish={KIVO} mood={mood} /></div>
-            <span className="tname">Kivo<small>{status}</small></span>
+            <div key={yelling ? "yell" : "calm"} className={`face ${phase === "talking" && !s.paused ? "chatty" : phase === "thinking" ? "hmm" : ""}`}><Teacher mood={mood} /></div>
+            <span className="tname">Lofi<small>{status}</small></span>
           </div>
           <div className={`tile you ${s.ear === "on" ? "on" : ""}`}>
             <Avatar player={save} big />
@@ -379,22 +379,22 @@ export function LiveClass(props: Props) {
         <div className={`ktalk ${phase === "yours" && !ex ? "turn" : ""}`}>
           <div className="kcap">
           {s.said && <p className="mine">{s.said}</p>}
-          <p className={`cap ${yelling ? "loud" : ""}`} aria-live="polite">{phase === "bell" ? "Class is starting…" : phase === "thinking" ? <span className="dots" aria-label="Kivo is thinking"><i /><i /><i /></span> : caption.text}</p>
+          <p className={`cap ${yelling ? "loud" : ""}`} aria-live="polite">{phase === "bell" ? "Class is starting…" : phase === "thinking" ? <span className="dots" aria-label="Lofi is thinking"><i /><i /><i /></span> : caption.text}</p>
           </div>
           <div className="kmore">
           {phase !== "bell" && !reply && (
             <>
               {chips.length > 0 && <div className="row">{chips.map((c) => <button key={c} className="chip" onClick={() => hear(c)}>{c}</button>)}</div>}
               <form onSubmit={(e) => { e.preventDefault(); hear(typed); }}>
-                <input aria-label="Say something to Kivo" placeholder={s.notes ? "Say next, or ask him something" : ex ? "Type A, B, C or D" : phase === "yours" && !midway ? "Type your answer" : "Ask him anything"} maxLength={400} value={typed} onFocus={() => s.ear === "on" && (closeEar(), draw((n) => n + 1))} onChange={(e) => setTyped(e.target.value)} />
+                <input aria-label="Say something to Lofi" placeholder={s.notes ? "Say next, or ask him something" : ex ? "Type A, B, C or D" : phase === "yours" && !midway ? "Type your answer" : "Ask him anything"} maxLength={400} value={typed} onFocus={() => s.ear === "on" && (closeEar(), draw((n) => n + 1))} onChange={(e) => setTyped(e.target.value)} />
                 <button aria-label="Send" disabled={!typed.trim() || phase === "thinking"}><Icon name="right" /></button>
               </form>
             </>
           )}
           {s.notes !== "login" && FROM_NOTES[s.notes] && <p className="mute small">{FROM_NOTES[s.notes]}</p>}
-          {!voices.length && <p className="mute small">This browser has no voice, so Kivo is using captions.</p>}
+          {!voices.length && <p className="mute small">This browser has no voice, so Lofi is using captions.</p>}
           {s.ear === "blocked" && <p className="mute small">The microphone is off or this browser can&apos;t listen, so type or tap instead.</p>}
-          <p className="mute small">{s.notes === "login" ? FROM_NOTES.login : "Kivo is an AI run by Groq, and can be wrong."} Your browser may use its own service to hear you.</p>
+          <p className="mute small">{s.notes === "login" ? FROM_NOTES.login : "Lofi is an AI run by Groq, and can be wrong."} Your browser may use its own service to hear you.</p>
           </div>
         </div>
 
@@ -428,7 +428,7 @@ export function LiveClass(props: Props) {
         <button aria-label="Say it again" disabled={phase === "bell" || phase === "thinking" || !!reply} onClick={() => { script.current.i = 0; go(); }}><Icon name="again" /></button>
         <button aria-label="Next" disabled={phase === "bell" || phase === "thinking" || (!!ex && !reply)} onClick={onward}><Icon name="skip" /></button>
       </nav>
-      {leaving && <Quit title="Leave the class?" text="You'll start this lesson again next time. Kivo will act like he doesn't care." stay="Stay in class" onStay={() => setLeaving(false)} onLeave={onLeave} />}
+      {leaving && <Quit title="Leave the class?" text="You'll start this lesson again next time. Lofi will act like he doesn't care." stay="Stay in class" onStay={() => setLeaving(false)} onLeave={onLeave} />}
     </section>
   );
 }
