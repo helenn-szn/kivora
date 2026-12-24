@@ -117,7 +117,8 @@ async function paint(canvas: HTMLCanvasElement, look: Look, f: Facts, wide: numb
   say("Free to enter at kivora-weld.vercel.app", PAD + 12, box + 160, 29, "#4b5472", 540);
   panel(W - PAD - 238, box + 22, 240, 158, 28, "#1b46f5");
   say("Join code", W - PAD - 118, box + 72, 27, "#ffffffd9", 580, "center");
-  font(50, 760, 0.03);
+  let big = 50;
+  do font(big, 760, 0.03); while (f.code && c.measureText(f.code).width > 204 && (big -= 2) > 30);
   c.fillStyle = "#fff";
   c.textAlign = "center";
   c.fillText(f.code ?? "••••••", W - PAD - 117, box + 136);
