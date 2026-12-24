@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BASICS_QUIZ } from "../lib/bank/basics.ts";
+import { MORE_QUIZ } from "../lib/bank/more.ts";
 import { COURSE, KNOW, LESSONS, PER_QUIZ, quizFor, quizPool, quizSize } from "../lib/course.ts";
 import { shuffle } from "../lib/game.ts";
 import { STAGES, questionAt, questionsFor } from "../lib/questions.ts";
@@ -33,8 +34,10 @@ test("experts get their own questions, and nobody else does", () => {
   for (const l of LESSONS) {
     for (const k of KNOW) assert.ok(quizSize(l, k.id) >= 4, l.id);
     if (l.expertFrom === undefined) continue;
-    assert.ok(quizPool(l, "pro").every((q) => q >= l.expertFrom!));
-    assert.ok(quizPool(l, "new").every((q) => q < l.expertFrom!));
+    const theirs = (q: number) => q >= l.expertFrom! && q < l.expertTo!;
+    assert.ok(quizPool(l, "pro").every(theirs));
+    assert.ok(!quizPool(l, "new").some(theirs));
+    assert.equal(quizPool(l, "new").length + quizPool(l, "pro").length, l.quiz.length);
   }
 });
 
@@ -68,4 +71,17 @@ test("every lesson in Sui from zero has 12 questions, so a second try is all new
     assert.ok(picks.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length <= picks.length / 3, l.id);
     assert.equal(new Set(l.quiz.map((q) => q.ask + JSON.stringify(q))).size, 12);
   }
+});
+
+test("every lesson has 12 questions or more for people who aren't experts, all different", () => {
+  for (const l of LESSONS) {
+    const mine = quizPool(l, "new").map((i) => l.quiz[i]);
+    assert.ok(mine.length >= 12, `${l.id} ${mine.length}`);
+    assert.equal(new Set(mine.map((q) => JSON.stringify(q))).size, mine.length, l.id);
+    if (!MORE_QUIZ[l.id]) continue;
+    const picks = mine.filter((q) => q.kind === "pick");
+    const long = picks.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length;
+    assert.ok(long <= picks.length / 2, `${l.id}: the longest answer is right in ${long} of ${picks.length}`);
+  }
+  for (const id of Object.keys(MORE_QUIZ)) assert.ok(LESSONS.some((l) => l.id === id), id);
 });

@@ -31,6 +31,6 @@ test("quiz questions can be answered in exactly one way", () => {
 test("the right answer isn't always the longest one", () => {
   const picks = LESSONS.flatMap((l) => l.quiz).filter((q) => q.kind === "pick");
   const rate = (qs: typeof picks) => qs.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length / qs.length;
-  const expert = LESSONS.flatMap((l) => (l.expertFrom ? l.quiz.slice(l.expertFrom) : [])).filter((q) => q.kind === "pick");
+  const expert = LESSONS.flatMap((l) => (l.expertFrom ? l.quiz.slice(l.expertFrom, l.expertTo) : [])).filter((q) => q.kind === "pick");
   assert.ok(rate(picks) < 0.5 && rate(expert) < 0.45, `${rate(picks)} ${rate(expert)}`);
 });

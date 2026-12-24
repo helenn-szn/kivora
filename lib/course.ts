@@ -9,6 +9,7 @@ import { ART } from "./art.ts";
 import { BRIEFS } from "./briefs.ts";
 import { BASICS_QUIZ } from "./bank/basics.ts";
 import { EXPERT_QUIZ } from "./bank/expert.ts";
+import { MORE_QUIZ } from "./bank/more.ts";
 import { MOVE } from "./lessons/move.ts";
 import { NFT } from "./lessons/nft.ts";
 import { SAFE } from "./lessons/safe.ts";
@@ -64,14 +65,20 @@ export type Lesson = {
   ideas: Idea[];
   /** Every question there is. quizFor picks a few of them. Saves and battle links remember a question by its place here, so only add to the end. */
   quiz: Exercise[];
-  /** Where the questions for experts start, if there are any. */
+  /** Where the questions for experts start and stop, if there are any. */
   expertFrom?: number;
+  expertTo?: number;
 };
 
 const illustrate = (l: Lesson): Lesson => ({ ...l, ideas: l.ideas.map((d, i) => ({ ...d, ...(SHOWS[l.id]?.[i] && { show: SHOWS[l.id][i], art: ART[l.id]?.[i] }), ...(BRIEFS[l.id]?.[i] && { brief: BRIEFS[l.id][i] }) })) });
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
 export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS].map((stage) =>
-  stage.map(illustrate).map((l) => ({ ...l, quiz: [...l.quiz, ...(BASICS_QUIZ[l.id] ?? [])] })).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
+  stage.map(illustrate).map((l) => {
+    const own = [...l.quiz, ...(BASICS_QUIZ[l.id] ?? [])];
+    const expert = EXPERT_QUIZ[l.id];
+    const quiz = [...own, ...(expert ?? []), ...(MORE_QUIZ[l.id] ?? [])];
+    return expert ? { ...l, quiz, expertFrom: own.length, expertTo: own.length + expert.length } : { ...l, quiz };
+  }),
 );
 
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */
@@ -98,7 +105,7 @@ export const LESSONS = COURSE.flat();
 export const PER_QUIZ = 5;
 /** The questions that suit someone's level, by their place in the lesson. */
 export const quizPool = (l: Lesson, know: Know): number[] =>
-  l.quiz.map((_, i) => i).filter((i) => l.expertFrom === undefined || (know === "pro" ? i >= l.expertFrom : i < l.expertFrom));
+  l.quiz.map((_, i) => i).filter((i) => l.expertFrom === undefined || (i >= l.expertFrom && i < l.expertTo!) === (know === "pro"));
 /** How many they'll be asked. */
 export const quizSize = (l: Lesson, know: Know) => Math.min(PER_QUIZ, quizPool(l, know).length);
 /**
