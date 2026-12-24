@@ -1,5 +1,5 @@
 import { Photo } from "./Face.tsx";
-import { drawFish, SEA, type Fish, type Mood } from "@/lib/fish.ts";
+import { KIVO, drawFish, SEA, type Fish, type Mood } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
 
@@ -7,6 +7,9 @@ export const FishPic = ({ fish, mood }: { fish: Fish; mood?: Mood }) => (
   // Safe: drawFish only ever writes its own shapes, chosen by small numbers.
   <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawFish(fish, mood) }} />
 );
+
+/** Kivo and the name. */
+export const Brand = () => <span className="brand"><FishPic fish={KIVO} mood="smug" />Kivora</span>;
 
 /** A photo from the device, or their NFT, or their fish. */
 export function Avatar({ player, big }: { player: Player; big?: boolean }) {

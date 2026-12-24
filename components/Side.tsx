@@ -1,7 +1,7 @@
 import { rankFor } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
 import { KIVO } from "@/lib/fish.ts";
-import { Avatar, FishPic, Icon3 } from "./bits.tsx";
+import { Brand, Avatar, FishPic, Icon3 } from "./bits.tsx";
 import type { Tab } from "./Home.tsx";
 
 const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Battle", "bolt"], ["progress", "Progress", "bars"]] as const;
@@ -21,7 +21,7 @@ type SideProps = NavProps & { save: Save; onWallet: () => void; onPlayer: () => 
 export function Side({ save, onWallet, onPlayer, onAsk, at, ...nav }: SideProps) {
   return (
     <aside className="side-nav">
-      <span className="brand">Kivora</span>
+      <Brand />
       <nav aria-label="Main">
         <Links {...nav} />
         <button onClick={onAsk}><span className="i3"><FishPic fish={KIVO} /></span>Ask Kivo</button>

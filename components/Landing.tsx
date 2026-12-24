@@ -4,7 +4,7 @@ import { KIVO_WALLET, PACKAGE, onSui } from "@/lib/certificate.ts";
 import { COURSES, STAKE, lessonsIn } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { LEVELS } from "@/lib/roasts.ts";
-import { FishPic, Icon, Icon3 } from "./bits.tsx";
+import { Brand, FishPic, Icon, Icon3 } from "./bits.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { YEARS } from "@/lib/lessons/camp.ts";
@@ -20,7 +20,7 @@ export function Landing({ onTry, onForm }: Props) {
     <div className="lp">
       <div className="lp-top main">
         <nav className="lp-nav" aria-label="Main">
-          <span className="brand">Kivora</span>
+          <Brand />
           <button className="lp-log" onClick={() => onForm(true)}>Log in</button>
           <button className="btn light" onClick={() => onForm(false)}>Sign up</button>
         </nav>

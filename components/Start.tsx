@@ -9,7 +9,7 @@ import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
+import { Brand, Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
@@ -44,7 +44,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
   return (
     <section className="welcome reset">
       <div className="pitch">
-        <span className="brand">Kivora</span>
+        <Brand />
         <h1>Forgot it already?</h1>
         <p>Kivo isn&apos;t surprised. Pick one you&apos;ll remember.</p>
       </div>
@@ -99,7 +99,7 @@ export function Welcome({ problem, start, tried, onTry, onBack }: { problem: str
   return (
     <section className="welcome">
       <div className="pitch">
-        <div className="wtop">{onBack && <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>}<span className="brand">Kivora</span></div>
+        <div className="wtop">{onBack && <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>}<Brand /></div>
         <h1>Learn Sui from a teacher who talks back</h1>
         <p>Live classes, battles and contests, run by one very rude pufferfish.</p>
         <div className="tryit">
@@ -186,7 +186,7 @@ export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange
   return (
     <div className="setup">
       <aside className="idcard main">
-        <span className="brand">Kivora</span>
+        <Brand />
         <div className="you">
           <Avatar player={save} big />
           <div><strong className={name.trim() ? "" : "blank"}>{name.trim() || "Your name"}</strong><small>{rankFor(save.xp)}</small></div>
