@@ -326,3 +326,12 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 
 .pass{display:grid;gap:5px}.pass label{display:block}.pass span{position:relative;display:block}.pass input{width:100%;padding-right:76px}.pass span button{position:absolute;right:5px;top:4px;height:44px;min-width:60px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--sea)}.textlink{justify-self:center;min-height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--sea)}.textlink.end{justify-self:end;margin:-8px 0 -6px;padding:0 4px;font-size:14px}
 .pass input[type]{margin:0}@media (max-width:899px){.welcome.reset{display:flex;flex-direction:column}.reset .pitch{padding-bottom:52px}.reset .panel{flex:1;align-content:start}}
+
+.tryit{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px;position:relative;z-index:3}.tryit .btn{flex:0 1 auto}
+.done{display:grid;gap:16px}.done header{display:flex;align-items:center;gap:14px}.done header .kivo{width:76px;height:76px;flex:none}.done h1{font-size:30px;line-height:1.1}.done header p{color:var(--mute);margin-top:4px}
+.refund{display:flex;align-items:center;gap:18px;padding:20px 24px;border-radius:24px;color:#fff;background:repeating-linear-gradient(90deg,#ffffff00 0,#ffffff24 25%),linear-gradient(150deg,#14935a,#0a6b46);animation:pay .5s cubic-bezier(.2,1.5,.4,1) both}.refund b{font-size:52px;font-weight:640;letter-spacing:-.05em;line-height:1;white-space:nowrap}.refund span{display:grid;gap:2px}.refund strong{font-size:18px}.refund a{color:#fff}.refund.wait{background:repeating-linear-gradient(90deg,#ffffff00 0,#ffffff24 25%),linear-gradient(150deg,#3b6df5,#2348d6)}@keyframes pay{from{opacity:0;transform:scale(.9)}}@media(prefers-reduced-motion:reduce){.refund{animation:none}}
+.done .btn.plain{justify-self:center}.judge h1{font-size:34px;margin:22px 0 10px}
+.refund b{flex:none}.done .claim{display:flex;gap:20px}@media(max-width:639px){.done .claim{display:grid;gap:8px;justify-items:center}.done .claim>div{justify-items:center}.done .claim>img{width:112px;margin:-6px 0}.refund{padding:16px 18px;gap:14px}.refund b{font-size:42px}.refund strong{font-size:17px}.done .acts{justify-content:center}}
+@media(max-width:899px){.tryit{flex-wrap:nowrap}.tryit .btn{flex:1;padding:8px 10px;font-size:16px;white-space:nowrap}}
+@media(max-width:959px){.turn .kmore>p:last-child{display:none}}
+@media(min-width:960px) and (max-height:880px){.peek .pk3{display:none}.peek{min-height:326px;margin-top:22px}}

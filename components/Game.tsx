@@ -1,10 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { askDeposit, claimCertificate, cameToReset, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
+import { askDeposit, pass, claimCertificate, cameToReset, claimName, logOut, pull, push, watchUser, wear, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
-import { atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
+import { COURSES, atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { didTask, type Task } from "@/lib/tasks.ts";
 import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
@@ -13,6 +13,7 @@ import { award } from "@/lib/badges.ts";
 import { BOSS, QUESTIONS, STAGES, questionsFor } from "@/lib/questions.ts";
 import { RUN_OVER } from "@/lib/roasts.ts";
 import { forget, join, load, meet, miss, fixed, seen, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
+import { stillTheirs } from "@/lib/pictures.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
@@ -27,6 +28,8 @@ import type { Progress } from "./Path.tsx";
 import { collect, computerPlayer, getContests, type Contest, type Contests, type Foe } from "@/lib/contest.ts";
 import { ContestRun } from "./Contest.tsx";
 import { AllContests, ContestPage, HostForm } from "./Hosting.tsx";
+import { Finish, Judge } from "./Finish.tsx";
+import { TOUR_COURSE, tourFrom } from "@/lib/tour.ts";
 import { Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, NewPassword, Setup, Welcome } from "./Start.tsx";
 
@@ -56,15 +59,18 @@ type View =
   | { at: "contest"; contest: Contest }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
   | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
+  /** The end of a course. */
+  | { at: "done"; course: Course; line?: string }
+  | { at: "judge" }
   | { at: "memory"; back: View }
   | { at: "task"; task: Task }
   | { at: "invite"; rival: Challenge }
   | { at: "battle"; run: Run }
   | { at: "result"; run: Run; answers: Answer[]; rankUp: string; line: string };
 
-export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge | null; brokenLink?: boolean; /** The code of a contest they were invited to. */ invite?: string }) {
+export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Challenge | null; brokenLink?: boolean; /** Came by the judges' link. */ judge?: boolean; /** The code of a contest they were invited to. */ invite?: string }) {
   const [save, setSave] = useState<Save | null>(null);
-  const [view, setView] = useState<View>(challenge ? { at: "invite", rival: challenge } : { at: "map" });
+  const [view, setView] = useState<View>(challenge ? { at: "invite", rival: challenge } : judge ? { at: "judge" } : { at: "map" });
 
   const [tab, setTab] = useState<Tab>("home");
   // Undefined while we find out who is logged in.
@@ -172,6 +178,13 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
     setView({ at: "event", key: invited.current });
     invited.current = "";
   }, [user?.id, save?.ready]);
+  // An NFT that was sold stops being their picture.
+  useEffect(() => {
+    if (!user || !save?.nft) return;
+    stillTheirs().then((yes) => {
+      if (!yes && last.current!.nft) update({ ...last.current!, nft: null, img: "" });
+    });
+  }, [user?.id, !!save?.nft]);
   // Someone who finished after the old deadline is owed their money, so it's paid when they open the app.
   useEffect(() => {
     if (user && save?.ready && settle(save) !== save) update(save);
@@ -260,7 +273,12 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
     setTab("home");
     setView({ at: "map" });
   };
-  const backTo = (stage: number) => () => setView({ at: "course", course: courseOf(stage) });
+  /** Playing before signing up. There are no pages to go back to yet, only the start. */
+  const guest = !user;
+  const start: View = save.tour ? { at: "judge" } : { at: "map" };
+  const backTo = (stage: number) => () => setView(guest ? start : { at: "course", course: courseOf(stage) });
+  /** One lesson with Kivo, without an account. */
+  const tryLesson = (call: boolean) => learn(0, lessonsAt(0, "some")[0], call);
 
   function learned(stage: number, lesson: Lesson, perfect: boolean, call?: boolean) {
     const first = !save!.lessons.includes(lesson.id);
@@ -274,6 +292,8 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
     if (call) after.calls++;
     update(after);
     play(523, 659, 784, 1047);
+    const c = courseOf(stage);
+    if (!finished(save!, c) && finished(after, c)) return setView({ at: "done", course: c });
     const rank = rankFor(after.xp);
     setView({ at: "learned", stage, lesson, perfect, xp, call, rankUp: rank === rankFor(save!.xp) ? "" : rank });
   }
@@ -293,6 +313,11 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
     }
     update(after);
     const rank = rankFor(after.xp);
+    const c = run.stage === undefined ? undefined : courseOf(run.stage);
+    if (c && !finished(save!, c) && finished(after, c)) {
+      play(523, 659, 784, 1047);
+      return setView({ at: "done", course: c, line: run.stage === BOSS ? "You beat me. Don't tell anyone." : undefined });
+    }
     if (run.stage === undefined || stars) play(523, 659, 784, 1047);
     else play(300, 220, 150);
     setView({
@@ -341,7 +366,10 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
     setView({ at: "ask" });
   };
   // Choosing a photo or a fish puts the NFT away.
-  const setPlayer = (p: Player) => update({ ...save, ...p, nft: null });
+  const setPlayer = (p: Player) => {
+    if (save.nft) wear({ off: true });
+    update({ ...save, ...p, nft: null });
+  };
 
   // Lessons, calls, battles and one-question pages get the whole screen.
   if (resetting && user) return <main><NewPassword email={user.email} onDone={() => setResetting(false)} /></main>;
@@ -378,9 +406,16 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
         </button>
       </header>
       <main>
-        {view.at === "map" && !known && user === null && <Welcome problem={problem} />}
+        {view.at === "map" && !known && user === null && <Welcome problem={problem} tried={save.lessons.length > 0} onTry={tryLesson} />}
         {view.at === "map" && known && !save.ready && (
-          <Setup save={save} onChange={(x) => update({ ...save, ...x })} onName={rename} onDone={() => update({ ...save, ready: true })} />
+          <Setup save={save} onChange={(x) => update({ ...save, ...x })} onName={rename}
+            onDone={() => {
+              update({ ...save, ready: true });
+              // They finished a course before signing up, so that's where they carry on.
+              const c = COURSES.find((x) => finished(save, x) && !save.certificates[x.id]);
+              if (c) setView({ at: "done", course: c });
+            }}
+          />
         )}
         {view.at === "map" && known && save.ready && (
           <Home
@@ -506,6 +541,19 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
         {view.at === "lesson" && !view.call && (
           <LessonView save={save} before={save.missed.filter((m) => m.l === view.lesson.id).map((m) => m.q)} onMiss={(q) => update(miss(last.current!, { l: view.lesson.id, q }))} onFixed={(q) => update(fixed(last.current!, { l: view.lesson.id, q }))} onAsked={(qs) => update(seen(last.current!, view.lesson.id, qs))} key={view.lesson.id} lesson={view.lesson} know={save.know} level={save.level} play={play} onLeave={backTo(view.stage)} onDone={(perfect) => learned(view.stage, view.lesson, perfect)} />
         )}
+        {view.at === "done" && <Finish course={view.course} save={save} line={view.line} guest={guest} onClaim={(to) => claim(view.course, to)} onJoin={() => setView({ at: "map" })} onHome={goHome} />}
+        {view.at === "judge" && user !== undefined && (
+          <Judge
+            taken={!!user}
+            onBattle={() => {
+              const s = save.tour ? save : tourFrom(save);
+              if (s !== save) update(s);
+              dive(TOUR_COURSE.stages.at(-1)!);
+            }}
+            onLesson={() => tryLesson(true)}
+            onHome={goHome}
+          />
+        )}
         {view.at === "learned" && (
           <section className="mid res">
             <div className="card">
@@ -516,14 +564,24 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
                 <div><b>+{view.xp}</b>XP</div>
                 <div><b>{lessonsAt(view.stage, save.know).filter((l) => save.lessons.includes(l.id)).length}/{lessonsAt(view.stage, save.know).length}</b>lessons in {STAGES[view.stage].name}</div>
               </div>
+              {guest ? (
+                <>
+                  <button className="btn" onClick={() => setView({ at: "map" })}>Save my progress</button>
+                  <button className="btn alt" onClick={() => begin({ cards: deal() })}>Battle a friend</button>
+                  <p className="mute small">It&apos;s free. Kivo has eight more lessons in this course, and he&apos;ll remember what you got wrong.</p>
+                </>
+              ) : (
+              <>
               <button className="btn" onClick={() => goOn(view.stage, view.call)}>{dealFor(save, courseOf(view.stage)) === "none" ? "Unlock the course" : nextIn(view.stage) ? `Next${view.call ? " class" : ""}: ${nextIn(view.stage)!.title}` : `Battle: ${STAGES[view.stage].name}`}</button>
               <button className="btn alt" onClick={backTo(view.stage)}>Back to the course</button>
               <button className="btn plain" onClick={goHome}><Icon name="home" />Back home</button>
+              </>
+              )}
             </div>
           </section>
         )}
         {view.at === "player" && (
-          <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={user && <NftPick now={save.nft} onPick={(nft) => update({ ...last.current!, nft, img: nft?.image ?? "" })} />} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
+          <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={user && <NftPick player={user.id} wallet={user.wallet} now={save.nft} onPick={(nft) => update({ ...last.current!, nft, img: nft?.image ?? "" })} />} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
             {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
           </Editor>
         )}
@@ -557,7 +615,7 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
           />
         )}
         {view.at === "result" && (
-          <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} onDuel={() => begin({ cards: deal() })} onHome={goHome} onRematch={() => setView({ at: "finding", foe: computerPlayer() })} />
+          <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} guest={guest} onDuel={() => begin({ cards: deal() })} onHome={goHome} onRematch={() => setView({ at: "finding", foe: computerPlayer() })} />
         )}
       </main>
     </div>
@@ -574,9 +632,10 @@ type ResultProps = {
   onHome: () => void;
   /** Another go against a stranger. */
   onRematch: () => void;
+  guest: boolean;
 };
 
-function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch }: ResultProps) {
+function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch, guest }: ResultProps) {
   const { run, answers, rankUp, line } = view;
   const s = score(answers);
   const promoted = rankUp ? ` You're now a ${rankUp}!` : "";
@@ -604,8 +663,8 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch }
           <button className={all && !!stars && !save.certificates[course.id] ? "btn alt" : "btn"} onClick={() => (!stars ? onDive(stage) : ends ? onDuel() : onNext(stage + 1))}>
             {!stars ? "Try again" : ends ? "Battle a friend" : "Next level"}
           </button>
-          <button className="btn alt" onClick={onMap}>Back to the course</button>
-          <button className="btn plain" onClick={onHome}><Icon name="home" />Back home</button>
+          <button className="btn alt" onClick={onMap}>{guest ? "Back" : "Back to the course"}</button>
+          {!guest && <button className="btn plain" onClick={onHome}><Icon name="home" />Back home</button>}
         </div>
       </section>
     );
@@ -641,7 +700,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch }
               <Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of 5 right
             </div>
             <div className={rival.points > s.points ? "win" : ""}>
-              <Avatar player={{ name: rival.name, img: "", fish: rival.fish }} />{rival.name}<b>{rival.points}</b>{rival.right} of 5 right
+              <Avatar player={{ name: rival.name, img: rival.img ?? "", fish: rival.fish }} />{rival.name}<b>{rival.points}</b>{rival.right} of 5 right
             </div>
           </div>
         ) : (
@@ -665,10 +724,12 @@ function Share({ run, answers, save, points, rival }: { run: Run; answers: Answe
   useEffect(() => {
     let live = true;
     setState("making");
-    fetch("/api/challenge", {
+    // Logged in, their NFT goes in the link too.
+    pass().then((headers) => fetch("/api/challenge", {
       method: "POST",
+      headers,
       body: JSON.stringify({ questions: run.cards.map((c) => c.q), answers, name, fish }),
-    })
+    }))
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: { path: string }) => {
         if (!live) return;

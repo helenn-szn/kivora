@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { KNOW, LESSONS, PER_QUIZ, quizFor, quizPool, quizSize } from "../lib/course.ts";
+import { BASICS_QUIZ } from "../lib/bank/basics.ts";
+import { COURSE, KNOW, LESSONS, PER_QUIZ, quizFor, quizPool, quizSize } from "../lib/course.ts";
 import { shuffle } from "../lib/game.ts";
 import { STAGES, questionAt, questionsFor } from "../lib/questions.ts";
 import { fixed, load, merge, miss, seen } from "../lib/save.ts";
@@ -55,4 +56,16 @@ test("battles use the bigger bank, and every question in them works", () => {
   assert.ok(questionsFor(8, "new").length > 100);
   assert.equal(questionAt(999), undefined);
   assert.equal(questionAt(99000), undefined);
+});
+
+test("every lesson in Sui from zero has 12 questions, so a second try is all new", () => {
+  const zero = LESSONS.filter((l) => BASICS_QUIZ[l.id]);
+  assert.deepEqual(zero.map((l) => l.quiz.length), Array(9).fill(12));
+  assert.deepEqual(zero.map((l) => l.id), [...COURSE[0], ...COURSE[1]].map((l) => l.id));
+  for (const l of zero) {
+    // Where the right answer is shouldn't be given away by its length.
+    const picks = l.quiz.filter((q) => q.kind === "pick");
+    assert.ok(picks.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length <= picks.length / 3, l.id);
+    assert.equal(new Set(l.quiz.map((q) => q.ask + JSON.stringify(q))).size, 12);
+  }
 });

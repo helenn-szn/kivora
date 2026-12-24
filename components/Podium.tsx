@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getLeaders, type Board, type Leader } from "@/lib/contest.ts";
 import type { Fish } from "@/lib/fish.ts";
 import { rankFor } from "@/lib/game.ts";
+import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, Icon } from "./bits.tsx";
 
@@ -12,7 +13,9 @@ const Face = ({ p }: { p?: Climber }) =>
   p?.fish ? <Avatar player={{ name: p.name, img: p.img ?? "", fish: p.fish }} /> : <span className="av ghost">?</span>;
 
 /** The top three stand on blocks, first in the middle. Everyone else is listed below. */
-export function Podium({ people }: { people: Climber[] }) {
+export function Podium({ people: all }: { people: Climber[] }) {
+  const pictures = usePictures(all.filter((p) => !p.me).map((p) => p.name));
+  const people = all.map((p) => (p.me ? p : { ...p, img: p.img || pictures[p.name] }));
   return (
     <>
       <ol className="podium">

@@ -5,6 +5,7 @@ import { CAMP } from "./lessons/camp.ts";
 import { APPS } from "./lessons/apps.ts";
 import { DEEP } from "./lessons/deep.ts";
 import { EXPERT } from "./lessons/expert.ts";
+import { BASICS_QUIZ } from "./bank/basics.ts";
 import { EXPERT_QUIZ } from "./bank/expert.ts";
 import { MOVE } from "./lessons/move.ts";
 import { NFT } from "./lessons/nft.ts";
@@ -63,7 +64,7 @@ export type Lesson = {
 const illustrate = (l: Lesson): Lesson => ({ ...l, ideas: l.ideas.map((d, i) => (SHOWS[l.id]?.[i] ? { ...d, show: SHOWS[l.id][i] } : d)) });
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
 export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS].map((stage) =>
-  stage.map(illustrate).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
+  stage.map(illustrate).map((l) => ({ ...l, quiz: [...l.quiz, ...(BASICS_QUIZ[l.id] ?? [])] })).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
 );
 
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */

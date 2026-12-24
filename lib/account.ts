@@ -80,6 +80,11 @@ export async function walletLogin(address: string, code: string, signature: stri
   const { error } = await db.auth.verifyOtp({ token_hash: token, type: "email" });
   return error ? say(error) : "";
 }
+/** Headers that say who is asking, or none for a guest. */
+export async function pass(): Promise<Record<string, string>> {
+  const { data } = await db.auth.getSession().catch(() => ({ data: { session: null } }));
+  return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
+}
 export const logOut = () => db.auth.signOut({ scope: "local" });
 
 /** The Google button only shows once Google is switched on in Supabase. */
@@ -129,6 +134,19 @@ export async function claimCertificate(course: string, to: string): Promise<{ id
   if (!data.session) return { problem: "login" };
   try {
     const r = await fetch("/api/certificate", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ course, to }) });
+    return await r.json();
+  } catch {
+    return { problem: "down" };
+  }
+}
+
+type Wear = { nft: string; owner: string; at?: number; signature?: string } | { again: true } | { off: true };
+/** Shows an NFT to other players, checks it again, or takes it off. The server asks Sui who owns it. */
+export async function wear(what: Wear): Promise<{ shown: boolean; gone?: boolean } | { problem: string }> {
+  try {
+    const { data } = await db.auth.getSession();
+    if (!data.session) return { problem: "login" };
+    const r = await fetch(`${URL}/functions/v1/wear`, { method: "POST", headers: { apikey: KEY, authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify(what) });
     return await r.json();
   } catch {
     return { problem: "down" };

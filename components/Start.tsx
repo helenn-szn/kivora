@@ -75,7 +75,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
 }
 
 /** The first screen: a new account, or back into an old one. */
-export function Welcome({ problem }: { problem: string }) {
+export function Welcome({ problem, tried, onTry }: { problem: string; /** They've done a lesson, and need an account to keep it. */ tried: boolean; onTry: (call: boolean) => void }) {
   const [login, setLogin] = useState(false);
   const [google, setGoogle] = useState(false);
   const [said, setSaid] = useState(LINK_SAID);
@@ -102,6 +102,10 @@ export function Welcome({ problem }: { problem: string }) {
         <span className="brand">Kivora</span>
         <h1>Learn Sui from a teacher who talks back</h1>
         <p>Live classes, battles and contests, run by one very rude pufferfish.</p>
+        <div className="tryit">
+          <button className="btn light" onClick={() => onTry(true)}><Icon name="mic" />{tried ? "Take it again" : "Try a class now"}</button>
+          <button className="btn ghosty" onClick={() => onTry(false)}><Icon name="book" />Read a lesson</button>
+        </div>
         <Preview />
       </div>
       <div className="panel">
@@ -132,8 +136,8 @@ export function Welcome({ problem }: { problem: string }) {
         ) : (
           <>
         <div>
-          <h2>{login ? "You came back" : "Create your account"}</h2>
-          <p className="mute">{login ? "Your courses are where you left them. So is Kivo." : "It's free, and so is your first lesson."}</p>
+          <h2>{login ? "You came back" : tried ? "Keep your progress" : "Create your account"}</h2>
+          <p className="mute">{login ? "Your courses are where you left them. So is Kivo." : tried ? "Your lessons and XP move into your new account." : "It's free, and so is your first lesson."}</p>
         </div>
         <form
           className="wform"

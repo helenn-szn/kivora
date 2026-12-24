@@ -391,10 +391,10 @@ export function LiveClass(props: Props) {
               </form>
             </>
           )}
-          {FROM_NOTES[s.notes] && <p className="mute small">{FROM_NOTES[s.notes]}</p>}
+          {s.notes !== "login" && FROM_NOTES[s.notes] && <p className="mute small">{FROM_NOTES[s.notes]}</p>}
           {!voices.length && <p className="mute small">This browser has no voice, so Kivo is using captions.</p>}
           {s.ear === "blocked" && <p className="mute small">The microphone is off or this browser can&apos;t listen, so type or tap instead.</p>}
-          <p className="mute small">Kivo is an AI run by Groq, and can be wrong. Your browser may use its own service to hear you.</p>
+          <p className="mute small">{s.notes === "login" ? FROM_NOTES.login : "Kivo is an AI run by Groq, and can be wrong."} Your browser may use its own service to hear you.</p>
           </div>
         </div>
 

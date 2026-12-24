@@ -98,7 +98,7 @@ export const FROM_NOTES: Record<string, string> = {
   off: "His live brain isn't switched on, so he's teaching from his notes.",
   enough: "He's out of live answers for today, so he's teaching from his notes.",
   busy: "His live brain is busy, so he's using his notes for this part.",
-  login: "Your login ran out, so he's teaching from his notes.",
+  login: "He's teaching from his notes. Sign up and he answers you live.",
 };
 /** Going back to the lesson after a question. */
 export const BACK_TO_IT = ["Right. Where was I.", "Anyway. Back to me.", "Where the hell was I? Right."];
@@ -107,7 +107,7 @@ export const NO_ANSWER: Record<string, string> = {
   off: "I can't answer questions yet, because my live brain isn't switched on. The class still works.",
   enough: "That's all the talking I do in one day. Ask me again tomorrow.",
   busy: "Too many people are shouting at me right now. Try again in a minute, or tomorrow if I'm still busy.",
-  login: "Your login ran out. Log in again and ask me.",
+  login: "I only answer people with an account. Sign up or log in, then ask me.",
   bad: "That one's too long. Make it shorter.",
   down: "I couldn't hear that properly. Check your internet and ask again.",
 };

@@ -29,7 +29,7 @@ async function claim(request: Request) {
     try {
       const had = await issuedFor(key);
       if (had) return Response.json({ id: had });
-      return Response.json({ id: await issue(key, { course: course.name, player: name, level: KNOW.find((k) => k.id === s.know)!.name }, body.to) });
+      return Response.json({ id: await issue(key, { course: course.name, player: name, level: s.tour ? "Judge's preview" : KNOW.find((k) => k.id === s.know)!.name }, body.to) });
     } catch (e) {
       console.error("certificate", go, String(e).slice(0, 300));
       if (/balance|insufficient|gas/i.test(String(e))) return no("empty", 503);

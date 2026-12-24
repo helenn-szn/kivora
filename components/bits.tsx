@@ -1,3 +1,4 @@
+import { Photo } from "./Face.tsx";
 import { drawFish, SEA, type Fish, type Mood } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
@@ -11,8 +12,7 @@ export const FishPic = ({ fish, mood }: { fish: Fish; mood?: Mood }) => (
 export function Avatar({ player, big }: { player: Player; big?: boolean }) {
   return (
     <span className={big ? "av big" : "av"} style={player.img ? undefined : { background: SEA[player.fish.w] }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {player.img ? <img src={player.img} alt="" /> : <FishPic fish={player.fish} />}
+      {player.img ? <Photo src={player.img}><FishPic fish={player.fish} /></Photo> : <FishPic fish={player.fish} />}
     </span>
   );
 }

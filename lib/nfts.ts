@@ -12,6 +12,10 @@ const COLLECTIONS: Record<string, string> = {
 export const COLLECTION_NAMES = Object.values(COLLECTIONS);
 export type Nft = { id: string; name: string; image: string; collection: string; owner: string };
 
+/** What a wallet signs to show its NFT to other players. The server builds the same words, so nothing in it can be changed. */
+export const wearMessage = (nft: string, player: string, at: number) =>
+  `Show this NFT on my Kivora player.\n\nThis is free. It doesn't send a transaction or move anything.\n\nNFT: ${nft}\nPlayer: ${player}\nTime: ${new Date(at).toISOString()}`;
+
 const client = new SuiGrpcClient({ network: "mainnet", baseUrl: "https://fullnode.mainnet.sui.io:443" });
 const OWNER_CAP = bcs.struct("KioskOwnerCap", { id: bcs.Address, for: bcs.Address });
 /** Two kinds of key to a kiosk: the plain one, and the kind that can't be sold. */

@@ -60,6 +60,8 @@ export type Save = {
   nft?: Nft | null;
   /** Where the locked copy of Kivo's memory is. Never the memory itself. */
   memory?: Locked;
+  /** Came in through the judges' shortcut, so the certificate says so. */
+  tour?: boolean;
   log: { what: string; amount: number; day: string }[];
 };
 /** Remembers a wrong answer. */
@@ -71,12 +73,12 @@ export const seen = (s: Save, l: string, qs: number[]): Save => ({ ...s, asked: 
 /** Moves test dollars in or out, and writes it down. */
 export const move = (s: Save, what: string, amount: number): Save =>
   amount ? { ...s, wallet: s.wallet + amount, log: [{ what, amount, day: new Date().toISOString() }, ...s.log].slice(0, 30) } : s;
-export type Rival = { name: string; fish: Fish; points: number };
+export type Rival = { name: string; fish: Fish; points: number; /** The NFT they wore. */ img?: string };
 
 /** Keeps each friend's best score. */
 export const meet = (rivals: Rival[], r: Rival): Rival[] => {
   const old = rivals.find((x) => x.name === r.name);
-  return [{ name: r.name, fish: r.fish, points: Math.max(r.points, old?.points ?? 0) }, ...rivals.filter((x) => x !== old)].slice(0, 30);
+  return [{ name: r.name, fish: r.fish, ...(r.img && { img: r.img }), points: Math.max(r.points, old?.points ?? 0) }, ...rivals.filter((x) => x !== old)].slice(0, 30);
 };
 
 const KEY = "kivora-save";
@@ -144,6 +146,8 @@ export function join(here: Save, owner: string, saved: Partial<Save> | null): Sa
   const local = mine || !here.owner ? here : fresh();
   // A new account always picks a name, even if it already played as a guest.
   if (!saved) return { ...local, owner, ready: mine && here.ready };
+  // The judges' shortcut never adds lessons to a player who hasn't done them.
+  if (!mine && local.tour) return { ...fill(saved), owner, img: "" };
   const joined = merge(mine ? local : { ...local, at: -1 }, fill(saved));
   // Photos stay on the device they came from. An NFT is public, so it follows them.
   return { ...joined, owner, img: joined.nft?.image ?? (local.img.startsWith("data:") ? local.img : "") };

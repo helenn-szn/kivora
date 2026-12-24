@@ -6,6 +6,11 @@ Kivora is a full course on Sui, Walrus and Seal, taught in plain language by Kiv
 
 Built for CLAY Hackathon III.
 
+## See it in two minutes
+
+- **[Try a class](https://kivora-weld.vercel.app)** from the first page. No account needed
+- **[For judges](https://kivora-weld.vercel.app/judge):** starts you one battle from the end of a course, on your own copy, so you can see the money come back and the certificate. A certificate earned this way says "Judge's preview" on it
+
 ## What works today
 
 - **The main course:** lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
@@ -15,7 +20,7 @@ Built for CLAY Hackathon III.
 - **Certificates on Sui Testnet:** finish a course and get a certificate in your own Sui wallet. It can't be sold or passed on, one player gets one per course, and Kivora pays the fee. Anyone can open its page, which reads it straight from Sui. The Move code and its tests are in `move/`
 - **Every page shows the real thing:** over 200 visuals in `lib/shows.ts`, one per page: wallet screens, explorer records, comparisons, and real events with their source, from the $1.5 billion Bybit theft to the Myspace songs that vanished
 - **Learning by doing, on Sui Testnet:** send your first SUI and read its receipt, put a public note on Walrus and read it back, then lock a note with Seal and open it with your wallet. Kivora checks each one on the network. The payment only counts if your own wallet really sent it
-- **Your NFT as your picture:** connect a wallet that owns a Mystic Yeti, Popkins, Suiball or Aeon and wear it, even if it sits in a kiosk. It only reads Mainnet, and signs nothing. For now only you see it, and other players see your fish
+- **Your NFT as your picture:** connect a wallet that owns a Mystic Yeti, Popkins, Suiball or Aeon and wear it, even if it sits in a kiosk. Sign a free message and other players see it too: on the podium, in contests and in your battle links. The server checks the signature, asks Sui Mainnet who owns the NFT, and checks again each day you play (`supabase/functions/wear`)
 - **Ask Kivo:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
 - **A memory only you can open:** Kivo remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
 - **Leaderboard:** everyone by XP, under Battle
@@ -24,7 +29,8 @@ Built for CLAY Hackathon III.
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has, and a way to reset a forgotten password. Progress follows you to any device
-- **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
+- **The end of a course on one screen:** your money comes back and your certificate is ready, together
+- **A quiz after every lesson:** 12 questions each in Sui from zero, five at a time, so a second try is new. You choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Live class:** Kivo teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
 - **Battles:** a timed battle ends each level, with a boss fight in the final
 - **Battle links:** finish five questions, share the link on X, and your friend gets the same five. The podium shows friends you've really battled

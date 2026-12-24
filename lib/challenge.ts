@@ -3,9 +3,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFish, type Fish } from "./fish.ts";
 import { PER_RUN, score, type Answer } from "./game.ts";
+import { pictureUrl } from "./nfts.ts";
 import { questionAt } from "./questions.ts";
 
-export type Challenge = { questions: number[]; name: string; fish: Fish; points: number; right: number };
+export type Challenge = { questions: number[]; name: string; fish: Fish; points: number; right: number; /** The NFT they wear, once the server has checked it. */ img?: string };
 
 function secret(): string {
   const s = process.env.CHALLENGE_SECRET;
@@ -41,7 +42,7 @@ export function buildChallenge(input: unknown): Challenge | null {
 
 export function toToken(c: Challenge): string {
   const { c: skin, w, e, x } = c.fish;
-  const body = Buffer.from(JSON.stringify([c.questions, c.name, [skin, w, e, x], c.points, c.right])).toString("base64url");
+  const body = Buffer.from(JSON.stringify([c.questions, c.name, [skin, w, e, x], c.points, c.right, ...(c.img ? [c.img] : [])])).toString("base64url");
   return `${body}.${sign(body)}`;
 }
 
@@ -52,10 +53,10 @@ export function fromToken(token: string): Challenge | null {
   const given = Buffer.from(mark);
   if (good.length !== given.length || !timingSafeEqual(good, given)) return null;
   try {
-    const [questions, name, [c, w, e, x], points, right] = JSON.parse(Buffer.from(body, "base64url").toString());
+    const [questions, name, [c, w, e, x], points, right, img] = JSON.parse(Buffer.from(body, "base64url").toString());
     const fish = readFish({ c, w, e, x });
     // Questions can be removed later, so an old signed link is still checked.
-    return readQuestions(questions) && fish ? { questions, name, fish, points, right } : null;
+    return readQuestions(questions) && fish ? { questions, name, fish, points, right, ...(img && { img: pictureUrl(img) }) } : null;
   } catch {
     return null;
   }

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, potOf, POTS, prizeFor, splitOf, TOPICS, until, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
 import { KIVO } from "@/lib/fish.ts";
+import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
 import { Podium, contestClimbers } from "./Podium.tsx";
@@ -20,15 +21,18 @@ const people = (n: number) => `${n} ${n === 1 ? "player" : "players"}`;
 const by = (c: Contest) => (c.host.me ? "Yours" : `By ${c.host.name}`);
 const when = (c: Contest, now: number) => (now < c.starts ? `Starts in ${until(c.starts, now)}` : now < c.ends ? `${until(c.ends, now)} left` : "Closed");
 
-const Row = ({ c, now, onOpen }: { c: Contest; now: number; onOpen: () => void }) => (
+function Row({ c, now, onOpen }: { c: Contest; now: number; onOpen: () => void }) {
+  const pictures = usePictures(c.host.me ? [] : [c.host.name]);
+  return (
   <li>
     <button className="crow" onClick={onOpen}>
-      {c.host.fish ? <Avatar player={{ name: "", img: "", fish: c.host.fish }} /> : <span className="av"><FishPic fish={KIVO} mood="smug" /></span>}
+      {c.host.fish ? <Avatar player={{ name: "", img: pictures[c.host.name] ?? "", fish: c.host.fish }} /> : <span className="av"><FishPic fish={KIVO} mood="smug" /></span>}
       <span><strong>{c.title}</strong><small>{by(c)}, {when(c, now).toLowerCase()}</small></span>
       <em>{c.mine ? nth(c.mine.place) : c.prizes.length ? `$${potOf(c)}` : "For fun"}</em>
     </button>
   </li>
-);
+  );
+}
 
 type CardProps = { contests: Contests | null; onOpen: (key: string) => void; onHost: () => void; onAll: () => void };
 /** Contests on the Battle page: host one, join with a code, or pick one that's on. */
