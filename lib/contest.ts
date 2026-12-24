@@ -59,12 +59,12 @@ export const sendAnswer = (id: string, q: number, pick: number) => call<Marked>(
 export const onThisClock = <T extends { starts: number; ends: number }>(c: T, server: number, now = Date.now()): T => ({ ...c, starts: c.starts - server + now, ends: c.ends - server + now });
 export async function getContests(): Promise<Contests> {
   const s = await call<Contests & { now: number }>("contest_state");
-  return { ...s, list: s.list.map((c) => onThisClock(c, s.now)) };
+  return { ...s, list: s.list.filter((c) => c.host).map((c) => onThisClock(c, s.now)) };
 }
 /** One contest and its scoreboard, by its code or its id. Empty when there's no such contest. */
 export async function getBoard(key: string): Promise<Board | null> {
   const b = await call<(Board & { now: number }) | null>("contest_board", { k: key });
-  return b && onThisClock(b, b.now);
+  return b?.host ? onThisClock(b, b.now) : null; // One without a host is from before players ran them.
 }
 export const hostContest = (p: Plan) => call<Contest>("contest_host", { name: p.name, about: p.topic, size: p.size, pot: p.pot, wait: p.wait, lasts: p.lasts });
 /** Only works while nobody has entered. */
