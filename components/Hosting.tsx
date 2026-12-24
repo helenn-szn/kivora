@@ -6,7 +6,8 @@ import { defaultLook, factsOf, getFlyer, LOOKS, saveFlyer, type Facts, type Flye
 import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, FishPic, Icon } from "./bits.tsx";
-import { Flyer, shareFlyer, shrink, TOPIC_ART } from "./Flyer.tsx";
+import { Flyer, shareFlyer, shrink } from "./Flyer.tsx";
+import { Pic, type PicName } from "./Pics.tsx";
 import { Podium, contestClimbers } from "./Podium.tsx";
 
 /** Redraws now and then, so countdowns move. */
@@ -92,6 +93,7 @@ const Pick = <T extends string | number>({ name, options, value, onPick }: { nam
     <div>{options.map(([v, text]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>)}</div>
   </fieldset>
 );
+const TOPIC_PIC: Record<Topic, PicName> = { all: "globe", basics: "box", safe: "shield", storage: "film", money: "coins", move: "code" };
 const PROBLEMS: [string, string][] = [["bad name", "Use a name of 3 to 40 characters."], ["three open", "You already have three contests going. Let one finish first."], ["enough", "That's ten today. Try again tomorrow."]];
 
 /** Setting up a contest: the choices on one side, and the flyer they make on the other. */
@@ -136,54 +138,42 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
       setBusy(false);
     }
   }
+  const inputs = (
+    <input ref={pick} type="file" accept="image/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+  );
   return (
     <div className="cpage">
-      <Top title="Host a contest" about="Kivo asks the questions and keeps the score. You bring the people." onBack={onBack} />
-      <form className="home hostpage" onSubmit={(e) => { e.preventDefault(); create(); }}>
-        <div className="card hform">
-          <label className="hname">Name<input ref={name} type="text" value={p.name} maxLength={NAME_MAX} placeholder="Friday Sui night" onChange={(e) => set({ name: e.target.value })} /></label>
-          <fieldset className="htopics"><legend>What&apos;s it about?</legend>
-            <div>
-              {(Object.entries(TOPICS) as [Topic, string][]).map(([k, text]) => (
-                <button type="button" key={k} aria-pressed={k === p.topic} onClick={() => set({ topic: k })}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {k === "all" ? <span className="allk"><FishPic fish={KIVO} mood="smug" /></span> : <img src={TOPIC_ART[k].file} alt="" />}
-                  <b>{text}</b>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="hgrid">
+      <form className={`cx look-${design.image ? "own" : shown}`} onSubmit={(e) => { e.preventDefault(); create(); }}>
+        <div className="cxart">
+          <Flyer design={design} facts={facts} wide={860} />
+          <div className="hlooks" role="group" aria-label="Flyer design">
+            {(Object.entries(LOOKS) as [Look, string][]).map(([k, text]) => (
+              <button type="button" key={k} aria-pressed={!design.image && k === shown} aria-label={`${text} template`} onClick={() => { setLook(k); setOwn(false); }}><Flyer design={{ look: k }} facts={facts} wide={160} label="" /></button>
+            ))}
+            <button type="button" className="mine" aria-pressed={!!design.image} aria-label={image && !own ? "Use your own flyer" : "Upload your own flyer"} onClick={() => (image && !own ? setOwn(true) : pick.current?.click())}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {image ? <img src={image} alt="" /> : <b>+</b>}
+            </button>
+          </div>
+          {inputs}
+          <p className={badPicture ? "err" : "cxhint"} role={badPicture ? "alert" : undefined}>{badPicture || (design.image ? "Anyone with the link will see your picture." : "Pick a design, or tap + to use your own.")}</p>
+        </div>
+        <div className="cxside">
+          <header><button type="button" className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button><h1>Host a contest</h1></header>
+          <input ref={name} className={p.name.length > 20 ? "cxname long" : "cxname"} type="text" aria-label="Contest name" value={p.name} maxLength={NAME_MAX} placeholder="Name your contest" onChange={(e) => set({ name: e.target.value })} />
+          <div className="cxtopics" role="group" aria-label="What it's about">
+            {(Object.entries(TOPICS) as [Topic, string][]).map(([k, text]) => <button type="button" key={k} aria-pressed={k === p.topic} onClick={() => set({ topic: k })}><Pic name={TOPIC_PIC[k]} />{text}</button>)}
+          </div>
+          <div className="cxrows">
             <Pick name="Questions" options={[[5, "5"], [10, "10"]]} value={p.size} onPick={(size) => set({ size: size as 5 | 10 })} />
             <Pick name="Starts" options={WAITS} value={p.wait} onPick={(wait) => set({ wait })} />
             <Pick name="Open for" options={LASTS} value={p.lasts} onPick={(lasts) => set({ lasts })} />
             <Pick name="Prize" options={POTS.map((n) => [n, n ? `$${n}` : "None"])} value={p.pot} onPick={(pot) => set({ pot })} />
           </div>
-          {p.pot > 0 && (
-            <div className="hsplit">
-              {splitOf(p.pot).map((n, i) => <span key={i}><small>{nth(i + 1)}</small><b>${n}</b></span>)}
-              <p>From your test wallet. What nobody wins comes back.</p>
-            </div>
-          )}
-        </div>
-        <div className="card hflyer">
-          <h2>Flyer</h2>
-          <Flyer design={design} facts={facts} wide={760} />
-          <div className="hlooks" role="group" aria-label="Flyer design">
-            {(Object.entries(LOOKS) as [Look, string][]).map(([k, text]) => (
-              <button type="button" key={k} aria-pressed={!design.image && k === shown} aria-label={`${text} template`} onClick={() => { setLook(k); setOwn(false); }}><Flyer design={{ look: k }} facts={facts} wide={200} label="" /></button>
-            ))}
-            <button type="button" className="mine" aria-pressed={!!design.image} onClick={() => (image && !own ? setOwn(true) : pick.current?.click())}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {image ? <img src={image} alt="" /> : <b>+</b>}<span>{image ? (own ? "Change" : "Yours") : "Upload yours"}</span>
-            </button>
+          <div className="cxgo">
+            {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{p.pot ? `Top three get ${splitOf(p.pot).map((n) => `$${n}`).join(", ")} from your test wallet.` : "Free to enter. Kivo asks the questions and keeps score."}</p>}
+            <button className="btn" disabled={busy || short}>{busy ? "Creating it…" : "Create contest"}</button>
           </div>
-          <input ref={pick} type="file" accept="image/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
-          {badPicture ? <p className="err" role="alert">{badPicture}</p> : <p className="mute small">{design.image ? "Anyone with the link will see your picture." : "It fills itself in. The join code appears when you create the contest."}</p>}
-        </div>
-        <div className="hgo">
-          {(problem || short) && <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p>}
-          <button className="btn" disabled={busy || short}>{busy ? "Creating it…" : "Create contest"}</button>
         </div>
       </form>
     </div>
@@ -198,7 +188,7 @@ function Share({ c }: { c: Contest }) {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { prompt("Copy this link", link); }
   };
   return (
-    <section className="card cshare">
+    <section className="cshare">
       <div><span className="mute">Code to join</span><strong>{c.code}</strong></div>
       <button className="btn" onClick={copy}>{copied ? "Copied" : "Copy the link"}</button>
       <a className="btn alt" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`} target="_blank" rel="noreferrer">Post on X</a>
@@ -220,7 +210,7 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
     if (id) getFlyer(id).then((f) => { if (live) setFlyer(f); }, () => {});
     return () => { live = false; };
   }, [id]);
-  const look = async () => {
+  const refresh = async () => {
     try {
       const got = await getBoard(at);
       if (alive.current) { setB(got); setProblem(""); }
@@ -230,8 +220,8 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
   };
   useEffect(() => {
     alive.current = true;
-    look();
-    const often = setInterval(() => void (document.visibilityState === "visible" && look()), 6000);
+    refresh();
+    const often = setInterval(() => void (document.visibilityState === "visible" && refresh()), 6000);
     return () => { alive.current = false; clearInterval(often); };
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!b)
@@ -249,31 +239,35 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
   const facts = factsOf(b, now);
   const design: Design = flyer ?? { look: defaultLook(facts.pot) };
   const news = b.mine?.done || (b.mine && over) ? `${over ? "You finished" : "You're"} ${nth(b.mine.place)}. ${prize ? (over ? `$${prize} is in your wallet.` : `Stay there and $${prize} is yours.`) : ""}` : "";
+  const { image, look } = design;
   return (
     <div className="cpage">
-      <Top title={b.title} about={news || `${by(b) === "Yours" ? "Your contest" : by(b)}. ${TOPICS[b.topic]}.`} onBack={onBack}>
-        <div className="facts"><span>{when(b, now)}</span><span>{b.size} questions, {CONTEST_SECONDS} sec each</span><span>{b.prizes.length ? `Prizes ${b.prizes.map((n) => `$${n}`).join(", ")}` : "Just for fun"}</span></div>
-      </Top>
-      <div className="home cgo">
-        <section className="card cflyer">
+      <div className={`cx look-${image ? "own" : look}`}>
+        <div className="cxart">
           <Flyer design={design} facts={facts} />
-          <button className="btn alt" onClick={() => shareFlyer(design, facts).catch(() => setProblem("The flyer didn't save. Try again."))}>Save the flyer</button>
-          {host && flyer && !flyer.kept && <p className="mute small">Your flyer couldn&apos;t be stored, so other people see our design. You can still save it and post it yourself.</p>}
-        </section>
-        <div className="cside">
-        {!host && !over && !b.mine?.done && (
-          <section className="card center">
-            <p>{early ? "You can play as soon as it starts. Keep this page open." : b.mine ? "You're halfway through. Your place is saved." : open ? "You get one try. Faster answers score more, and leaving the page costs you that question." : "It's about to close, so nobody new can enter."}</p>
-            {(b.mine || open) && <button className="btn" onClick={() => onPlay(b)}>{b.mine ? "Carry on playing" : "Start playing"}</button>}
-          </section>
-        )}
-        {!over && <Share c={b} />}
-        <section className="stage"><div className="chead"><h2>{over ? "Final scores" : "Scores so far"}</h2><span className="mute">{people(b.players)}</span></div>{b.players ? <Podium people={contestClimbers(save, b)} /> : <p>{over ? "Nobody played this one." : "Nobody has played yet. First one in takes first place, for a while."}</p>}</section>
-        {host && !over && !b.players && (
-          <button className="btn plain" onClick={async () => { try { await cancelContest(b.id); onCancelled(b); } catch { setProblem("Somebody just entered, so it has to go ahead."); look(); } }}>Cancel this contest</button>
-        )}
-        {problem && <p className="err" role="alert">{problem}</p>}
-        <p className="mute center small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now.</p>
+          <button className="btn cxsave" onClick={() => shareFlyer(design, facts).catch(() => setProblem("The flyer didn't save. Try again."))}>Save the flyer</button>
+          {host && flyer && !flyer.kept && <p className="cxhint">Your flyer couldn&apos;t be stored, so other people see our design. You can still save it and post it yourself.</p>}
+        </div>
+        <div className="cxside">
+          <header><button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button><span className={`cxwhen ${early ? "soon" : over ? "over" : ""}`}>{when(b, now)}</span></header>
+          <div>
+            <h1>{b.title}</h1>
+            <p className="cxby">{news || `${host ? "Your contest" : by(b)}. ${TOPICS[b.topic]}.`}</p>
+          </div>
+          <dl className="cxfacts"><div><dt>Questions</dt><dd>{b.size}</dd></div><div><dt>Time for each</dt><dd>{CONTEST_SECONDS} sec</dd></div><div><dt>Prize</dt><dd>{b.prizes.length ? `$${facts.pot}` : "None"}</dd></div></dl>
+          {!host && !over && !b.mine?.done && (
+            <div className="cxplay">
+              {(b.mine || open) && <button className="btn" onClick={() => onPlay(b)}>{b.mine ? "Carry on playing" : "Start playing"}</button>}
+              <p>{early ? "You can play as soon as it starts. Keep this page open." : b.mine ? "You're halfway through. Your place is saved." : open ? "You get one try. Faster answers score more, and leaving the page costs you that question." : "It's about to close, so nobody new can enter."}</p>
+            </div>
+          )}
+          {!over && <Share c={b} />}
+          <section className="cxscores"><div className="chead"><h2>{over ? "Final scores" : "Scores so far"}</h2><span className="mute">{people(b.players)}</span></div>{b.players ? <div className="stage"><Podium people={contestClimbers(save, b)} /></div> : <p className="mute">{over ? "Nobody played this one." : "Nobody has played yet. First one in takes first place, for a while."}</p>}</section>
+          {problem && <p className="err" role="alert">{problem}</p>}
+          <p className="mute small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now.{b.prizes.length > 1 ? ` The top three get ${b.prizes.map((n) => `$${n}`).join(", ")}.` : ""}</p>
+          {host && !over && !b.players && (
+            <button className="btn plain" onClick={async () => { try { await cancelContest(b.id); onCancelled(b); } catch { setProblem("Somebody just entered, so it has to go ahead."); refresh(); } }}>Cancel this contest</button>
+          )}
         </div>
       </div>
     </div>
