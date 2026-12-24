@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { askDeposit, claimCertificate, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
+import { askDeposit, claimCertificate, cameToReset, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
@@ -28,7 +28,7 @@ import { collect, computerPlayer, getContests, type Contest, type Contests, type
 import { ContestRun } from "./Contest.tsx";
 import { AllContests, ContestPage, HostForm } from "./Hosting.tsx";
 import { Finding, Wallet } from "./Match.tsx";
-import { Commit, CoursePage, Setup, Welcome } from "./Start.tsx";
+import { Commit, CoursePage, NewPassword, Setup, Welcome } from "./Start.tsx";
 
 
 const Doing = dynamic(() => import("./Doing.tsx"), { ssr: false, loading: () => <div className="home"><p className="mute center" role="status">Getting it ready…</p></div> });
@@ -70,6 +70,8 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
   // Undefined while we find out who is logged in.
   const [user, setUser] = useState<User | null>();
   const [problem, setProblem] = useState("");
+  /** They opened the link in a password email, and haven't picked the new one yet. */
+  const [resetting, setResetting] = useState(cameToReset);
   const [contests, setContests] = useState<Contests | null>(null);
   const who = useRef<User | null>(null);
   const last = useRef<Save | null>(null);
@@ -342,6 +344,7 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
   const setPlayer = (p: Player) => update({ ...save, ...p, nft: null });
 
   // Lessons, calls, battles and one-question pages get the whole screen.
+  if (resetting && user) return <main><NewPassword email={user.email} onDone={() => setResetting(false)} /></main>;
   const known = user || (user === undefined && save.owner);
   const framed = known && save.ready && ["map", "course", "wallet", "board", "player", "memory", "task", "contests", "host", "event"].includes(view.at);
   return (

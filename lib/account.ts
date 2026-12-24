@@ -8,6 +8,11 @@ import type { Save } from "./save.ts";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_SRqvRiSMwPWbvoe03dFX-g_XWfKtbpm";
+// Read before Supabase clears it: a link from a "new password" email says so in the address.
+const came = new URLSearchParams(typeof location === "undefined" ? "" : location.hash.slice(1));
+/** Whether they got here by opening the link in a password email, or one that has run out. */
+export const cameToReset = came.get("type") === "recovery" && came.has("access_token");
+export const LINK_SAID = came.has("error_code") ? "That link has run out or was already used. Ask for a new one with \"Forgot password?\"" : "";
 export const db = createClient(URL, KEY);
 
 export type User = { id: string; email: string; /** Set for players who log in with a Sui wallet. */ wallet?: string };
@@ -26,9 +31,10 @@ const SAID: Record<string, string> = {
   email_exists: "That email already has an account. Log in instead.",
   email_not_confirmed: "Open the link we emailed you first, then log in.",
   email_address_invalid: "That email address doesn't look right.",
+  same_password: "That's your old password. Pick a different one.",
   weak_password: "Pick a stronger password. Longer is better.",
-  email_address_not_authorized: "We can't email that address yet, so sign up is on hold.",
-  over_email_send_rate_limit: "Too many sign ups right now. Try again in an hour.",
+  email_address_not_authorized: "Kivora can't send emails to that address yet.",
+  over_email_send_rate_limit: "Too many emails went out just now. Try again in an hour.",
   over_request_rate_limit: "Too many tries. Wait a few minutes.",
 };
 const say = (e: { code?: string; status?: number }) => SAID[e.code ?? ""] ?? (e.status ? "That didn't work. Try again in a moment." : OFFLINE);
@@ -42,6 +48,15 @@ export async function signUp(email: string, password: string): Promise<string> {
 }
 export async function logIn(email: string, password: string): Promise<string> {
   const { error } = await db.auth.signInWithPassword({ email, password });
+  return error ? say(error) : "";
+}
+/** Emails a link for picking a new password. It never says whether the email has an account. */
+export async function forgotPassword(email: string): Promise<string> {
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+  return error ? say(error) : "";
+}
+export async function newPassword(password: string): Promise<string> {
+  const { error } = await db.auth.updateUser({ password });
   return error ? say(error) : "";
 }
 export async function withGoogle(): Promise<string> {
