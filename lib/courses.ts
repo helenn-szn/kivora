@@ -48,17 +48,14 @@ export const nextCourse = (s: Save): Course | undefined => {
   return open.find((c) => c.id === s.course) ?? open[0];
 };
 
-// The commitment: money put down after the free lesson, and returned for finishing in time.
+// The commitment: money put down after the free lesson, and returned for finishing. There's no deadline, and nobody loses it.
 export const STAKE = 20;
-export const DAYS = 14;
-const DAY = 86400000;
-export const daysLeft = (since: string, now = Date.now()) => Math.max(0, Math.ceil((Date.parse(since) + DAYS * DAY - now) / DAY));
-export type Deal = "free" | "none" | "on" | "back" | "lost";
+export type Deal = "free" | "none" | "on" | "back";
 export const dealFor = (s: Save, c: Course): Deal =>
-  c.free ? "free" : !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : daysLeft(s.deposits[c.id]) ? "on" : "lost";
+  c.free ? "free" : !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : "on";
 /** Money still waiting on a finished course. */
 export const atStake = (s: Save) => COURSES.filter((c) => dealFor(s, c) === "on").length * STAKE;
 export const commit = (s: Save, c: Course): Save => ({ ...move(s, `Put down for ${c.name}`, -STAKE), course: c.id, deposits: { ...s.deposits, [c.id]: new Date().toISOString() } });
-/** Pays back every course finished in time. */
+/** Pays back every finished course. */
 export const settle = (s: Save): Save =>
   COURSES.filter((c) => dealFor(s, c) === "on" && finished(s, c)).reduce((now, c) => ({ ...move(now, `Finished ${c.name}`, STAKE), refunds: [...now.refunds, c.id] }), s);

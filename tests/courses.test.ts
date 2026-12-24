@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KNOW, LESSONS, pagesFor } from "../lib/course.ts";
-import { COURSES, DAYS, STAKE, atStake, commit, daysLeft, dealFor, lessonsIn, nextCourse, pathFor, placeIn, restFor, settle, stageOpen, type Course } from "../lib/courses.ts";
+import { COURSES, STAKE, atStake, commit, dealFor, lessonsIn, nextCourse, pathFor, placeIn, restFor, settle, stageOpen, type Course } from "../lib/courses.ts";
 import { YEARS } from "../lib/lessons/camp.ts";
 import { DEEP } from "../lib/lessons/deep.ts";
 import { EXPERT } from "../lib/lessons/expert.ts";
@@ -22,7 +22,7 @@ test("a course opens at its first level, and the rest open in order", () => {
 
 const done = (s: Save, c: Course): Save => ({ ...s, lessons: lessonsIn(c, s.know).map((l) => l.id), stars: s.stars.map((_, i) => (c.stages.includes(i) ? 1 : 0)) });
 
-test("the money goes out once, and comes back once for finishing in time", () => {
+test("the money goes out once, and comes back once for finishing", () => {
   const c = COURSES[0];
   const s = commit(load(), c);
   assert.equal(s.wallet, load().wallet - STAKE);
@@ -35,11 +35,11 @@ test("the money goes out once, and comes back once for finishing in time", () =>
   assert.equal(settle(won).wallet, won.wallet);
 });
 
-test("finishing late doesn't pay, and finishing without a deposit pays nothing", () => {
+test("the money comes back however long it takes, and finishing without a deposit pays nothing", () => {
   const c = COURSES[0];
-  const late = { ...commit(load(), c), deposits: { [c.id]: "2020-01-01T00:00:00.000Z" } };
-  assert.equal(settle(done(late, c)).wallet, late.wallet);
-  assert.equal(dealFor(late, c), "lost");
+  const slow = { ...commit(load(), c), deposits: { [c.id]: "2020-01-01T00:00:00.000Z" } };
+  assert.equal(dealFor(slow, c), "on");
+  assert.equal(settle(done(slow, c)).wallet, load().wallet);
   assert.equal(settle(done(load(), c)).wallet, load().wallet);
 });
 
@@ -54,12 +54,6 @@ test("what you know decides what you get", () => {
   for (const l of pathFor("pro").flatMap((x) => lessonsIn(x, "pro"))) assert.ok(EXPERT[l.id] && l.expertFrom && l.quiz.length - l.expertFrom >= 8, l.id);
   assert.equal(nextCourse({ ...load(), know: "pro" })?.id, "move");
   assert.equal(placeIn({ ...load(), know: "some" }, c).lesson?.id, "what-is-sui");
-});
-
-test("days count down and stop at zero", () => {
-  const start = "2026-01-01T00:00:00.000Z";
-  assert.equal(daysLeft(start, Date.parse(start)), DAYS);
-  assert.equal(daysLeft(start, Date.parse("2026-03-01T00:00:00.000Z")), 0);
 });
 
 test("Basecamp is free, with its own lessons for each year", () => {

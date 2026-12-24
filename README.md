@@ -20,7 +20,7 @@ Built for CLAY Hackathon III.
 - **A memory only you can open:** Kivo remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
 - **Leaderboard:** everyone by XP, under Battle
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
-- **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
+- **A free first lesson in every course,** then a $20 commitment you get back when you finish, however long you take (test dollars only)
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device

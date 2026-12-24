@@ -170,6 +170,10 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
     setView({ at: "event", key: invited.current });
     invited.current = "";
   }, [user?.id, save?.ready]);
+  // Someone who finished after the old deadline is owed their money, so it's paid when they open the app.
+  useEffect(() => {
+    if (user && save?.ready && settle(save) !== save) update(save);
+  }, [user?.id, save?.ready]);
   /** Puts anything new Kivo remembers in the locked copy, if they've turned that on. */
   const tuckIn = async () => {
     const [u, l] = [who.current, last.current?.memory];

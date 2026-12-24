@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { hasGoogle, logIn, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
-import { DAYS, STAKE, daysLeft, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
+import { STAKE, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
@@ -238,11 +238,10 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
   const done = doneIn(save, c);
   const tried = save.lessons.includes(freeLesson(c, save.know).id);
   const [title, line, button, act] =
-    deal === "free" ? finished(save, c) ? ["All done", "Kivo has nothing left to say. Enjoy the quiet.", "Again", onGo] : ["Free from start to finish", "No deposit, no time limit", done ? "Continue" : "Start", onGo]
+    deal === "free" ? finished(save, c) ? ["All done", "Kivo has nothing left to say. Enjoy the quiet.", "Again", onGo] : ["Free from start to finish", "No deposit needed", done ? "Continue" : "Start", onGo]
     : deal === "back" ? [`$${STAKE} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
-    : deal === "on" ? [`$${STAKE} on this one`, `${daysLeft(save.deposits[c.id])} days left to finish and get it back`, "Continue", onGo]
-    : deal === "lost" ? ["Time ran out", "The $20 is gone, but the course is still yours", finished(save, c) ? "Again" : "Continue", onGo]
-    : tried ? [`Unlock it with $${STAKE}`, `Finish in ${DAYS} days and it all comes back`, "Unlock", onCommit]
+    : deal === "on" ? [`$${STAKE} on this one`, "Finish and it all comes back. Take as long as you need.", "Continue", onGo]
+    : tried ? [`Unlock it with $${STAKE}`, "Finish and it all comes back, however long you take", "Unlock", onCommit]
     : ["First lesson free", `Like it? The rest unlocks with $${STAKE} you get back`, "Try it", onTry] as const;
   return (
     <div className="cpage">
@@ -337,9 +336,8 @@ export function Commit({ course: c, save, onBack, onPay, onAdd }: { course: Cour
         <h1>A promise to finish {c.name}</h1>
         <ol>
           <li><b>Now</b>${STAKE} leaves your wallet and is held for you.</li>
-          <li><b>{DAYS} days</b>Finish the lessons and win the battles.</li>
+          <li><b>Your pace</b>Finish the lessons and win the battles. There&apos;s no deadline.</li>
           <li><b>Done</b>All ${STAKE} comes back to you.</li>
-          <li><b>Late</b>You lose the ${STAKE}, but keep the course.</li>
         </ol>
         <button className="btn light" onClick={short ? onAdd : onPay}>{short ? "Add test dollars first" : `Commit $${STAKE}`}</button>
         <button className="swap" onClick={onBack}>Not yet</button>
