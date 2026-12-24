@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { lessonsAt, minutesFor, type Know, type Lesson } from "@/lib/course.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { stageOpen as isOpen, type Course } from "@/lib/courses.ts";
 import { STAGES } from "@/lib/questions.ts";
 import { TASK_XP, taskIn, type Task } from "@/lib/tasks.ts";
 import { FishPic, Icon, Icon3, Stars } from "./bits.tsx";
+import { Pic, type PicName } from "./Pics.tsx";
 import { Pop } from "./Pop.tsx";
 import { Scene } from "./Picture.tsx";
 
@@ -36,42 +37,54 @@ function lessonOpen(p: Progress, stage: number, i: number) {
 const battleName = (p: Progress, stage: number) =>
   !lessonsAt(stage, p.know).length ? "Fight Kivo" : lessonsAt(stage, p.know).every((l) => p.lessons.includes(l.id)) || p.stars[stage] || !stageOpen(p, stage) ? "Battle Kivo" : "Know this? Skip to the battle";
 
-// How far each step swings left or right.
-const SWING = [0, 58, 24, -44, -10, 40];
+/** The drawing on each lesson's stop. */
+const STOPS: Record<string, PicName> = {
+  blockchain: "chain", "what-is-sui": "coin", objects: "box", agreement: "vote",
+  wallets: "wallet", zklogin: "google", gas: "bolt", networks: "globe", ptbs: "list",
+  blobs: "film", pieces: "boxes", "storage-time": "calendar", public: "eye", locking: "lock", "key-servers": "servers", rules: "pen",
+  staking: "coins", deepbook: "swap", combining: "phone",
+  "move-first": "code", "move-abilities": "key", "move-functions": "eye", "move-moving": "mail",
+  "move-checks": "shield", "move-caps": "crown", "move-testing": "search", "move-publish": "up",
+  "camp-paris": "mic", "camp-paris-build": "wallet", "camp-paris-people": "sword", "camp-dubai": "boxes", "camp-dubai-tools": "halfkeys", "camp-dubai-people": "console",
+  "camp-singapore": "people", "camp-agents": "robot", "camp-dollars": "usd", "camp-bitcoin": "btc", "camp-speed": "bolt", "camp-talks": "chat",
+  "safe-scams": "thief", "safe-sign": "pen", "safe-hack": "badcode", "nft-what": "photo", "nft-kiosk": "shop", "nft-soul": "proof",
+  "agents-what": "robot", "agents-limits": "shield", "agents-proof": "list",
+};
 
 function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course: Course }) {
+  const here = useRef<HTMLLIElement>(null);
+  useEffect(() => here.current?.scrollIntoView({ block: "nearest" }), []);
   return (
     <div className="map">
       {course.stages.map((stage) => {
         const g = STAGES[stage];
         const open = stageOpen(p, stage);
+        const lessons = lessonsAt(stage, p.know);
+        const fight = !open ? "off" : p.stars[stage] ? "done" : stage === p.current && !p.next ? "now" : "";
         return (
-          <section className="zone" key={g.name}>
-            <header>
-              <div>
-                <h2>{g.name}</h2>
-                <p>{g.about}</p>
-              </div>
-              <Stars n={p.stars[stage]} />
-            </header>
-            <ol className="path">
-              {lessonsAt(stage, p.know).map((l, i) => {
+          <section key={g.name}>
+            <header><h3>{g.name}</h3><Stars n={p.stars[stage]} /></header>
+            <ol className="stops">
+              {lessons.map((l, i) => {
                 const done = p.lessons.includes(l.id);
                 const can = lessonOpen(p, stage, i);
+                const now = p.next === l.id;
                 return (
-                  <li key={l.id} style={{ "--x": `${SWING[i % SWING.length]}px` } as React.CSSProperties}>
-                    <button className={`node ${done ? "done" : p.next === l.id ? "now" : ""}`} disabled={!can} aria-label={`${done ? "Repeat" : can ? "Start" : "Locked:"} ${l.title}`} onClick={() => onLesson(stage, l)}>
-                      {done ? <Icon name="tick" color="#157a3e" /> : can ? i + 1 : <Icon name="lock" color="#6b7180" />}
+                  <li key={l.id} ref={now ? here : undefined} className={done ? "done" : now ? "now" : can ? "" : "off"}>
+                    <button disabled={!can} aria-label={`${done ? "Repeat" : can ? "Start" : "Locked:"} ${l.title}`} onClick={() => onLesson(stage, l)}>
+                      <i>{done ? <Icon name="tick" /> : i + 1}</i>
+                      <span><strong>{l.title}</strong><small>{done ? "Done" : now ? "You're here" : `${minutesFor(l, p.know)} min`}</small></span>
+                      <Pic name={STOPS[l.id] ?? "book"} />
                     </button>
-                    {l.title}
                   </li>
                 );
               })}
-              <li style={{ "--x": `${SWING[lessonsAt(stage, p.know).length]}px` } as React.CSSProperties}>
-                <button className={`node ${open ? "fight" : ""} ${stage === p.current && !p.next ? "now" : ""}`} disabled={!open} aria-label={`${open ? "" : "Locked: "}${g.name} battle`} onClick={() => onBattle(stage)}>
-                  {open ? <FishPic fish={KIVO} /> : <Icon name="lock" color="#6b7180" />}
+              <li className={`fight ${fight}`}>
+                <button disabled={!open} aria-label={`${open ? "" : "Locked: "}${g.name} battle`} onClick={() => onBattle(stage)}>
+                  <i>{fight === "done" ? <Icon name="tick" /> : <Icon name="bolt" />}</i>
+                  <span><strong>{battleName(p, stage)}</strong><small>Five questions, {g.seconds} seconds each</small></span>
+                  <span className="kivo"><FishPic fish={KIVO} mood="smug" /></span>
                 </button>
-                {battleName(p, stage)}
               </li>
             </ol>
           </section>
@@ -105,12 +118,18 @@ export function Outline(p: OutlineProps & { course: Course }) {
 /** The course as a path, in a window of its own. */
 export function MapButton(p: Props & { course: Course }) {
   const [open, setOpen] = useState(false);
+  const all = p.course.stages.flatMap((s) => lessonsAt(s, p.progress.know));
+  const did = all.filter((l) => p.progress.lessons.includes(l.id)).length;
   return (
     <>
-      <button className="mapbtn" onClick={() => setOpen(true)}><Icon name="map" /><span>Map</span></button>
+      <button className="mapbtn" onClick={() => setOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="6" cy="18.500" r="2.700" /><circle cx="18" cy="5.500" r="2.700" /><path d="M9 18.500h6.500a3.250 3.250 0 0 0 0-6.500h-7a3.250 3.250 0 0 1 0-6.500H15" /></svg><span>Map</span></button>
       {open && (
-        <Pop label={`${p.course.name} map`} className="mapbox" onClose={() => setOpen(false)}>
-          <h2>{p.course.name}</h2>
+        <Pop label={`${p.course.name} map`} className={`mapbox lk-${p.course.id}`} onClose={() => setOpen(false)}>
+          <div className="mtop">
+            <h2>{p.course.name}</h2>
+            <p>{did} of {all.length} lessons done</p>
+            <span className="mbar" aria-hidden="true"><i style={{ width: `${(did / all.length) * 100}%` }} /></span>
+          </div>
           <CourseMap {...p} />
         </Pop>
       )}

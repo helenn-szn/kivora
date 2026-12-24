@@ -44,14 +44,16 @@ export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number
           <div className="facts"><span>${held} held for your courses</span></div>
         </div>
       </section>
-      <div className="home">
+      <div className="home wal2">
+        <div className="wcol">
         <section className="card pay">
           <div><strong>Test dollars</strong><span className="mute">They aren&apos;t real, and you can&apos;t cash them out</span></div>
           <button className="btn" onClick={onAdd}>Add $50</button>
         </section>
         <SuiWallet />
-        <div className="ohead"><h2>History</h2></div>
+        </div>
         <section className="card hist">
+          <h2>History</h2>
           {!save.log.length && <p className="mute">Nothing yet. Start a course or win a contest.</p>}
           <ul>
             {save.log.map((l, i) => <li key={i}><span>{l.what}<small>{when(l.day)}</small></span><b className={l.amount > 0 ? "in" : ""}>{l.amount > 0 ? "+" : "-"}${Math.abs(l.amount)}</b></li>)}

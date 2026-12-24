@@ -1,0 +1,19 @@
+/* The course map: every lesson on one line, in the course's own colour. */
+.mapbtn{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 18px;border-radius:999px;background:#fff;color:var(--ink);font-weight:640;font-size:16px;transition:background .15s,color .15s}.mapbtn svg{width:22px;color:var(--sea);transition:color .15s}.mapbtn:hover{background:var(--sea);color:#fff}.mapbtn:hover svg{color:#fff}
+
+.mapbox{--m:#1b46f5;--pale:#e8eeff;max-height:min(92dvh,900px)}
+.mapbox.lk-safe{--m:#d9264b;--pale:#ffe9ed}.mapbox.lk-walrus{--m:#6236f0;--pale:#efeaff}.mapbox.lk-seal{--m:#c25a06;--pale:#ffeeda}.mapbox.lk-money{--m:#0a7f77;--pale:#dff6f3}.mapbox.lk-nft{--m:#a96304;--pale:#fff1d4}.mapbox.lk-agents{--m:#0d8246;--pale:#def7e8}
+.mapbox>div{gap:0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));text-align:left}
+.mapbox .mtop h2{font-size:30px;margin:0 52px 6px 0}.mtop p{font-size:16px;color:var(--mute)}.mbar{display:block;height:8px;border-radius:8px;background:var(--pale);margin-top:14px;overflow:hidden}.mbar i{display:block;height:100%;border-radius:8px;background:var(--m)}
+.map{display:grid;gap:30px;margin-top:26px}.map header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.map h3{font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0}.map .stars svg{width:20px}
+
+.stops{list-style:none;margin:0;padding:0}.stops li{position:relative}
+.stops li+li::before{content:"";position:absolute;left:31px;top:-16px;height:32px;width:3px;border-radius:3px;background:#dbe2f3}.stops .done+li::before{background:var(--m)}
+.stops button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:8px 14px 8px 12px;border-radius:20px;text-align:left;transition:background .15s}.stops button:not(:disabled):hover{background:var(--pale)}.stops button:disabled{cursor:default}
+.stops i{position:relative;z-index:1;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:680;font-size:17px;background:var(--pale);color:var(--m)}.stops i svg{width:18px}.stops .done i{background:var(--m);color:#fff}
+.stops span:not(.kivo){flex:1;min-width:0;display:grid;gap:1px}.stops strong{font-size:17px;font-weight:620;letter-spacing:-.015em;line-height:1.2}.stops small{font-size:14px;color:var(--mute)}
+.stops .pc,.stops .kivo{flex:none;width:42px;height:42px}.stops .kivo svg{display:block;width:100%}
+.stops .off strong{color:#4b5472}.stops .off :is(.pc,.kivo){opacity:.45}
+.stops .now button{background:var(--m);color:#fff;min-height:78px}.stops .now button:hover{background:var(--m)!important;filter:brightness(1.08)}.stops .now i{background:#fff;color:var(--m)}.stops .now small{color:#ffffffe0}.stops .now .pc{background:#fff;border-radius:14px;padding:6px;width:52px;height:52px}
+.stops .now::before,.stops .now+li::before{display:none}
+@media(min-width:900px){.mapbox{width:520px}.mapbox:has(section+section){width:min(94vw,960px)}.map:has(section+section){grid-template-columns:1fr 1fr;gap:0 34px}.mapbox>div{padding:32px 34px 30px}}

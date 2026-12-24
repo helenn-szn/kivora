@@ -57,10 +57,6 @@ a.btn{color:#fff;text-decoration:none}a.btn.alt{color:var(--ink)}
 .phone{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#dff4e6;color:#12733a;flex:none}.phone svg{width:20px}.phone:active{transform:scale(.93)}
 .read{border-top:1px solid var(--line)}.read summary{font-weight:560}.read ul{list-style:none;margin:0;padding:0 0 6px}.read a{display:block;padding:10px 0;color:var(--deep);font-weight:500;min-height:46px}
 .fold{background:var(--card);border-radius:16px;padding:10px 18px;box-shadow:var(--up)}.fold summary{font-size:18px;justify-content:space-between}
-.map{margin:8px -8px 10px;border-radius:12px;overflow:hidden;background:var(--soft)}.zone{padding:24px 20px 30px}.zone h2{font-size:21px}.zone p{font-size:15px}.zone header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.zone+.zone{border-top:1px solid var(--line)}
-.path{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:16px}.path li{display:grid;justify-items:center;gap:10px;width:176px;margin:auto;text-align:center;font-weight:560;font-size:15px;line-height:1.25;transform:translateX(var(--x))}
-.node{width:70px;height:70px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-items:center;font-weight:640;font-size:26px}.node svg{width:30px}.node.now{box-shadow:0 0 0 6px #1f4bff2e}.node.done{background:#d9f3e1}.node.fight{background:var(--ink);width:84px;height:84px}.node.fight svg{width:74px}.node:disabled{background:#dfe2e9;cursor:not-allowed}
 @media(max-width:480px){.lvl{padding:12px 14px}.chips{font-size:13px;padding:5px 9px}.outline summary{gap:10px}}
 
 /* Smaller pages: player, results */
@@ -233,9 +229,6 @@ input[type=text]{display:block;width:100%;height:52px;margin-top:5px;border:1px 
 @media(min-width:960px){.ccard .strip{height:205px}.mini .art1{height:116px}.pict{min-height:262px;padding-right:470px}.pict>.art1{position:absolute;right:0;top:0;width:430px;height:100%;margin:0}.pict>.ico{position:static;background:#ffffff2b!important}}
 
 /* The course map */
-.mapbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:12px;background:var(--hi);color:var(--hiink);font-weight:560;font-size:15px}.mapbtn svg{width:18px}
-.mapbox{max-height:min(92dvh,900px)}.mapbox>div{gap:12px;text-align:left}.mapbox h2:first-of-type{font-size:25px;margin:8px 44px 4px 0}.mapbox .map{margin:0;display:grid}.mapbox .zone{background:linear-gradient(#eef3ff,#f7f8fb)}.mapbox .path .node{transition:transform .15s}.mapbox .path .node:not(:disabled):hover{transform:scale(1.06)}
-@media(min-width:900px){.mapbox:has(.zone+.zone){width:min(94vw,880px)}.mapbox .map:has(.zone+.zone){grid-template-columns:1fr 1fr}.mapbox .zone+.zone{border-top:0;border-left:1px solid var(--line)}}
 
 /* Badges, in colour */
 .sticker{height:auto}.sticker:not(.off){filter:drop-shadow(0 4px 9px color-mix(in srgb,var(--glow) 60%,#0000))}.sticker.off{opacity:.62;filter:grayscale(.55)}.stickers button:hover .sticker.off{opacity:.9}.stickers .sticker{width:96px;margin:-6px}

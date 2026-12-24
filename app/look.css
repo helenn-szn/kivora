@@ -47,7 +47,7 @@ h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you stron
 
 /* Surfaces that sit on a tinted card need to stand out from it */
 .panel,.sheet,.num,.how b,.namebox input,.wform input,input[type=text],.tabs [aria-pressed=true],.opts button>b,.faces .tool{background:var(--bg)}.card .meter,.card .opts button{--soft:var(--well)}
-.mapbtn,.opts button{border-radius:16px}.mapbtn{border-radius:999px!important}.sheet{border-radius:28px 28px 0 0}.panel{border-radius:32px 32px 0 0}
+.opts button{border-radius:16px}.sheet{border-radius:28px 28px 0 0}.panel{border-radius:32px 32px 0 0}
 .pk4{display:none!important}.pk2,.pk3{padding:0!important;color:#fff!important}.pk2 .art1,.pk3 .art1{height:150px!important;margin:0!important}.pk2 .art1::after,.pk3 .art1::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#02083aeb)}.pk3 .art1::after{background:linear-gradient(#0000 45%,#2a1702f0)}.pk2>:is(strong,small),.pk3>:is(strong,small){position:absolute;left:14px;bottom:28px;padding:0!important}.pk2>small,.pk3>small{bottom:10px;color:#ffffffd0!important}
 
 .lk-walrus::before{background:linear-gradient(180deg,#0000 36%,color-mix(in srgb,var(--g) 88%,#0000) 56%,var(--g) 66%)!important}
@@ -90,7 +90,7 @@ body{background:#e2e9ff}body::before{content:"";position:fixed;inset:0;z-index:-
 .side-nav nav{gap:6px}.side-nav nav button{color:#d3dcff;min-height:52px;font-size:16px;font-weight:580}.side-nav nav button:hover,.whoami:hover{background:#ffffff1a}.side-nav [aria-current]{background:#ffffff2e!important;color:#fff!important;box-shadow:inset 0 1px #ffffff2e}.whoami{border-radius:999px}.whoami small{color:#c3ceff}
 .frame{padding-left:260px}.home{padding-bottom:64px}.cpage{padding-top:14px}.under .tiles{padding:14px 6px}
 }
-.num,.how b{background:var(--hi);color:var(--hiink)}.num.on{background:var(--sea);color:#fff}.num.ok{background:#d9f3e1}.mapbtn{background:#fff!important}
+.num,.how b{background:var(--hi);color:var(--hiink)}.num.on{background:var(--sea);color:#fff}.num.ok{background:#d9f3e1}
 @media(max-width:560px){.setting button{padding:14px 0}.setting .i3{width:36px;height:36px}}
 .asking{background:repeating-linear-gradient(90deg,#fff0 0,#ffffff42 25%),linear-gradient(180deg,#b9cdff,#e2e9ff 60%)}
 
@@ -165,7 +165,6 @@ blockquote{margin:0;width:100%;background:var(--hi);color:var(--hiink);border-ra
 .cshare{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cshare>div{flex:1 1 150px;display:grid}.cshare strong{font-size:30px;font-weight:700;letter-spacing:.06em;line-height:1.1}.cgo .center{display:grid;gap:12px;justify-items:center;text-align:center}.cgo .center p{margin:0;max-width:52ch}.cgo .center .btn{min-width:min(100%,280px)}
 @media(max-width:639px){.hform{gap:11px;padding:16px 14px}.hgrid{gap:11px 12px}.hpick button{padding:0 11px;font-size:14.5px;min-height:42px}.hpick>div{gap:6px}.hpick legend{margin-bottom:4px;font-size:15px}.hname input{height:46px}.cshare{padding:14px}.cshare .btn{flex:1;white-space:nowrap;padding:8px 12px}.cshare>div{flex-basis:100%;grid-template-columns:1fr auto;align-items:center}.chead2 .cin{gap:12px}.chead2 .facts{margin-top:8px}.cgo{gap:12px}}
 .cgo .stage .chead .mute{color:#ffffffd0}.cgo .stage p{color:#ffffffe0;margin:6px 0 4px}
-@media(max-width:639px){.hgrid{grid-template-columns:1fr;gap:9px}.hgrid .hpick{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center}.hgrid .hpick legend{float:left;margin:0;width:78px;padding-top:9px}.hgrid .hpick{display:block}.hgrid .hpick>div{margin-left:84px}.hform .small{font-size:13px!important;line-height:1.35}.cpage:has(.hform) .chead2 p{display:none}.cpage:has(.hform) .chead2{padding-bottom:14px!important}.cpage:has(.hform) .home{padding-top:10px}.hpick button{min-height:40px}}
 /* Home opens with the next lesson and Basecamp together, so both show without scrolling */
 .tops{display:grid;gap:12px;min-width:0}.tops .campline{margin:0}
 @media(max-width:999px){.withcamp .hero.lit{min-height:410px}.withcamp .campline{min-height:146px;align-items:stretch}.withcamp .cwords{width:100%;padding:16px;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:center;gap:2px 12px}.withcamp .cwords strong{font-size:23px}.withcamp .cwords>span{grid-column:1;font-size:14px;line-height:1.3}.withcamp .cwords b{grid-column:2;grid-row:1/3;margin:0;padding:11px 18px}}

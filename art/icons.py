@@ -31,7 +31,23 @@ def bell():
 def mic():
     k=g_('#19b866'); d=mat('#e9fff3',.2,coat=.8)
     return [cyl(0,0,.55,.72,1.1,k,.0),sph(0,0,1.1,.72,k),sph(0,0,0.0,.72,k),tube([(1.12,0,.35)]+[(1.12*math.cos(R(a)),0,.0+1.12*math.sin(R(a))) for a in range(-10,-180,-17)]+[(-1.12,0,.35)],.16,d),cyl(0,0,-1.35,.16,.6,d,.02),box(0,0,-1.65,1.4,.8,.24,d,.11)]+[box(0,-.68,z,.7,.14,.09,d,.04) for z in(.35,.62,.89)]
-SET=dict(home=(home,(8,-26)),cap=(cap,(20,-14)),bolt=(bolt,(6,-28)),bars=(bars,(10,-30)),wallet=(wallet,(9,-24)),flame=(flame,(4,-18)),lock=(lock,(8,-26)),bell=(bell,(8,-16)),mic=(mic,(8,-22)))
+# The big ones on the contest flyers, in public/flyers: python art/icons.py cup,pile,bolt OUT 1000 96
+def cup():
+    g=mat('#ffbe28',.16,.5,coat=1); b=g_('#2f62ff'); o=[]
+    o+=[cyl(0,0,.75,.55,1.5,g,.16,v=128,r2=1.12),tor(0,0,1.5,1.08,.1,g),cyl(0,0,-.2,.19,.6,g,.03,v=64),sph(0,0,-.02,.3,g),cyl(0,0,-.58,.74,.26,g,.09,v=96),box(0,0,-1.1,1.95,1.95,.8,b,.16)]
+    for q in(-1,1): o.append(tube([(q*(.92+.62*math.sin(R(a))),0,.78+.5*math.cos(R(a))) for a in range(0,181,15)],.13,g))
+    st=[((.42 if i%2==0 else .19)*math.sin(R(36*i)),(.42 if i%2==0 else .19)*math.cos(R(36*i))+.86) for i in range(10)]
+    o+=[flat(st,.16,W(),-.98,.03),box(0,-1.0,-1.1,1.1,.08,.34,G(),.04)]
+    return o
+def pile():
+    g=mat('#ffbe28',.18,.45,coat=1); e=mat('#ff9d14',.22,.4,coat=1); o=[]
+    for x,y,n,w in((-1.25,.15,4,0),(0,.35,8,1),(1.25,.05,6,2)):
+        for i in range(n):
+            a=.05*math.sin(i*2.1+w); o+=[cyl(x+a,y+a,-1.6+i*.31,.66,.27,g if (i+w)%2 else e,.06,v=96)]
+    o+=[cyl(-.95,-1.0,-1.12,.62,.2,g,.06,(90,0,-18),96),cyl(-.97,-1.12,-1.12,.42,.06,e,.02,(90,0,-18),96)]
+    o+=[cyl(.75,-1.1,-1.62,.6,.2,g,.06,(0,0,0),96)]
+    return o
+SET=dict(cup=(cup,(8,-16)),pile=(pile,(14,-10)),home=(home,(8,-26)),cap=(cap,(20,-14)),bolt=(bolt,(6,-28)),bars=(bars,(10,-30)),wallet=(wallet,(9,-24)),flame=(flame,(4,-18)),lock=(lock,(8,-26)),bell=(bell,(8,-16)),mic=(mic,(8,-22)))
 if __name__=='__main__':
     which,out,px,n=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
     for k in SET if which=='all' else which.split(','):

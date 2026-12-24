@@ -5,6 +5,8 @@ import "./globals.css";
 import "./look.css";
 import "./landing.css";
 import "./lessons.css";
+import "./map.css";
+import "./host.css";
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
