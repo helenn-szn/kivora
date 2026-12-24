@@ -143,8 +143,9 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
   );
   return (
     <div className="cpage">
-      <form className={`cx look-${design.image ? "own" : shown}`} onSubmit={(e) => { e.preventDefault(); create(); }}>
+      <form className="cx" onSubmit={(e) => { e.preventDefault(); create(); }}>
         <div className="cxart">
+          <h2>Flyer</h2>
           <Flyer design={design} facts={facts} wide={860} />
           <div className="hlooks" role="group" aria-label="Flyer design">
             {(Object.entries(LOOKS) as [Look, string][]).map(([k, text]) => (
@@ -152,11 +153,11 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
             ))}
             <button type="button" className="mine" aria-pressed={!!design.image} aria-label={image && !own ? "Use your own flyer" : "Upload your own flyer"} onClick={() => (image && !own ? setOwn(true) : pick.current?.click())}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {image ? <img src={image} alt="" /> : <b>+</b>}
+              {image ? <img src={image} alt="" /> : <b>+</b>}<span>{image ? (own ? "Change" : "Yours") : "Upload yours"}</span>
             </button>
           </div>
           {inputs}
-          <p className={badPicture ? "err" : "cxhint"} role={badPicture ? "alert" : undefined}>{badPicture || (design.image ? "Anyone with the link will see your picture." : "Pick a design, or tap + to use your own.")}</p>
+          <p className={badPicture ? "err" : "cxhint"} role={badPicture ? "alert" : undefined}>{badPicture || (design.image ? "Anyone with the link will see your picture." : "It fills itself in. The join code appears when you create the contest.")}</p>
         </div>
         <div className="cxside">
           <header><button type="button" className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button><h1>Host a contest</h1></header>
@@ -170,10 +171,10 @@ export function HostForm({ save, onDone, onBack }: { save: Save; onDone: (c: Con
             <Pick name="Open for" options={LASTS} value={p.lasts} onPick={(lasts) => set({ lasts })} />
             <Pick name="Prize" options={POTS.map((n) => [n, n ? `$${n}` : "None"])} value={p.pot} onPick={(pot) => set({ pot })} />
           </div>
-          <div className="cxgo">
-            {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{p.pot ? `Top three get ${splitOf(p.pot).map((n) => `$${n}`).join(", ")} from your test wallet.` : "Free to enter. Kivo asks the questions and keeps score."}</p>}
-            <button className="btn" disabled={busy || short}>{busy ? "Creating it…" : "Create contest"}</button>
-          </div>
+        </div>
+        <div className="cxgo">
+          {(problem || short) ? <p className="err" role="alert">{problem || `You have $${save.wallet} in your wallet.`}</p> : <p>{p.pot ? `Top three get ${splitOf(p.pot).map((n) => `$${n}`).join(", ")} from your test wallet.` : "Free to enter. Kivo asks the questions and keeps score."}</p>}
+          <button className="btn" disabled={busy || short}>{busy ? "Creating it…" : "Create contest"}</button>
         </div>
       </form>
     </div>
@@ -239,13 +240,12 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
   const facts = factsOf(b, now);
   const design: Design = flyer ?? { look: defaultLook(facts.pot) };
   const news = b.mine?.done || (b.mine && over) ? `${over ? "You finished" : "You're"} ${nth(b.mine.place)}. ${prize ? (over ? `$${prize} is in your wallet.` : `Stay there and $${prize} is yours.`) : ""}` : "";
-  const { image, look } = design;
   return (
     <div className="cpage">
-      <div className={`cx look-${image ? "own" : look}`}>
+      <div className="cx">
         <div className="cxart">
           <Flyer design={design} facts={facts} />
-          <button className="btn cxsave" onClick={() => shareFlyer(design, facts).catch(() => setProblem("The flyer didn't save. Try again."))}>Save the flyer</button>
+          <button className="btn alt cxsave" onClick={() => shareFlyer(design, facts).catch(() => setProblem("The flyer didn't save. Try again."))}>Save the flyer</button>
           {host && flyer && !flyer.kept && <p className="cxhint">Your flyer couldn&apos;t be stored, so other people see our design. You can still save it and post it yourself.</p>}
         </div>
         <div className="cxside">
