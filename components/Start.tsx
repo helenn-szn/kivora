@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CAN_EMAIL, LINK_SAID, forgotPassword, logIn, newPassword, namesTaken, signUp } from "@/lib/account.ts";
 import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
 import { PRICE, STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
+import { certLevel } from "@/lib/certlook.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
 import { FACES, randomFish, type Fish, type Mood } from "@/lib/fish.ts";
@@ -328,7 +329,7 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
       </section>
       <div className={c.free ? "home wide" : "home course"}>
         <div className="col">
-          {finished(save, c) && <Claim course={c.name} mine={save.certificates[c.id]} onClaim={onClaim} />}
+          {finished(save, c) && <Claim course={c.name} player={save.name.trim() || "You"} level={certLevel(save)} mine={save.certificates[c.id]} onClaim={onClaim} />}
           {c.free ? <Events course={c} save={save} outline={outline} /> : <Outline {...outline} course={c} />}
           {save.held[c.id] && <HeldLink held={save.held[c.id]} />}
           {ownerNote(c.id) && <p className="mute small">{ownerNote(c.id)}</p>}

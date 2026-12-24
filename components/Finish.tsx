@@ -2,7 +2,9 @@
 import dynamic from "next/dynamic";
 import { STAKE, dealFor, stakeIn, type Course } from "@/lib/courses.ts";
 import type { Save } from "@/lib/save.ts";
+import { certLevel } from "@/lib/certlook.ts";
 import { Icon, Teacher } from "./bits.tsx";
+import { CertCard } from "./CertCard.tsx";
 
 // Wallets only exist in the browser, so this part loads there.
 const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your certificate…</p></section> });
@@ -44,8 +46,7 @@ export function Finish({ course, save, line, guest, onClaim, onJoin, onHome }: P
       )}
       {guest ? (
         <section className="card claim">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/cert/medal.png" alt="" width={480} height={480} />
+          <CertCard c={{ course: course.name, player: save.name.trim() || "Your name", level: certLevel(save), finished: Date.now() }} />
           <div>
             <h2>Your certificate is waiting</h2>
             <p>Make a free account so we know who earned it. Then it goes to your Sui wallet, and we pay the fee.</p>
@@ -53,7 +54,7 @@ export function Finish({ course, save, line, guest, onClaim, onJoin, onHome }: P
           </div>
         </section>
       ) : (
-        <Claim course={course.name} mine={save.certificates[course.id]} onClaim={onClaim} />
+        <Claim course={course.name} player={save.name.trim() || "You"} level={certLevel(save)} mine={save.certificates[course.id]} onClaim={onClaim} />
       )}
       <button className="btn plain" onClick={onHome}><Icon name="home" />{guest ? "Back to the start" : "Back home"}</button>
     </section>

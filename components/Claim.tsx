@@ -3,10 +3,15 @@ import { DAppKitProvider, useCurrentAccount, useDAppKit } from "@mysten/dapp-kit
 import { useState } from "react";
 import { onSui } from "@/lib/certificate.ts";
 import { kit, shortAddress } from "@/lib/sui.ts";
+import { CertActs } from "./CertActs.tsx";
+import { CertCard } from "./CertCard.tsx";
 import { ConnectWallet } from "./Connect.tsx";
 
 type Props = {
   course: string;
+  /** What goes on it. */
+  player: string;
+  level: string;
   /** Its ID, once they have it. */
   mine?: string;
   /** Asks for it. Gives back what to say when it didn't work, or "". */
@@ -16,9 +21,12 @@ type Props = {
 /** Getting the certificate for a finished course: connect a wallet, and tap once. */
 export default function Claim(p: Props) {
   return (
-    <section className="card claim">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/cert/medal.png" alt="" width={480} height={480} />
+    <section className={p.mine ? "card claim have" : "card claim"}>
+      {p.mine
+        // The real one, drawn from what's on Sui.
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <a className="cpic" href={`/c/${p.mine}`} target="_blank"><img src={`/c/${p.mine}/opengraph-image`} alt={`${p.player}'s certificate for ${p.course}`} width={1200} height={630} /></a>
+        : <CertCard c={{ course: p.course, player: p.player, level: p.level, finished: Date.now() }} />}
       <div>
         {p.mine ? <Got {...p} id={p.mine} /> : <DAppKitProvider dAppKit={kit}><Get {...p} /></DAppKitProvider>}
       </div>
@@ -26,21 +34,14 @@ export default function Claim(p: Props) {
   );
 }
 
-function Got({ course, id }: Props & { id: string }) {
-  const link = `${location.origin}/c/${id}`;
-  const text = `I finished ${course} on Kivora, and a grumpy yeti had to put it in writing. My certificate is on Sui:`;
-  return (
-    <>
-      <h2>Your certificate is on Sui</h2>
-      <p>It&apos;s in your wallet for good. Nobody can sell it, take it or copy it.</p>
-      <div className="acts">
-        <a className="btn" href={link} target="_blank">See it</a>
-        <a className="btn alt" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`} target="_blank" rel="noreferrer">Post on X</a>
-      </div>
-      <a className="mute" href={onSui(id)} target="_blank" rel="noreferrer">Check it on Sui yourself</a>
-    </>
-  );
-}
+const Got = ({ course, id }: Props & { id: string }) => (
+  <>
+    <h2>It&apos;s yours, and it&apos;s on Sui</h2>
+    <p>It&apos;s soulbound: locked to your wallet for good. Nobody can sell it, send it or copy it.</p>
+    <CertActs id={id} course={course} mine={id} />
+    <a className="mute" href={onSui(id)} target="_blank" rel="noreferrer">Check it on Sui yourself</a>
+  </>
+);
 
 function Get({ course, onClaim }: Props) {
   const { disconnectWallet } = useDAppKit();
@@ -56,7 +57,7 @@ function Get({ course, onClaim }: Props) {
   return (
     <>
       <h2>Get your certificate</h2>
-      <p>You finished {course}. We&apos;ll put the proof in your Sui wallet. It&apos;s free, and we pay the fee.</p>
+      <p>You finished {course}. We&apos;ll lock this to your Sui wallet, and we pay the fee.</p>
       {account ? (
         <button className="btn" disabled={busy} onClick={claim}>{busy ? "Putting it on Sui…" : `Send it to ${shortAddress(account.address)}`}</button>
       ) : (
