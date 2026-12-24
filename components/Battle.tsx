@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { HEARTS, oneOf, score, shuffle, type Answer, type Card } from "@/lib/game.ts";
+import { AVALANCHE, RELIEF, TEMPER, WARNING } from "@/lib/attitude.ts";
 import type { Mood } from "@/lib/fish.ts";
 import { questionAt } from "@/lib/questions.ts";
 import { RIGHT, TOO_SLOW } from "@/lib/roasts.ts";
 import { Avatar, Icon, type Player, Teacher } from "./bits.tsx";
+import { Avalanche } from "./Avalanche.tsx";
 import { Quit } from "./Pop.tsx";
 
 const RING = 213.6;
@@ -98,6 +100,7 @@ export function Battle(p: Props) {
   const [say, setSay] = useState<{ text: string; mood: Mood }>({ text: p.hello, mood: "flat" });
   const [cut, setCut] = useState<number[]>([]);
   const [used, setUsed] = useState({ cut: false, time: false });
+  const [snow, setSnow] = useState("");
   const deadline = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const next = useRef<HTMLButtonElement>(null);
@@ -115,11 +118,14 @@ export function Battle(p: Props) {
     const all = [...answers, { picked, left: seconds }];
     setAnswers(all);
     setLeft(seconds);
+    // Wrong answers in a row, up to this one.
+    const before = answers.length - 1 - answers.findLastIndex((a) => a.picked === 0);
     if (picked === 0) {
-      setSay({ text: oneOf(RIGHT[p.level]), mood: "smug" });
+      setSay({ text: oneOf((before ? RELIEF : RIGHT)[p.level]), mood: before ? "roll" : "smug" });
       p.play(440, 554, 659 + score(all).combo * 60);
     } else {
-      setSay({ text: picked < 0 ? oneOf(TOO_SLOW[p.level]) : q.roasts[p.level], mood: "shout" });
+      setSay({ text: picked < 0 ? oneOf(TOO_SLOW[p.level]) : before === 1 ? oneOf(WARNING[p.level]) : q.roasts[p.level], mood: "shout" });
+      if (before + 1 === TEMPER) setSnow(oneOf(AVALANCHE[p.level]));
       p.play(220, 155);
     }
   }
@@ -153,6 +159,7 @@ export function Battle(p: Props) {
 
   return (
     <section className="arena">
+      {snow && <Avalanche line={snow} sound={false} onDone={() => setSnow("")} />}
       <ArenaTop marks={p.cards.map((_, i) => (answers[i] ? answers[i].picked === 0 : undefined))} now={index} points={s.points} leaving="This battle won't count, and the clock is still running." onLeave={p.onLeave} />
       <Versus player={p.player} name={p.playerName} under={p.underName} hearts={p.hearts ? s.hearts : undefined} left={left} seconds={p.seconds} size={n} right={s.right} say={say} was={answer && answer.picked === 0} turn={index} />
       <div className="card">

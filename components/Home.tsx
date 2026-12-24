@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { greeting } from "@/lib/attitude.ts";
 import { COURSES, PRICE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
 import type { Contests } from "@/lib/contest.ts";
 import { KNOW } from "@/lib/course.ts";
@@ -130,10 +132,11 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
   const free = c && freeLesson(c, save.know);
   const tried = free && save.lessons.includes(free.id);
   const call = save.mode === "call";
+  const [now] = useState(() => new Date());
   const camp = COURSES.find((x) => x.id === "camp")!;
   const says = brokenLink
     ? "That battle link is broken. Or somebody tried to cheat. I respect it."
-    : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : isYeti(save.nft) ? "A Yeti in my class. Sit at the front." : save.xp ? "Oh. You again. Good. Sit." : "First lesson's on me. Don't make it weird.";
+    : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : isYeti(save.nft) ? "A Yeti in my class. Sit at the front." : greeting(save, now);
   const other = <button className="btn ghosty" aria-label={call ? "Read it instead" : "Join a live class instead"} onClick={() => c && onGo(c, !call)}><Icon name={call ? "book" : "mic"} />{call ? "Read" : "Live class"}</button>;
   const courses = [...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp);
   return (
@@ -168,7 +171,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
       </div>
       <div className="under">
         <section className="note">
-          <span className="kivo"><Teacher mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
+          <span className="kivo"><Teacher mood="smug" /></span>
           <p>{says}</p>
           <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Lofi</button>
         </section>

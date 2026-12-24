@@ -79,8 +79,8 @@ export function sayOne(text: string, tone: Tone, voiceName: string, silent: bool
   const u = new SpeechSynthesisUtterance(speakable(text));
   u.voice = voices.find((v) => v.name === voiceName) ?? voices.find((v) => /daniel|david|arthur|male|george|guy|ryan/i.test(v.name) && !/female/i.test(v.name)) ?? voices[0];
   u.lang = u.voice.lang;
-  // Shouting: louder, faster and higher.
-  [u.rate, u.pitch, u.volume] = tone === "yell" ? [1.22, 1.55, 1] : [1.02, 0.75, 0.72];
+  // He's a very big yeti, so he's deep. Shouting is louder and faster, but never squeaky.
+  [u.rate, u.pitch, u.volume] = tone === "yell" ? [1.2, 0.95, 1] : [0.98, 0.5, 0.75];
   u.onend = u.onerror = () => (clearTimeout(timer), finish());
   // Some browsers forget to say they've finished.
   timer = setTimeout(finish, reading * 2.5 + 3000);

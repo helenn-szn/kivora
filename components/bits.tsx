@@ -1,6 +1,8 @@
-import { useId, type PointerEvent } from "react";
+"use client";
+import { useId, useSyncExternalStore, type PointerEvent } from "react";
+import { preload } from "react-dom";
 import { Photo } from "./Face.tsx";
-import { drawFish, EYES, LOGO, SEA, type Fish, type Mood } from "@/lib/fish.ts";
+import { drawFish, EYES, LIDS, LOGO, SEA, type Fish, type Mood } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
 
@@ -9,23 +11,54 @@ export const FishPic = ({ fish }: { fish: Fish }) => (
   <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawFish(fish) }} />
 );
 
+type Face = "calm" | "loud";
+const picture = (face: Face) => `/teacher/${face}-open.webp`;
+// Both faces are fetched once and kept, so switching between them never waits for the network.
+const kept: Partial<Record<Face, HTMLImageElement>> = {};
+const from: Record<Face, string> = { calm: picture("calm"), loud: picture("loud") };
+const here = new Set<Face>();
+const waiting = new Set<() => void>();
+function fetchFaces() {
+  for (const face of ["calm", "loud"] as const) {
+    if (kept[face]) continue;
+    const img = (kept[face] = new Image());
+    let tries = 0;
+    img.onload = () => (here.add(face), waiting.forEach((f) => f()));
+    // A dropped connection shouldn't leave him without a face.
+    img.onerror = () => ++tries < 5 && setTimeout(() => (img.src = from[face] = `${picture(face)}?${tries}`), 800 * tries);
+    img.src = picture(face);
+  }
+}
+const hearFaces = (f: () => void) => {
+  waiting.add(f);
+  fetchFaces();
+  return () => void waiting.delete(f);
+};
+
 /** Lofi the Yeti, who teaches. The two faces are cut from pictures his own team made. Don't redraw or recolour them. */
 export function Teacher({ mood }: { mood?: Mood }) {
   const id = useId();
-  const face = mood === "shout" ? "loud" : "calm";
-  const [at, size] = mood === "shout" ? [-4, 208] : [8, 184];
+  const wanted: Face = mood === "shout" ? "loud" : "calm";
+  const [calm, loud] = [useSyncExternalStore(hearFaces, () => here.has("calm"), () => false), useSyncExternalStore(hearFaces, () => here.has("loud"), () => false)];
+  // His eyes are drawn on top of the picture, so they wait for it. Until the shouting face arrives he keeps the calm one.
+  const face: Face = wanted === "loud" && loud ? "loud" : "calm";
+  const ready = face === "loud" ? loud : calm;
+  preload(picture("calm"), { as: "image" });
+  preload(picture("loud"), { as: "image" });
+  const [at, size] = wanted === "loud" ? [-4, 208] : [8, 184];
   return (
     <span style={{ display: "block" }}>
       <svg viewBox="0 0 200 200" role="img" aria-label="Lofi the Yeti">
         <svg x={at} y={at} width={size} height={size} viewBox="0 0 1000 1000">
-          <image href={`/teacher/${face}-open.webp`} width="1000" height="1000" />
-          {EYES[face].map((e, i) => (
+          <image href={from[face]} width="1000" height="1000" {...{ decoding: "sync" }} />
+          {ready && EYES[face].map((e, i) => (
             <g key={i} clipPath={`url(#${id}${i})`}>
               <clipPath id={`${id}${i}`}><path d={e.open} /></clipPath>
-              <g className={mood === "shut" ? "pupil away" : "pupil"}>
+              <g className={mood === "shut" ? "pupil away" : mood === "smug" ? "pupil side" : mood === "roll" ? "pupil up" : "pupil"}>
                 <circle cx={e.pupil[0]} cy={e.pupil[1]} r={e.pupil[2]} fill="#040509" />
                 <circle cx={e.shine[0]} cy={e.shine[1]} r={e.shine[2]} fill="#fff" />
               </g>
+              {mood === "smug" && <path d={LIDS[i]} fill="#649ad3" stroke="#040509" strokeWidth="11" />}
             </g>
           ))}
         </svg>

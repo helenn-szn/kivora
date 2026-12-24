@@ -5,10 +5,12 @@ import { pagesFor, quizFor, type Exercise, type Know, type Lesson } from "@/lib/
 import type { Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
 import type { Job, Turn } from "@/lib/kivo.ts";
+import { AVALANCHE, RELIEF, TEMPER, WARNING } from "@/lib/attitude.ts";
 import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
 import { canListen, englishVoices, isQuestion, listen, matchAnswer, sayOne, sentences, type Tone } from "@/lib/voice.ts";
+import { Avalanche } from "./Avalanche.tsx";
 import { Avatar, Icon, Teacher } from "./bits.tsx";
 import { IdeaView } from "./LessonView.tsx";
 import { Quit } from "./Pop.tsx";
@@ -65,6 +67,9 @@ export function LiveClass(props: Props) {
   const p = useRef(props);
   p.current = props;
   // Picked once, when the class starts.
+  /** Wrong answers in a row. The third brings the snow down. */
+  const heat = useRef(0);
+  const [snow, setSnow] = useState("");
   const [picked] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], save.missed.filter((m) => m.l === lesson.id).map((m) => m.q), shuffle, spoken));
   const quiz = useMemo(() => picked.map((i) => lesson.quiz[i]).filter(spoken), [lesson, picked]);
   const pages = useMemo(() => pagesFor(lesson, know), [lesson, know]);
@@ -212,7 +217,9 @@ export function LiveClass(props: Props) {
     if (right) {
       if (s.at < quiz.length && p.current.save.missed.some((m) => m.l === lesson.id && m.q === lesson.quiz.indexOf(q))) p.current.onFixed(lesson.quiz.indexOf(q));
       p.current.play(440, 554, 659);
-      return say([...talk(oneOf(RIGHT[level])), ...talk(q.why)], async () => {
+      const calmer = heat.current ? RELIEF : RIGHT;
+      heat.current = 0;
+      return say([...talk(oneOf(calmer[level])), ...talk(q.why)], async () => {
         const me = run.current;
         await wait(600);
         if (run.current === me) nextQuestion();
@@ -224,7 +231,13 @@ export function LiveClass(props: Props) {
     buzz();
     // He yells first, which gives his AI time to look at the answer they picked.
     const about = s.notes === "off" || s.notes === "enough" ? null : ask("wrong", o);
-    say(talk(oneOf(YELL[level]), "yell"), async () => {
+    const hot = ++heat.current;
+    const line = oneOf((hot === TEMPER ? AVALANCHE : hot === 2 ? WARNING : YELL)[level]);
+    if (hot === TEMPER) {
+      heat.current = 0;
+      setSnow(line);
+    }
+    say(talk(line, "yell"), async () => {
       const me = run.current;
       const r = about && (await soon(about, 6000));
       if (run.current !== me) return;
@@ -341,7 +354,7 @@ export function LiveClass(props: Props) {
   const idea = at < 0 ? pages[Math.max(0, page)] : null;
   const ex = now();
   const yelling = phase === "talking" && caption.tone === "yell";
-  const mood: Mood = yelling ? "shout" : reply && !reply.right ? "shout" : reply || phase === "yours" ? "smug" : "flat";
+  const mood: Mood = yelling ? "shout" : reply && !reply.right ? "shout" : phase === "thinking" ? "roll" : reply || phase === "yours" ? "smug" : "flat";
   const status = phase === "bell" ? "Starting" : s.paused ? "Paused" : s.ear === "on" ? "Listening to you" : phase === "thinking" ? "Thinking" : phase === "yours" ? "Waiting for you" : yelling ? "Yelling" : "Talking";
   const total = pages.length + quiz.length;
   const done = at < 0 ? Math.max(0, page) : pages.length + Math.min(at, quiz.length);
@@ -351,6 +364,7 @@ export function LiveClass(props: Props) {
   const chips = phase === "thinking" || phase === "bell" ? [] : ex ? (reply ? [] : ["Give me a hint"]) : s.notes ? [] : phase === "yours" && !midway ? ["I don't know"] : ["Say it more simply", "Give me an example"];
   return (
     <section className={`klass ${yelling ? "rage" : ""}`} aria-label="Live class with Lofi">
+      {snow && <Avalanche line={snow} sound={!s.silent} onDone={() => setSnow("")} />}
       <header className="kbar">
         <button className="ico" aria-label="Leave the class" onClick={() => setLeaving(true)}><Icon name="close" /></button>
         <div className="ktitle"><strong>{lesson.title}</strong><div className="ksteps" role="img" aria-label={`Part ${Math.min(done + 1, total)} of ${total}`}>{Array.from({ length: total }, (_, i) => <i key={i} className={i < done ? "on" : i === done ? "now" : ""} />)}</div></div>

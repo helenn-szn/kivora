@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { nextUp, pagesFor, quizFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
+import { AVALANCHE, IDLE, QUIZ, RELIEF, TEMPER, WARNING } from "@/lib/attitude.ts";
 import type { Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
 import { AGAIN, EASIER, HARDER, RIGHT, WRONG } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { Ask } from "./Ask.tsx";
+import { Avalanche } from "./Avalanche.tsx";
 import { Icon, Teacher } from "./bits.tsx";
 import { Code, ExerciseView } from "./Exercises.tsx";
 import { isCity, Picture } from "./Picture.tsx";
@@ -45,6 +47,12 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
   const [cleared, setCleared] = useState(0);
   const [reply, setReply] = useState<{ right: boolean; line: string } | null>(null);
   const [slip, setSlip] = useState("");
+  /** Wrong answers in a row. He gets closer and louder, and the third brings the snow down. */
+  const [heat, setHeat] = useState(0);
+  const [snow, setSnow] = useState("");
+  /** How long they've been staring at this question: not long, a while, or far too long. */
+  const [idle, setIdle] = useState(0);
+  const [hello] = useState(() => oneOf(QUIZ[level]));
   const [leaving, setLeaving] = useState(false);
   const [asking, setAsking] = useState(false);
   const top = useRef<HTMLHeadingElement>(null);
@@ -65,6 +73,13 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
     next.current?.focus({ preventScroll: true });
     next.current?.scrollIntoView({ block: "nearest" });
   }, [reply]);
+
+  useEffect(() => {
+    setIdle(0);
+    if (!ex || reply || asking) return;
+    const [a, b] = [setTimeout(() => setIdle(1), 18000), setTimeout(() => setIdle(2), 42000)];
+    return () => (clearTimeout(a), clearTimeout(b));
+  }, [step, reply, slip, asking]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function forward() {
     if (last) return onDone(mistakes === 0);
@@ -87,21 +102,26 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
     if (right) {
       setCleared(cleared + 1);
       setStreak(slip ? 1 : streak + 1);
+      setHeat(0);
       if (at <= quiz.length && old.includes(queue[at - 1]) && !slip) onFixed(queue[at - 1]);
       play(440, 554, 659);
     } else {
       setMistakes(mistakes + 1);
       setStreak(0);
+      const hot = heat + 1;
+      setHeat(hot % TEMPER);
+      if (hot === TEMPER) setSnow(oneOf(AVALANCHE[level]));
       onMiss(queue[at - 1]);
       setQueue([...queue, queue[at - 1]]);
       play(220, 155);
     }
-    setReply({ right, line: !right && at <= quiz.length && old.includes(queue[at - 1]) ? AGAIN[level] : oneOf((right ? RIGHT : WRONG)[level]) });
+    setReply({ right, line: !right && at <= quiz.length && old.includes(queue[at - 1]) ? AGAIN[level] : oneOf((right ? (heat ? RELIEF : RIGHT) : heat === 1 ? WARNING : WRONG)[level]) });
   }
 
   const mood: Mood = reply ? (reply.right ? "smug" : "shout") : slip ? "shout" : "flat";
   return (
     <section className="lesson">
+      {snow && <Avalanche line={snow} sound={save.sound} onDone={() => setSnow("")} />}
       {asking && <Ask save={save} here={{ l: lesson.id, p: step, q: ex && !reply ? queue[at - 1] : undefined }} onLeave={() => setAsking(false)} />}
       <div className="ltop">
         <button className="ico" aria-label="Leave the lesson" onClick={() => (step ? setLeaving(true) : onLeave())}>
@@ -133,7 +153,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
           <div className="quiztime">
             <div className="rfish"><Teacher mood="smug" /></div>
             <h1 ref={top} tabIndex={-1}>Quiz time</h1>
-            <p>{quiz.length} questions, no clock. Let&apos;s see if any of that stayed in.</p>
+            <p>{quiz.length} questions. {hello}</p>
             <button className="btn" onClick={forward}>Start the quiz</button>
             <a className="mute" href={lesson.source} target="_blank" rel="noreferrer">Read more in the official guide</a>
           </div>
@@ -157,9 +177,12 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
           </>
         )}
       </div>
+      {ex && !reply && !slip && idle > 0 && (
+        <div className="reply idle" key={`idle${idle}`}><div className="puff"><Teacher mood={idle > 1 ? "smug" : "roll"} /></div><strong aria-live="polite">{IDLE[level][idle - 1]}</strong></div>
+      )}
       {(reply || slip) && ex && (
         <div className={`reply ${reply ? (reply.right ? "good" : "bad") : "bad"}`}>
-          <div className={mood === "shout" ? "puff" : ""} key={(reply?.line ?? slip) + step}><Teacher mood={mood} /></div>
+          <div className={mood === "shout" ? `puff heat${heat}` : ""} key={(reply?.line ?? slip) + step}><Teacher mood={mood} /></div>
           <div aria-live="polite">
             <strong>{reply?.line ?? slip}</strong>
             {reply && <p>{ex.why}</p>}

@@ -4,36 +4,15 @@
 export const LEVELS = ["Mild","Rude","Full Madness"];
 
 export const TOO_SLOW: string[][] = [
-  [
-    "Time ran out. It does that.",
-    "I grew a winter coat waiting for you.",
-  ],
-  [
-    "Ten seconds. Elevators decide faster.",
-    "Were you asking someone? They don't know either.",
-  ],
-  [
-    "Ten WHOLE seconds and you gave me NOTHING!",
-    "PAINT dries faster than that!",
-  ],
+  ["Time ran out. It does that.", "I grew a winter coat waiting for you."],
+  ["Glaciers have made decisions faster than that.", "Were you asking someone? They don't know either."],
+  ["I was FROZEN for thousands of years and it felt SHORTER!", "You gave me NOTHING! Not even a WRONG answer!"],
 ];
 
 export const RIGHT: string[][] = [
-  [
-    "Correct. I'm as surprised as you are.",
-    "Yes. Fine. Well done.",
-    "Right. Let's not make a fuss.",
-  ],
-  [
-    "Correct. Don't get used to it.",
-    "Lucky guess. I'm watching you.",
-    "Ugh. Right. I had a good insult ready.",
-  ],
-  [
-    "CORRECT! And I had a GREAT insult ready!",
-    "It can READ! Somebody ring the papers!",
-    "RIGHT! Who helped you? WHO?",
-  ],
+  ["Correct. I'm as surprised as you are.", "Yes. Fine. Well done.", "Right. Let's not make a fuss.", "Correct. I'll pretend I didn't see it."],
+  ["Correct. Don't get used to it.", "Lucky guess. I'm watching you.", "Ugh. Right. I had a good insult ready.", "Right. I hate how that felt.", "Yes. Now I've got nothing to complain about. Thanks for that."],
+  ["CORRECT! And I had a GREAT insult ready!", "It can READ! Somebody ring the village!", "RIGHT! Who helped you? WHO?", "YES! I'm FURIOUS! I'm so PROUD! I'm FURIOUS!"],
 ];
 
 // Weak run, decent run, perfect run.
@@ -57,13 +36,13 @@ export const RUN_OVER: string[][] = [
 
 // For wrong answers in a lesson quiz, where any line must fit any question.
 export const WRONG: string[][] = [
-  ["Not quite. It'll come back later. So will I.", "Hmm. We covered this about a minute ago.", "Close. In the way the moon is close.", "Colder. And I live in a cave.", "No. But thank you for taking part."],
-  ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "That answer left footprints in the snow. In a circle.", "I explained it with pictures. PICTURES."],
-  ["We JUST did this! JUST NOW!", "What was THAT? I drew you a PICTURE!", "I came down a MOUNTAIN for this? For THAT?", "TERRIBLE answer! It's coming back later, and so am I!", "I've explained this to a snowman! The SNOWMAN got it!"],
+  ["Not quite. It'll come back later. So will I.", "Hmm. We covered this about a minute ago.", "Colder. And I live in a cave.", "No. But thank you for taking part.", "I've been buried under better answers."],
+  ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "I slept through thousands of years of history and missed less than you just did.", "You woke me up for that?", "No. My horns heard that, and they don't even have ears."],
+  ["We JUST did this! JUST NOW!", "What was THAT? I drew you a PICTURE!", "You WOKE me for THAT? For THAT?", "I've explained this to a snowman! The SNOWMAN got it!", "NO! Put me BACK in the ICE!"],
 ];
 
 // For a question they also got wrong some other day.
-export const AGAIN = ["You got this one wrong last time too. I remember everything.", "This one AGAIN? I had it framed the first time.", "The SAME question beat you TWICE? It's one sentence!"];
+export const AGAIN = ["You got this one wrong last time too. I remember everything.", "This one again. I'd just finished forgetting it.", "The SAME question beat you TWICE? It's one sentence!"];
 
 // When the next question is harder, because they got two right in a row, or easier, because they slipped.
 export const HARDER = ["Two in a row. Let's try a harder one.", "Getting comfortable? Here's a harder one.", "TWO in a row? HARDER ONE! NOW!"];
@@ -77,14 +56,14 @@ export const VERDICT: string[][][] = [
 
 // Lines for live classes. YELL is shouted out loud, so keep it short and punchy.
 export const CLASS_HELLO: string[][] = [
-  ["Oh. It's you. Sit down, class has started.", "Right. I'm your teacher. Try to keep up."],
-  ["What. I was napping. Fine, get a pen.", "You again. Good. I have opinions about your last answers."],
-  ["WHAT do you want? Oh. It's class. Fine. Sit DOWN!", "This better be good. I left a perfectly good nap for this."],
+  ["Oh. It's you. Sit down, class has started.", "I was asleep. For thousands of years. Then you clicked something."],
+  ["Who let the warm in? You. Of course. Sit.", "I'd just got comfortable, and then you turned up wanting to learn. Fine. Pen out."],
+  ["WHO woke me up? YOU? Fine! Sit DOWN!", "I was having a lovely ICE AGE! And now there's CLASS! SIT!"],
 ];
 export const YELL: string[][] = [
-  ["No! No, no, no! That is wrong!", "Wrong! Were you even listening to me?", "Oh, come on! I just told you this!", "Stop! Stop talking! That's not it!"],
-  ["Wrong! I said it! Out loud! With my mouth!", "No! That answer hurt my actual horns!", "Are you kidding me? Wrong!", "What was that? No! Absolutely not!"],
-  ["What was THAT? Wrong! So VERY wrong!", "No! NONSENSE! Try using the answer I GAVE you!", "No! NO! I was talking about this ONE minute ago!", "Wrong! WRONG! My blood pressure has its own weather now!"],
+  ["No! No, no, no! That is wrong!", "Wrong! Were you even listening to me?", "Oh, come on! I just told you this!"],
+  ["Wrong! I said it! Out loud! With my mouth!", "No! That answer hurt my actual horns!", "You woke me up for that? Wrong!", "No! Absolutely not! Not on my mountain!"],
+  ["What was THAT? Wrong! So VERY wrong!", "No! NONSENSE! Put me back in the ICE!", "No! NO! I was talking about this ONE minute ago!", "WRONG! They heard that in the VILLAGE!"],
 ];
 export const NOT_CLEAR: string[][] = [
   ["I didn't catch that. Say A, B, C or D, or tap one."],

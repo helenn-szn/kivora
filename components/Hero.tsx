@@ -13,7 +13,7 @@ const ANSWERS: { text: string; lines: string[] }[] = [
   { text: "Sign it, and cancel if nothing comes", lines: ["There's no cancel. That's the point.", "Cancel it? With WHAT?", "There IS no cancel!"] },
 ];
 const RIGHT = 1;
-const POKES = ["Hands off.", "Do that again. I dare you.", "I'm telling the validators.", "This is how you spend your day?"];
+const POKES = ["Hands off the fur.", "Do that again. I dare you.", "I was frozen for thousands of years. I miss it.", "This is how you spend your day?", "One more and I start an avalanche."];
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 /** Eases in and out, so nothing starts or stops with a jerk. */
@@ -88,8 +88,8 @@ export function Hero({ onTry, onForm }: Props) {
   const done = picked >= 0;
   const right = picked === RIGHT;
   const mood: Mood = act === 2 ? "shout" : act < 3 ? "smug" : !done ? "smug" : right ? "flat" : "shout";
-  const caption = act === 2 ? "SIT DOWN." : pokes ? POKES[(pokes - 1) % POKES.length] : act === 1 ? "You're skimming." : "Go on. Scroll.";
-  const reply = done ? ANSWERS[picked].lines[level] : pokes && act === 3 ? POKES[(pokes - 1) % POKES.length] : "Let's see what I'm working with.";
+  const caption = act === 2 ? "SIT DOWN." : pokes ? POKES[(pokes - 1) % POKES.length] : act === 1 ? "I was ASLEEP." : "Go on. Scroll.";
+  const reply = done ? ANSWERS[picked].lines[level] : pokes && act === 3 ? POKES[(pokes - 1) % POKES.length] : "So you're what I thawed out for. Go on, then.";
   const asking = act === 3;
 
   return (

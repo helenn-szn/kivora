@@ -94,7 +94,7 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], held: {}, know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, did: {}, log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 1, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], held: {}, know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, did: {}, log: [] });
 /** Older saves are missing the newer parts. */
 export const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };
