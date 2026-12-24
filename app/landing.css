@@ -12,7 +12,7 @@
 
 .lp-sec{padding-block:76px 0}
 .lp-steps{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:12px}
-.lp-steps li{position:relative;border-radius:var(--r1);padding:22px 24px 24px;display:grid;align-content:end;gap:3px;color:#fff}.lp-steps b{font-size:clamp(64px,8.6vw,118px);font-stretch:112%;font-weight:660;letter-spacing:-.065em;line-height:.95;margin-bottom:14px}.lp-steps strong{font-size:20px;letter-spacing:-.015em}.lp-steps span{color:#ffffffde}
+.lp-steps li{position:relative;border-radius:var(--r1);padding:22px 24px 24px;display:grid;align-content:end;gap:3px;color:#fff}.lp-steps b{font-size:clamp(64px,8.6vw,118px);font-stretch:112%;font-weight:660;letter-spacing:-.065em;line-height:.95;margin-bottom:14px;white-space:nowrap}.lp-steps small{font-size:.36em;letter-spacing:-.02em}.lp-steps strong{font-size:20px;letter-spacing:-.015em}.lp-steps span{color:#ffffffde}
 .lp-steps li:nth-child(1){background:#fff;color:var(--ink)}.lp-steps li:nth-child(1) span{color:var(--mute)}
 .lp-steps li:nth-child(2){background:repeating-linear-gradient(90deg,#fff0 0,#ffffff1f 25%),linear-gradient(160deg,#3563ff,#1536c4)}
 .lp-steps li:nth-child(3){background:repeating-linear-gradient(90deg,#fff0 0,#ffffff1f 25%),linear-gradient(160deg,#16a064,#086040)}

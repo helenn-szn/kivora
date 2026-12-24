@@ -1,6 +1,6 @@
 // The courses people pick from. Each one is a group of levels.
 import { lessonsAt, minutesFor, type Know, type Lesson } from "./course.ts";
-import { HOLD_SAID } from "./deposit.ts";
+import { HOLD_SAID, canHold } from "./deposit.ts";
 import { move, type Save } from "./save.ts";
 
 export type Course = { id: string; name: string; about: string; tag: string; stages: number[]; /** Colours, from globals.css. */ look: string; /** No deposit, and every lesson open from the start. */ free?: boolean };
@@ -51,6 +51,8 @@ export const nextCourse = (s: Save): Course | undefined => {
 
 // The commitment: money put down after the free lesson, and returned for finishing. There's no deadline, and nobody loses it.
 export const STAKE = 20;
+/** What a course asks for, as it's said before anyone has chosen how to pay. */
+export const PRICE = canHold ? HOLD_SAID : `$${STAKE}`;
 export type Deal = "free" | "none" | "on" | "back";
 export const dealFor = (s: Save, c: Course): Deal =>
   c.free ? "free" : s.held[c.id] ? (s.held[c.id].back ? "back" : "on") : !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : "on";

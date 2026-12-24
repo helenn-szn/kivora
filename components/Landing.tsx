@@ -1,11 +1,14 @@
 "use client";
 import { KIVO_WALLET, PACKAGE, onSui } from "@/lib/certificate.ts";
-import { COURSES, STAKE, lessonsIn } from "@/lib/courses.ts";
+import { COURSES, PRICE, lessonsIn } from "@/lib/courses.ts";
 import { Icon, Icon3, Teacher } from "./bits.tsx";
 import { Hero, useScroll } from "./Hero.tsx";
 import { Art, LOFI_NOTE, ownerNote } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { YEARS } from "@/lib/lessons/camp.ts";
+
+/** The unit is written smaller, so the number stays on one line. */
+const [sum, unit] = PRICE.split(" ");
 
 type Props = { onTry: (call: boolean) => void; /** Opens the form: true to log in, false to sign up. */ onForm: (login: boolean) => void };
 const REPO = "https://github.com/helenn-szn/kivora";
@@ -20,15 +23,15 @@ export function Landing({ onTry, onForm }: Props) {
       <Hero onTry={onTry} onForm={onForm} />
 
       <section className="lp-sec">
-        <Lit>{`People quit free things. So put $${STAKE} on it.`}</Lit>
-        <p className="lp-lead">Your money is held until you finish, and then all of it comes back. There&apos;s no deadline. For now it&apos;s test dollars, so no real money moves.</p>
+        <Lit>{`People quit free things. So put ${PRICE} on it.`}</Lit>
+        <p className="lp-lead">Your money is held until you finish, and then all of it comes back. There&apos;s no deadline. For now it&apos;s free practice coins, so no real money moves.</p>
         <ol className="lp-steps" data-scroll="">
           <li data-scroll=""><b>$0</b><strong>Try the first lesson</strong><span>Every course starts with a free one.</span></li>
-          <li data-scroll=""><b>-${STAKE}</b><strong>Commit to the course</strong><span>Now you have a reason to come back tomorrow.</span></li>
+          <li data-scroll=""><b>-{sum}{unit && <small> {unit}</small>}</b><strong>Commit to the course</strong><span>Now you have a reason to come back tomorrow.</span></li>
           <li data-scroll="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/cert/medal.png" alt="" width={480} height={480} loading="lazy" />
-            <b>+${STAKE}</b><strong>Finish it</strong><span>Your money is back, with a certificate on Sui.</span>
+            <b>+{sum}{unit && <small> {unit}</small>}</b><strong>Finish it</strong><span>Your money is back, with a certificate on Sui.</span>
           </li>
         </ol>
       </section>

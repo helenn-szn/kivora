@@ -81,7 +81,7 @@ function Put({ course, onAsk, onHeld }: Props) {
         )}
       {problem && <p className="err" role="alert">{problem}</p>}
       <p className="test">
-        {me ? <>From {shortAddress(me)}. <button className="swap" onClick={() => disconnectWallet()}>Use another wallet</button></> : "Set your wallet to Testnet first. These are free practice coins, not real money."}
+        {me ? <>From {shortAddress(me)}. <button className="swap" onClick={() => disconnectWallet()}>Use another wallet</button></> : "These are free practice coins, not real money. Using your own wallet? Set it to Testnet first."}
       </p>
     </div>
   );

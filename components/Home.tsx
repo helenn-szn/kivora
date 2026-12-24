@@ -1,5 +1,5 @@
 "use client";
-import { COURSES, STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
+import { COURSES, PRICE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
 import type { Contests } from "@/lib/contest.ts";
 import { KNOW } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
@@ -61,7 +61,7 @@ export function Home(p: Props) {
 
       {tab === "courses" && (
         <>
-          <p className="mute lead">The first lesson of every course is free. After that it&apos;s ${STAKE}, and you get it back when you finish, however long you take. Sui Basecamp is free all the way through.</p>
+          <p className="mute lead">The first lesson of every course is free. After that it&apos;s {PRICE}, and you get it back when you finish, however long you take. Sui Basecamp is free all the way through.</p>
           <div className="ohead"><h2>Your path</h2><button className="more" onClick={p.onPlayer}>{KNOW.find((k) => k.id === save.know)!.name}</button></div>
           <div className="cgrid four">{pathFor(save.know).map((c, i) => <CourseCard key={c.id} course={c} save={save} step={i + 1} onOpen={() => p.onCourse(c)} />)}</div>
           <div className="ohead"><h2>More courses</h2></div>
@@ -144,7 +144,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
           <div className="hin"><small>All done</small><h2>You finished every course</h2><div className="cta"><button className="btn light" onClick={() => onTab("battle")}>Go and win something</button></div></div>
         ) : (
           <div className="hin">
-            <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "free" ? "Free course" : deal === "none" ? tried ? `$${STAKE} to unlock` : "Free lesson" : `${stakeIn(save, c)} back when you finish`}</span>}</div>
+            <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "free" ? "Free course" : deal === "none" ? tried ? `${PRICE} to unlock` : "Free lesson" : `${stakeIn(save, c)} back when you finish`}</span>}</div>
             <h2>{deal === "none" ? (tried ? "Liked it? Keep going" : free.title) : place.lesson?.title ?? `Battle: ${STAGES[place.stage].name}`}</h2>
             {deal === "none" && tried ? (
               <div className="cta"><button className="btn light" onClick={() => onCommit(c)}>Unlock the course</button></div>

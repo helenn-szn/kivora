@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { CAN_EMAIL, LINK_SAID, forgotPassword, logIn, newPassword, namesTaken, signUp } from "@/lib/account.ts";
 import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
-import { STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
+import { PRICE, STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
 import { FACES, randomFish, type Fish, type Mood } from "@/lib/fish.ts";
@@ -311,8 +311,8 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
     : deal === "back" ? [`${stakeIn(save, c)} back in your wallet`, "You kept your word. Lofi is pretending not to care.", "Again", onGo]
     : deal === "on" && finished(save, c) ? [`${stakeIn(save, c)} is on its way back`, "Sui usually needs a few seconds.", "Again", onGo]
     : deal === "on" ? [`${stakeIn(save, c)} on this one`, "Finish and it all comes back. Take as long as you need.", "Continue", onGo]
-    : tried ? [`Unlock it with $${STAKE}`, "Finish and it all comes back, however long you take", "Unlock", onCommit]
-    : ["First lesson free", `Like it? The rest unlocks with $${STAKE} you get back`, "Try it", onTry] as const;
+    : tried ? [`Unlock it with ${PRICE}`, "Finish and it all comes back, however long you take", "Unlock", onCommit]
+    : ["First lesson free", `Like it? The rest unlocks with ${PRICE} you get back`, "Try it", onTry] as const;
   return (
     <div className="cpage">
       <section className={c.free ? "ctop2 main" : `ctop2 lit lk-${c.id}`}>
