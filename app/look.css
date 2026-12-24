@@ -174,3 +174,4 @@ blockquote{margin:0;width:100%;background:var(--hi);color:var(--hiink);border-ra
 .turned{justify-self:start;border-radius:99px;padding:6px 14px;font-weight:640;font-size:15px}.turned.up{background:#ffe7b8;color:#5c3a00}.turned.down{background:#d9f3e1;color:#0c4a26}.turned.old{background:#fde0da;color:#7d1409}
 .verdict{font-size:20px;font-weight:600;text-wrap:balance}
 @media(min-width:900px){.grudge{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:24px}}
+.judge .btn+.btn{margin-top:12px}
