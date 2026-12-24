@@ -376,7 +376,7 @@ export function LiveClass(props: Props) {
           </div>
         </div>
 
-        <div className={`ktalk ${phase === "yours" && !ex ? "turn" : ""}`}>
+        <div className={`ktalk ${phase === "yours" && !ex ? "yours" : ""}`}>
           <div className="kcap">
           {s.said && <p className="mine">{s.said}</p>}
           <p className={`cap ${yelling ? "loud" : ""}`} aria-live="polite">{phase === "bell" ? "Class is starting…" : phase === "thinking" ? <span className="dots" aria-label="Lofi is thinking"><i /><i /><i /></span> : caption.text}</p>
