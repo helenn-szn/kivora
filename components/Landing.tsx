@@ -1,5 +1,6 @@
 "use client";
 import { KIVO_WALLET, PACKAGE, onSui } from "@/lib/certificate.ts";
+import { DEPOSITS, canHold } from "@/lib/deposit.ts";
 import { COURSES, PRICE, lessonsIn } from "@/lib/courses.ts";
 import { Icon, Icon3, Teacher } from "./bits.tsx";
 import { Hero, useScroll } from "./Hero.tsx";
@@ -82,6 +83,7 @@ export function Landing({ onTry, onForm }: Props) {
           <ul>
             <li data-scroll=""><Icon3 name="cap" /><div><h3>Your certificate is on Sui</h3><p>Finish a course and it goes to your wallet. Nobody can sell it or give it away.</p></div><Out href={onSui(PACKAGE)}>See the contract</Out></li>
             <li data-scroll=""><Icon3 name="lock" /><div><h3>Only you can open Lofi&apos;s memory</h3><p>If you turn it on, what you ask him is locked with Seal and stored on Walrus. Even we can&apos;t read the saved copy.</p></div><Out href={onSui(MEMORY_LOCK)}>See the lock</Out></li>
+            {canHold && <li data-scroll=""><Icon3 name="bars" /><div><h3>Your deposit is held by code</h3><p>The coins can only go back to the wallet that put them down. Nobody can change that, us included.</p></div><Out href={onSui(DEPOSITS.package)}>See the contract</Out></li>}
             <li data-scroll=""><Icon3 name="wallet" /><div><h3>You send your first SUI</h3><p>Kivora checks on the network that it really arrived, then shows you what the fee was for.</p></div><Out href={`https://suiscan.xyz/testnet/account/${KIVO_WALLET}`}>See Kivora&apos;s wallet</Out></li>
           </ul>
         </div>

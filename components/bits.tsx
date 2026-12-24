@@ -121,3 +121,6 @@ export const GoogleMark = () => (
     <path fill="#ea4335" d="M12 5.400c1.600 0 3 .6 4.200 1.600l3.200-3.100A11 11 0 0 0 2.200 7l3.600 2.900C6.700 7.300 9.100 5.400 12 5.400Z" />
   </svg>
 );
+
+/** Opens X with the words ready. Nothing is posted until they press Post there. */
+export const PostOnX = ({ text }: { text: string }) => <a className="btn alt" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(location.origin)}`} target="_blank" rel="noreferrer">Post his words on X</a>;

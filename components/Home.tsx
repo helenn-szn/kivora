@@ -12,6 +12,7 @@ import { Avatar, Icon, Icon3, Teacher } from "./bits.tsx";
 import { Art } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Hosting.tsx";
+import { GrudgeCard } from "./Grudge.tsx";
 import { Leaders } from "./Podium.tsx";
 import { Dock } from "./Side.tsx";
 
@@ -40,6 +41,8 @@ type Props = {
   /** Opens a live chat with Lofi's AI. */
   onAsk: () => void;
   onMemory: () => void;
+  /** Goes back over the questions they got wrong. */
+  onSettle: () => void;
   onSound: () => void;
 };
 
@@ -121,7 +124,7 @@ export function Home(p: Props) {
 }
 
 /** The first page after signing in: carry on, what's at stake, and what's new. */
-function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, onEvent, contests }: Props) {
+function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, onEvent, onSettle, contests }: Props) {
   const c = nextCourse(save);
   const place = c && placeIn(save, c);
   const deal = c && dealFor(save, c);
@@ -165,6 +168,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
         </button>
       )}
       </div>
+      <GrudgeCard missed={save.missed} onSettle={onSettle} />
       <div className="under">
         <section className="note">
           <span className="kivo"><Teacher mood={save.stars[BOSS] ? "smug" : "flat"} /></span>

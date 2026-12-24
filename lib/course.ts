@@ -112,5 +112,24 @@ export function quizFor(l: Lesson, know: Know, asked: number[], missed: number[]
   const old = asked.filter((i) => pool.includes(i) && !again.includes(i));
   return mix([...again, ...fresh, ...old].slice(0, PER_QUIZ));
 }
+/** How hard a question is to get right by luck, from 1 to 4. True or false is a coin toss, and finding a broken line isn't. */
+export const hardness = (q: Exercise) => (q.kind === "true" ? 1 : q.kind === "pick" ? (q.code ? 4 : 2) : q.kind === "match" ? 3 : 4);
+/**
+ * What to ask next, now that they've answered the last one. Two right in a row brings the hardest one left, and a wrong
+ * answer brings an easier one. A question they got wrong some other day is never swapped out.
+ * `way` says whether it really is harder or easier than the last one, so he only claims it when it's true.
+ */
+export function nextUp(l: Lesson, know: Know, queue: number[], at: number, streak: number, asked: number[], keep: number[]): { q: number; way?: "up" | "down" } {
+  const plan = queue[at];
+  const of = (i: number) => hardness(l.quiz[i]);
+  const want = streak >= 2 ? 1 : streak === 0 ? -1 : 0;
+  let q = plan;
+  if (want && !keep.includes(plan)) {
+    const unseen = quizPool(l, know).filter((i) => !queue.includes(i) && !asked.includes(i));
+    for (const i of [...queue.slice(at + 1), ...unseen]) if (!keep.includes(i) && (of(i) - of(q)) * want > 0) q = i;
+  }
+  const gap = of(q) - of(queue[at - 1]);
+  return { q, ...(gap * want > 0 && !keep.includes(q) && { way: want > 0 ? "up" as const : "down" as const }) };
+}
 /** Rough reading and quiz time. */
 export const minutesFor = (l: Lesson, know: Know = "new") => Math.ceil((pagesFor(l, know).length + quizSize(l, know)) / 2);

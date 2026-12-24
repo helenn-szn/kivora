@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BASICS_QUIZ } from "../lib/bank/basics.ts";
-import { COURSE, KNOW, LESSONS, PER_QUIZ, quizFor, quizPool, quizSize } from "../lib/course.ts";
+import { COURSE, KNOW, LESSONS, PER_QUIZ, hardness, nextUp, quizFor, quizPool, quizSize } from "../lib/course.ts";
 import { shuffle } from "../lib/game.ts";
 import { STAGES, questionAt, questionsFor } from "../lib/questions.ts";
 import { fixed, load, merge, miss, seen } from "../lib/save.ts";
@@ -67,5 +67,20 @@ test("every lesson in Sui from zero has 12 questions, so a second try is all new
     const picks = l.quiz.filter((q) => q.kind === "pick");
     assert.ok(picks.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length <= picks.length / 3, l.id);
     assert.equal(new Set(l.quiz.map((q) => q.ask + JSON.stringify(q))).size, 12);
+  }
+});
+
+test("two right in a row brings a harder question, and a slip an easier one", () => {
+  for (const l of LESSONS) for (const { id: know } of KNOW) {
+    const queue = quizFor(l, know, [], [], shuffle);
+    for (let at = 1; at < queue.length; at++) for (const streak of [0, 1, 2]) {
+      const { q, way } = nextUp(l, know, queue, at, streak, [], []);
+      const gap = hardness(l.quiz[q]) - hardness(l.quiz[queue[at - 1]]);
+      assert.ok(quizPool(l, know).includes(q) && !queue.slice(0, at).includes(q));
+      if (way) assert.ok(way === "up" ? gap > 0 && streak > 1 : gap < 0 && !streak);
+      if (streak === 1) assert.equal(q, queue[at]);
+      // An old mistake keeps its place.
+      assert.equal(nextUp(l, know, queue, at, streak, [], [queue[at]]).q, queue[at]);
+    }
   }
 });

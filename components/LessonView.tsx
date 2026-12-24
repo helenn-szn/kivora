@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type Ref } from "react";
-import { pagesFor, quizFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
+import { nextUp, pagesFor, quizFor, type Idea, type Know, type Lesson, type PictureName } from "@/lib/course.ts";
 import type { Mood } from "@/lib/fish.ts";
 import { oneOf, shuffle } from "@/lib/game.ts";
-import { AGAIN, RIGHT, WRONG } from "@/lib/roasts.ts";
+import { AGAIN, EASIER, HARDER, RIGHT, WRONG } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
 import { Ask } from "./Ask.tsx";
 import { Icon, Teacher } from "./bits.tsx";
@@ -38,6 +38,9 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
   const [step, setStep] = useState(0);
   const [quiz] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], before, shuffle));
   const [queue, setQueue] = useState(quiz);
+  /** Right answers in a row, and whether he just made it harder or easier. */
+  const [streak, setStreak] = useState(0);
+  const [way, setWay] = useState<"up" | "down">();
   const [mistakes, setMistakes] = useState(0);
   const [cleared, setCleared] = useState(0);
   const [reply, setReply] = useState<{ right: boolean; line: string } | null>(null);
@@ -65,7 +68,15 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
 
   function forward() {
     if (last) return onDone(mistakes === 0);
-    if (at === 0) onAsked(quiz);
+    setWay(undefined);
+    if (at === 0) onAsked([quiz[0]]);
+    else if (at > 0 && at < quiz.length) {
+      // How they're doing decides the next one. If it was already coming up, the two trade places.
+      const up = nextUp(lesson, know, queue.slice(0, quiz.length), at, streak, save.asked[lesson.id] ?? [], old);
+      setQueue(queue.map((q, i) => (i === at ? up.q : q === up.q && i > at && i < quiz.length ? queue[at] : q)));
+      setWay(up.way);
+      onAsked([up.q]);
+    }
     setReply(null);
     setSlip("");
     setStep(step + 1);
@@ -75,10 +86,12 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
     setSlip("");
     if (right) {
       setCleared(cleared + 1);
+      setStreak(slip ? 1 : streak + 1);
       if (at <= quiz.length && old.includes(queue[at - 1]) && !slip) onFixed(queue[at - 1]);
       play(440, 554, 659);
     } else {
       setMistakes(mistakes + 1);
+      setStreak(0);
       onMiss(queue[at - 1]);
       setQueue([...queue, queue[at - 1]]);
       play(220, 155);
@@ -127,6 +140,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
         )}
         {ex && (
           <>
+            {at <= quiz.length && (old.includes(queue[at - 1]) ? <p className="turned old">You got this one wrong before. He kept it.</p> : way && <p className={`turned ${way}`}>{(way === "up" ? HARDER : EASIER)[level]}</p>)}
             <p className="mute">{at > quiz.length ? "You missed this one. Again." : ex.kind === "true" ? "True or false?" : ex.kind === "build" ? "Tap the words in order" : ex.kind === "match" ? "Tap the pairs" : ex.kind === "bug" ? "Tap the broken line" : "Choose one"}</p>
             <h2 className="q" ref={top} tabIndex={-1}>{ex.ask}</h2>
             <ExerciseView

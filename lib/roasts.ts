@@ -44,7 +44,7 @@ export const RUN_OVER: string[][] = [
     "All five. I have nothing to say. It's awful.",
   ],
   [
-    "I've met parking meters with more knowledge.",
+    "I've met snowballs with more knowledge.",
     "Average. Frame it, if you must.",
     "Perfect score. Disgusting. Go away.",
   ],
@@ -57,13 +57,29 @@ export const RUN_OVER: string[][] = [
 
 // For wrong answers in a lesson quiz, where any line must fit any question.
 export const WRONG: string[][] = [
-  ["Not quite. It'll come back later. So will I.", "Hmm. We covered this about a minute ago.", "Close. In the way the moon is close.", "No. But thank you for taking part."],
-  ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "I explained it with pictures. PICTURES."],
-  ["We JUST did this! JUST NOW!", "What was THAT? I drew you a PICTURE!", "TERRIBLE answer! It's coming back later, and so am I!", "I've explained this to a parking meter! The METER got it!"],
+  ["Not quite. It'll come back later. So will I.", "Hmm. We covered this about a minute ago.", "Close. In the way the moon is close.", "Colder. And I live in a cave.", "No. But thank you for taking part."],
+  ["I just taught you that. Just now. To your face.", "That answer had confidence. Only confidence.", "Wrong. I'm putting it back so you can enjoy it again.", "That answer left footprints in the snow. In a circle.", "I explained it with pictures. PICTURES."],
+  ["We JUST did this! JUST NOW!", "What was THAT? I drew you a PICTURE!", "I came down a MOUNTAIN for this? For THAT?", "TERRIBLE answer! It's coming back later, and so am I!", "I've explained this to a snowman! The SNOWMAN got it!"],
 ];
 
 // For a question they also got wrong some other day.
 export const AGAIN = ["You got this one wrong last time too. I remember everything.", "This one AGAIN? I had it framed the first time.", "The SAME question beat you TWICE? It's one sentence!"];
+
+// When the next question is harder, because they got two right in a row, or easier, because they slipped.
+export const HARDER = ["Two in a row. Let's try a harder one.", "Getting comfortable? Here's a harder one.", "TWO in a row? HARDER ONE! NOW!"];
+export const EASIER = ["You slipped. Here's an easier one.", "Too much for you? Have an easier one.", "Down we GO! An EASIER one, for my nerves!"];
+/** How he sums up a lesson: with mistakes, and without. It's what they can post. */
+export const VERDICT: string[][][] = [
+  [["You got there. The glacier behind my cave moves faster, but you got there.", "I've seen snow settle with more urgency. Still, you finished.", "You finished. I'll allow it."], ["Not one mistake. I checked twice.", "Perfect. I'm going outside to stare at the snow."]],
+  [["You learned that the way I hibernate: slowly, and with a lot of noise.", "I've had icicles pick this up quicker. They were better listeners too.", "You finished. My cave is still colder than your answers. Barely."], ["Not one mistake. I feel sick.", "Perfect lesson. Get out of my cave."]],
+  [["I started an AVALANCHE with how loudly I sighed!", "The YAK got it in one go! And he was ASLEEP!", "You FINISHED! I aged a whole ICE AGE!"], ["NOT ONE MISTAKE! WHO SENT YOU?", "PERFECT! I'm so angry the snow is MELTING!"]],
+];
+/** After going back over old mistakes: some still open, and all of them settled. */
+export const SETTLED = [
+  ["Better. The rest stay on my list.", "All settled. I'll have to find something else to be cross about."],
+  ["Some of these still haunt me. They should haunt you.", "The list is empty. I feel nothing. It's cold in here."],
+  ["Still on my LIST! I've carved it into the ICE!", "ALL of them? What do I shout about NOW?"],
+];
 
 // Lines for live classes. YELL is shouted out loud, so keep it short and punchy.
 export const CLASS_HELLO: string[][] = [

@@ -10,17 +10,18 @@ import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
 import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
 import { BOSS, QUESTIONS, STAGES, questionsFor } from "@/lib/questions.ts";
-import { RUN_OVER } from "@/lib/roasts.ts";
+import { RUN_OVER, VERDICT } from "@/lib/roasts.ts";
 import { forget, join, load, meet, miss, fixed, seen, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { stillTheirs } from "@/lib/pictures.ts";
 import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
-import { Avatar, Icon, Icon3, Stars, type Player, Teacher } from "./bits.tsx";
+import { Avatar, Icon, Icon3, PostOnX, Stars, type Player, Teacher } from "./bits.tsx";
 import { Ask } from "./Ask.tsx";
 import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
 import { Landing } from "./Landing.tsx";
+import { Grudge } from "./Grudge.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import { Side } from "./Side.tsx";
@@ -58,10 +59,12 @@ type View =
   | { at: "event"; key: string }
   | { at: "contest"; contest: Contest }
   | { at: "lesson"; lesson: Lesson; stage: number; call?: boolean }
-  | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; rankUp: string; call?: boolean }
+  | { at: "learned"; lesson: Lesson; stage: number; perfect: boolean; xp: number; verdict: string; rankUp: string; call?: boolean }
   /** The end of a course. */
   | { at: "done"; course: Course; line?: string }
   | { at: "judge" }
+  /** Going back over old mistakes. */
+  | { at: "grudge" }
   | { at: "memory"; back: View }
   | { at: "task"; task: Task }
   | { at: "invite"; rival: Challenge }
@@ -238,6 +241,8 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     if (save.sound) beep(...notes);
   };
   const name = save.name.trim() || "You";
+  /** Questions from the lesson they just did that are still on his list. */
+  const still = view.at === "learned" ? save.missed.filter((m) => m.l === view.lesson.id).length : 0;
   const streak = streakNow(save);
 
   const begin = (run: Omit<Run, "id">) => {
@@ -297,7 +302,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     const c = courseOf(stage);
     if (!finished(save!, c) && finished(after, c)) return setView({ at: "done", course: c });
     const rank = rankFor(after.xp);
-    setView({ at: "learned", stage, lesson, perfect, xp, call, rankUp: rank === rankFor(save!.xp) ? "" : rank });
+    setView({ at: "learned", stage, lesson, perfect, xp, verdict: oneOf(VERDICT[save!.level][perfect ? 1 : 0]), call, rankUp: rank === rankFor(save!.xp) ? "" : rank });
   }
 
   function finish(run: Run, answers: Answer[]) {
@@ -444,6 +449,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onAsk={ask}
+            onSettle={() => setView({ at: "grudge" })}
             onMemory={() => setView({ at: "memory", back: { at: "map" } })}
             onSound={() => update({ ...save, sound: !save.sound })}
           />
@@ -561,16 +567,20 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             onHome={goHome}
           />
         )}
+        {view.at === "grudge" && (
+          <Grudge missed={save.missed} level={save.level} play={play} onMiss={(m) => update(miss(last.current!, m))} onFixed={(m) => update({ ...fixed(playedToday(last.current!), m), xp: last.current!.xp + 5 })} onDone={goHome} />
+        )}
         {view.at === "learned" && (
           <section className="mid res">
             <div className="card">
               <div className="rfish"><Teacher mood="smug" /></div>
               <h1>{view.perfect ? "Perfect lesson" : "Lesson complete"}</h1>
-              <p>{view.perfect ? "Not one mistake. I feel sick." : "You got there. Eventually."}{view.rankUp ? ` You're now a ${view.rankUp}!` : ""}</p>
+              <p className="verdict">{view.verdict}{view.rankUp ? ` You're now a ${view.rankUp}!` : ""}</p>
               <div className="tot two">
                 <div><b>+{view.xp}</b>XP</div>
                 <div><b>{lessonsAt(view.stage, save.know).filter((l) => save.lessons.includes(l.id)).length}/{lessonsAt(view.stage, save.know).length}</b>lessons in {STAGES[view.stage].name}</div>
               </div>
+              {!!still && <p className="mute small">{still === 1 ? "One question from this lesson is" : `${still} questions from this lesson are`} on his grudge list now. He&apos;ll bring {still === 1 ? "it" : "them"} up again.</p>}
               {guest ? (
                 <>
                   <button className="btn" onClick={() => setView({ at: "map" })}>Save my progress</button>
@@ -584,6 +594,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
               <button className="btn plain" onClick={goHome}><Icon name="home" />Back home</button>
               </>
               )}
+              <PostOnX text={`Lofi the Yeti just marked my Sui lesson, “${view.lesson.title}”: “${view.verdict}” Think you'd do better?`} />
             </div>
           </section>
         )}
