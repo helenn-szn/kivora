@@ -4,7 +4,7 @@ import { KIVO } from "@/lib/fish.ts";
 import { Brand, Avatar, FishPic, Icon3 } from "./bits.tsx";
 import type { Tab } from "./Home.tsx";
 
-const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Battle", "bolt"], ["progress", "Progress", "bars"]] as const;
+const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Contest", "bolt"], ["progress", "Progress", "bars"]] as const;
 
 type NavProps = { tab?: Tab; onTab: (t: Tab) => void };
 const Links = ({ tab, onTab }: NavProps) =>
