@@ -59,7 +59,6 @@
 .hx-head h1{font-size:clamp(42px,6.5vw,94px);line-height:.95;letter-spacing:-.05em;max-width:9.6em}.hx-head p{font-size:18px;margin-top:16px;color:#ffffffe6;text-wrap:balance}.hx-head .tryit{margin-top:22px}
 .hx-kivo{position:absolute;left:0;top:0;width:var(--size,300px);height:var(--size,300px);z-index:2;transform:translate(var(--kx,50vw),var(--ky,80vh)) translate(-50%,-50%) scale(var(--kk,1));border-radius:50%;will-change:transform;touch-action:manipulation}
 .hx-kivo>span,.hx-kivo>span>span{display:block}.hx-kivo svg{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 34px #050d4a66)}
-.hx-kivo circle[r="8.5"],.hx-kivo circle[r="2.6"]{transform:translate(var(--ex,0),var(--ey,0));transition:transform .12s ease-out}
 .hx-cap{position:absolute;z-index:4;left:50%;bottom:max(22px,3.4vh);transform:translateX(-50%);opacity:var(--say,1);white-space:nowrap;background:#fff;color:var(--ink);border-radius:999px;padding:12px 24px;font-size:19px;font-weight:660;letter-spacing:-.02em;pointer-events:none;box-shadow:0 16px 30px -12px #050d4a88}
 .hx-cap.loud{background:var(--ink);color:#fff;font-size:clamp(44px,8vw,104px);line-height:1;letter-spacing:-.05em;font-stretch:112%;padding:.16em .4em .2em;border-radius:.32em;transform:translateX(-50%) rotate(-3deg);animation:hit .4s}
 .hx-ask{position:absolute;z-index:3;inset:0;opacity:var(--in,0);pointer-events:none}.hx-ask:not([inert]){pointer-events:auto}.hx-ask[inert]{visibility:hidden}

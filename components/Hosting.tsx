@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, PACES, potOf, POT_MAX, POT_MIN, POTS, prizeFor, sizesFor, splitOf, TOPICS, until, WAIT_MAX, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
-import { KIVO } from "@/lib/fish.ts";
 import { defaultLook, factsOf, getFlyer, LOOKS, saveFlyer, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
 import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
-import { Avatar, FishPic, Icon } from "./bits.tsx";
+import { Avatar, Icon, Logo } from "./bits.tsx";
 import { Flyer, shareFlyer, shrink } from "./Flyer.tsx";
 import type { PicName } from "./Pics.tsx";
 import { Podium, contestClimbers } from "./Podium.tsx";
@@ -30,7 +29,7 @@ function Row({ c, now, onOpen }: { c: Contest; now: number; onOpen: () => void }
   return (
   <li>
     <button className="crow" onClick={onOpen}>
-      {c.host.fish ? <Avatar player={{ name: "", img: pictures[c.host.name] ?? "", fish: c.host.fish }} /> : <span className="av"><FishPic fish={KIVO} mood="smug" /></span>}
+      {c.host.fish ? <Avatar player={{ name: "", img: pictures[c.host.name] ?? "", fish: c.host.fish }} /> : <span className="av"><Logo /></span>}
       <span><strong>{c.title}</strong><small>{by(c)}, {when(c, now).toLowerCase()}</small></span>
       <em>{c.mine ? nth(c.mine.place) : c.prizes.length ? `$${potOf(c)}` : "For fun"}</em>
     </button>

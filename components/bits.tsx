@@ -1,11 +1,11 @@
 import { Photo } from "./Face.tsx";
-import { KIVO, drawFish, SEA, type Fish, type Mood, faceOf } from "@/lib/fish.ts";
+import { drawFish, drawLogo, faceOf, SEA, type Fish, type Mood } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
 
-export const FishPic = ({ fish, mood }: { fish: Fish; mood?: Mood }) => (
+export const FishPic = ({ fish }: { fish: Fish }) => (
   // Safe: drawFish only ever writes its own shapes, chosen by small numbers.
-  <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawFish(fish, mood) }} />
+  <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawFish(fish) }} />
 );
 
 /** Lofi the Yeti, who teaches. The two faces are cut from pictures his own team made. Don't redraw or recolour them. */
@@ -15,10 +15,11 @@ export const Teacher = ({ mood }: { mood?: Mood }) => (
   </span>
 );
 
+export const Logo = () => <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawLogo() }} />;
 /** The logo and the name. */
-export const Brand = () => <span className="brand"><FishPic fish={KIVO} mood="smug" />Kivora</span>;
+export const Brand = () => <span className="brand"><Logo />Kivora</span>;
 
-/** A photo from the device, or their NFT, or their fish. */
+/** A photo from the device, or their NFT, or the face they picked. */
 export function Avatar({ player, big }: { player: Player; big?: boolean }) {
   return (
     <span className={big ? "av big" : "av"} style={player.img ? undefined : { background: SEA[player.fish.w] }}>

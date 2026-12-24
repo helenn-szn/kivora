@@ -6,7 +6,7 @@ import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
 import { STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
-import { randomFish, type Fish, type Mood } from "@/lib/fish.ts";
+import { FACES, randomFish, type Fish, type Mood } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
 import { Brand, Avatar, Icon, Icon3, GoogleMark, Teacher } from "./bits.tsx";
@@ -154,7 +154,7 @@ const SOUNDS: { line: string; mood: Mood }[] = [
   { line: "WHAT was that?", mood: "shout" },
 ];
 
-/** Three short steps after signing up: who you are, what you know, how you want to learn. Your fish introduces you, then Lofi takes over. */
+/** Three short steps after signing up: who you are, what you know, how you want to learn. Your character introduces you, then Lofi takes over. */
 export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [know, setKnow] = useState<Know | null>(null);
@@ -216,7 +216,7 @@ const ideasFor = (name: string) => {
   const n = 10 + Math.floor(Math.random() * 89);
   return [`${name}${n}`, `its${name}`, `hey${name}`, `the${name}`, `${name}onsui`, `${name}_${n}`].filter((x) => x.length <= MOST);
 };
-/** Six different fish, with the player's own first. */
+/** Six different animals, with the player's own first. */
 const sixFish = (mine: Fish): Fish[] => [mine, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter((c) => c !== mine.c)).slice(0, 5).map((c) => ({ ...randomFish(), c }))];
 const same = (a: Fish, b: Fish) => a.c === b.c && a.w === b.w && a.e === b.e && a.x === b.x;
 
@@ -269,7 +269,7 @@ function Who({ save, name, onType, onChange, onDone }: WhoProps) {
       <fieldset className="faces">
         <legend className="f">Face</legend>
         {fish.map((f, i) => (
-          <button key={i} type="button" aria-label={`Fish ${i + 1}`} aria-pressed={!save.img && same(f, save.fish)} onClick={() => onChange({ fish: f, img: "" })}><Avatar player={{ name: "", img: "", fish: f }} /></button>
+          <button key={i} type="button" aria-label={FACES[f.c]} aria-pressed={!save.img && same(f, save.fish)} onClick={() => onChange({ fish: f, img: "" })}><Avatar player={{ name: "", img: "", fish: f }} /></button>
         ))}
         <button type="button" className="tool" onClick={() => { const six = sixFish(randomFish()); setFish(six); onChange({ fish: six[0], img: "" }); }}><Icon name="again" /><small>More</small></button>
         <label className={`tool ${save.img ? "on" : ""}`}>
@@ -292,7 +292,7 @@ function Who({ save, name, onType, onChange, onDone }: WhoProps) {
           />
         </label>
       </fieldset>
-      {save.img && <p className="mute">Your picture stays on this device. Other players see your fish.</p>}
+      {save.img && <p className="mute">Your picture stays on this device. Other players see the face you picked.</p>}
       <button className="btn go2" disabled={busy || !want || known?.taken}>{busy ? "Saving…" : "Continue"}</button>
     </form>
   );

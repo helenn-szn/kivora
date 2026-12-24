@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Topic } from "@/lib/contest.ts";
-import { drawFish, faceOf, KIVO } from "@/lib/fish.ts";
+import { drawLogo, faceOf } from "@/lib/fish.ts";
 import { fit, howLine, IMAGE_MAX, isImage, topicLine, whenLine, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
 
 const [W, H] = [1080, 1350];
@@ -30,7 +30,7 @@ const load = (src: string) => {
   }
   return pictures.get(src)!;
 };
-const logo = () => load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawFish(KIVO, "smug").replace("<svg ", '<svg width="900" height="900" '))}`);
+const logo = () => load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawLogo().replace("<svg ", '<svg width="900" height="900" '))}`);
 
 /** Draws one of our designs, 1080 by 1350. */
 async function paint(canvas: HTMLCanvasElement, look: Look, f: Facts, wide: number, current: () => boolean) {

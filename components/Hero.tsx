@@ -85,18 +85,6 @@ export function Hero({ onTry, onForm }: Props) {
     };
   }, []);
 
-  /** His eyes follow the pointer. */
-  const look = (e: React.PointerEvent) => {
-    const s = stage.current;
-    const k = s?.querySelector(".hx-kivo")?.getBoundingClientRect();
-    if (!s || !k) return;
-    const [x, y] = [e.clientX - (k.left + k.width / 2), e.clientY - (k.top + k.height * 0.47)];
-    const far = Math.max(1, Math.hypot(x, y));
-    const reach = Math.min(1, far / 160) * 6;
-    s.style.setProperty("--ex", `${((x / far) * reach).toFixed(1)}px`);
-    s.style.setProperty("--ey", `${((y / far) * reach * 0.7).toFixed(1)}px`);
-  };
-
   const done = picked >= 0;
   const right = picked === RIGHT;
   const mood: Mood = act === 2 ? "shout" : act < 3 ? "smug" : !done ? "smug" : right ? "flat" : "shout";
@@ -106,7 +94,7 @@ export function Hero({ onTry, onForm }: Props) {
 
   return (
     <section ref={track} className={still ? "hx still" : "hx"} aria-label="Meet Lofi">
-      <div ref={stage} className="hx-stage main" onPointerMove={look}>
+      <div ref={stage} className="hx-stage main">
         <span className="hx-bars" aria-hidden="true"><i /><i /><i /><i /></span>
         <nav className="lp-nav" aria-label="Main">
           <Brand />

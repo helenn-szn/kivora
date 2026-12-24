@@ -100,7 +100,7 @@ function Inside({ player, wallet, now, onPick }: Props) {
         <p className="mute">No match in this wallet. For now it works with {LIST}.</p>
       )}
       {(busy || note) && <p role="status">{busy ? "Check your wallet. Signing is free, and nothing moves." : note}</p>}
-      {now && !busy && <button className="btn alt" onClick={() => choose(null)}>Go back to my fish</button>}
+      {now && !busy && <button className="btn alt" onClick={() => choose(null)}>Go back to my character</button>}
       <p className="mute small">We only look at what this wallet owns on Sui. Nothing is moved. <button className="swap" onClick={() => disconnectWallet()}>Use another wallet</button></p>
     </>
   );

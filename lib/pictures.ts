@@ -17,7 +17,7 @@ export function usePictures(names: string[]): Record<string, string> {
     fresh.forEach((n) => asked.add(n));
     let live = true;
     db.rpc("pictures_of", { names: fresh }).then(({ data, error }) => {
-      // Asked again next time. Until then they have their fish.
+      // Asked again next time. Until then they have the face they picked.
       if (error) return fresh.forEach((n) => asked.delete(n));
       for (const [name, image] of Object.entries(data ?? {})) known.set(name, pictureUrl(image));
       if (live) draw((n) => n + 1);

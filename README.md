@@ -80,7 +80,7 @@ To run it in production, set `CHALLENGE_SECRET` (see `.env.example`).
 
 ## How battle links work
 
-A link carries the five questions, the player's name, their fish and their score. The server works out the score from the answers and signs the link, so editing the score breaks it.
+A link carries the five questions, the player's name, their character and their score. The server works out the score from the answers and signs the link, so editing the score breaks it.
 
 The answers are checked in the player's browser first, so someone technical could still find them. That is fine between friends, and it will move to the server before the shared leaderboard arrives.
 
@@ -99,5 +99,5 @@ Lofi speaks with the voice built into the player's phone or browser, so classes 
 | `lib/roasts.ts` | Lofi's other lines |
 | `lib/game.ts` | Dealing and scoring |
 | `lib/challenge.ts` | Making and checking battle links |
-| `lib/fish.ts` | Draws the players' pufferfish |
+| `lib/fish.ts` | Draws the characters players pick, and the logo |
 | `components/` | The screens |

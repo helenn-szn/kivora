@@ -369,7 +369,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     wakeVoice();
     setView({ at: "ask" });
   };
-  // Choosing a photo or a fish puts the NFT away.
+  // Choosing a photo or a character puts the NFT away.
   const setPlayer = (p: Player) => {
     if (save.nft) wear({ off: true });
     update({ ...save, ...p, nft: null });

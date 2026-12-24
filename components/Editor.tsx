@@ -88,7 +88,7 @@ export function Editor(p: Props) {
               <input type="text" maxLength={14} autoComplete="off" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <div className="row">
-              <button className="chip" onClick={() => p.onChange({ ...p.player, img: "", fish: randomFish() })}>New fish</button>
+              <button className="chip" onClick={() => p.onChange({ ...p.player, img: "", fish: randomFish() })}>New face</button>
               <label className="chip">
                 Use my picture
                 <input
@@ -110,7 +110,7 @@ export function Editor(p: Props) {
             </div>
           </div>
         </div>
-        {problem ? <p className="err" role="alert">{problem}</p> : <p className="mute">Photos stay on this device. Other players see your fish.</p>}
+        {problem ? <p className="err" role="alert">{problem}</p> : <p className="mute">Photos stay on this device. Other players see the face you picked.</p>}
         {p.nft}
         {p.know && (
           <div>
