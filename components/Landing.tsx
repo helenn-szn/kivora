@@ -101,7 +101,7 @@ export function Landing({ onTry, onForm }: Props) {
 
 const Out = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 // eslint-disable-next-line @next/next/no-img-element
-const Shot = ({ src, alt }: { src: string; alt: string }) => <img src={`/landing/${src}.webp`} alt={alt} width={780} height={1560} loading="lazy" />;
+const Shot = ({ src, alt }: { src: string; alt: string }) => <img src={`/landing/phone-${src}.webp`} alt={alt} width={707} height={1410} loading="eager" decoding="async" />;
 /** A heading whose words light up one by one as it comes up the screen. */
 const Lit = ({ children }: { children: string }) => {
   const words = children.split(" ");
