@@ -1,10 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { claimCertificate, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
+import { askDeposit, claimCertificate, claimName, logOut, pull, push, watchUser, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
-import { STAKE, atStake, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
+import { atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { KIVO } from "@/lib/fish.ts";
 import { didTask, type Task } from "@/lib/tasks.ts";
 import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
@@ -174,6 +174,25 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
   useEffect(() => {
     if (user && save?.ready && settle(save) !== save) update(save);
   }, [user?.id, save?.ready]);
+  // Coins held on Sui for a finished course go back by themselves. If Sui can't be reached, the next page they open tries again.
+  const sending = useRef(false);
+  const owed = save ? owedOnSui(save).map((c) => c.id).join() : "";
+  const giveBack = async () => {
+    const u = who.current;
+    if (!u || !owed || sending.current) return;
+    sending.current = true;
+    clearTimeout(timer.current);
+    // The server reads the saved progress, so that goes up first.
+    if (await sync())
+      for (const id of owed.split(",")) {
+        const now = await askDeposit(id);
+        if (who.current === u && !("problem" in now) && now.state === "back") update({ ...last.current!, held: { ...last.current!.held, [id]: { id: now.id, back: now.tx ?? "yes" } } });
+      }
+    sending.current = false;
+  };
+  useEffect(() => {
+    if (user) giveBack();
+  }, [user?.id, owed, view.at]);
   /** Puts anything new Kivo remembers in the locked copy, if they've turned that on. */
   const tuckIn = async () => {
     const [u, l] = [who.current, last.current?.memory];
@@ -416,8 +435,13 @@ export function Game({ challenge, brokenLink, invite }: { challenge?: Challenge 
             onPay={() => {
               update(commit(save, view.course));
               play(440, 660, 880);
-              setTab("home");
-              setView({ at: "map" });
+              goHome();
+            }}
+            onAsk={() => askDeposit(view.course.id)}
+            onHeld={(now) => {
+              update({ ...last.current!, course: view.course.id, held: { ...last.current!.held, [view.course.id]: { id: now.id, ...(now.state === "back" && { back: now.tx ?? "yes" }) } } });
+              play(440, 660, 880);
+              goHome();
             }}
           />
         )}
@@ -567,7 +591,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch }
           <h1>{!stars ? "Kivo wins" : stage === BOSS ? "You beat Kivo!" : all ? "Course finished" : "Level cleared"}</h1>
           <div className="rfish"><FishPic fish={KIVO} mood={stars ? "flat" : "smug"} /></div>
           <p>{line}{promoted}</p>
-          {all && dealFor(save, course) === "back" && <p className="earned">${STAKE} is back in your wallet</p>}
+          {all && ["on", "back"].includes(dealFor(save, course)) && <p className="earned">{stakeIn(save, course)} is {dealFor(save, course) === "back" ? "back in your wallet" : "on its way back to you"}</p>}
           <div className="tot">
             <div><b>{s.right}/5</b>right</div>
             <div><b>x{s.best}</b>best combo</div>

@@ -1,0 +1,3 @@
+[package]
+name = "kivora_deposit"
+edition = "2024"

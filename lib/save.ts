@@ -2,6 +2,7 @@
 import { randomFish, type Fish } from "./fish.ts";
 import type { Know } from "./course.ts";
 import type { Miss } from "./kivo.ts";
+import type { Held } from "./deposit.ts";
 import type { Locked } from "./memory.ts";
 import type { Nft } from "./nfts.ts";
 import { STAGES } from "./questions.ts";
@@ -40,6 +41,8 @@ export type Save = {
   deposits: Record<string, string>;
   /** Courses that paid the money back. */
   refunds: string[];
+  /** Deposits held on Sui, by course. These never touch the test dollars. */
+  held: Record<string, Held>;
   know: Know;
   /** Test dollars, and where they came from and went. */
   wallet: number;
@@ -89,7 +92,7 @@ export const fixStars = (old: number[]) => {
   return STAGES.map((_, i) => s[i] ?? 0);
 };
 
-const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, did: {}, log: [] });
+const fresh = (): Save => ( { name: "", img: "", fish: randomFish(), xp: 0, stars: STAGES.map(() => 0), lessons: [], day: "", streak: 0, sound: true, level: 0, voice: "", perfect: 0, calls: 0, wins: 0, best: 0, rivals: [], badges: {}, at: 0, ready: false, mode: "read", course: "", deposits: {}, refunds: [], held: {}, know: "new", wallet: 50, missed: [], asked: {}, paid: [], certificates: {}, did: {}, log: [] });
 /** Older saves are missing the newer parts. */
 export const fill = (old: Partial<Save>): Save => {
   const s = { ...fresh(), ...old };
@@ -123,6 +126,7 @@ export function merge(a: Save, b: Save): Save {
     badges: { ...now.badges, ...old.badges },
     certificates: { ...old.certificates, ...now.certificates },
     did: { ...old.did, ...now.did },
+    held: { ...old.held, ...now.held, ...Object.fromEntries(Object.entries(old.held).filter(([, h]) => h.back)) },
     memory: (a.memory?.at ?? 0) >= (b.memory?.at ?? 0) ? a.memory : b.memory,
     asked: Object.fromEntries([...new Set([...Object.keys(old.asked), ...Object.keys(now.asked)])].map((l) => [l, [...new Set([...(old.asked[l] ?? []), ...(now.asked[l] ?? [])])]])),
     perfect: Math.max(a.perfect, b.perfect),

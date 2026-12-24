@@ -2,7 +2,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { hasGoogle, logIn, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
-import { STAKE, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
+import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
+import { STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
@@ -19,6 +20,7 @@ import { BADGES } from "@/lib/badges.ts";
 
 // Wallets only exist in the browser, so this part loads there.
 const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your certificate…</p></section> });
+const Hold = dynamic(() => import("./Hold.tsx"), { ssr: false, loading: () => <button className="btn light" disabled>Getting it ready…</button> });
 const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <button type="button" className="btn light" disabled><Icon name="wallet" />Connect Sui wallet</button> });
 
 /** The first screen: a new account, or back into an old one. */
@@ -239,8 +241,9 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
   const tried = save.lessons.includes(freeLesson(c, save.know).id);
   const [title, line, button, act] =
     deal === "free" ? finished(save, c) ? ["All done", "Kivo has nothing left to say. Enjoy the quiet.", "Again", onGo] : ["Free from start to finish", "No deposit needed", done ? "Continue" : "Start", onGo]
-    : deal === "back" ? [`$${STAKE} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
-    : deal === "on" ? [`$${STAKE} on this one`, "Finish and it all comes back. Take as long as you need.", "Continue", onGo]
+    : deal === "back" ? [`${stakeIn(save, c)} back in your wallet`, "You kept your word. Kivo is pretending not to care.", "Again", onGo]
+    : deal === "on" && finished(save, c) ? [`${stakeIn(save, c)} is on its way back`, "Sui usually needs a few seconds.", "Again", onGo]
+    : deal === "on" ? [`${stakeIn(save, c)} on this one`, "Finish and it all comes back. Take as long as you need.", "Continue", onGo]
     : tried ? [`Unlock it with $${STAKE}`, "Finish and it all comes back, however long you take", "Unlock", onCommit]
     : ["First lesson free", `Like it? The rest unlocks with $${STAKE} you get back`, "Try it", onTry] as const;
   return (
@@ -260,12 +263,20 @@ export function CoursePage({ course: c, save, outline, onBack, onCommit, onTry, 
         <div className="col">
           {finished(save, c) && <Claim course={c.name} mine={save.certificates[c.id]} onClaim={onClaim} />}
           {c.free ? <Events course={c} save={save} outline={outline} /> : <Outline {...outline} course={c} />}
+          {save.held[c.id] && <HeldLink held={save.held[c.id]} />}
           {ownerNote(c.id) && <p className="mute small">{ownerNote(c.id)}</p>}
         </div>
       </div>
     </div>
   );
 }
+
+/** Lets anyone check the deposit without taking our word for it. */
+const HeldLink = ({ held }: { held: Save["held"][string] }) => (
+  <p className="mute small">
+    {held.back === "yes" ? "Your deposit went back to your wallet." : <a href={held.back ? `https://suiscan.xyz/testnet/tx/${held.back}` : `https://suiscan.xyz/testnet/object/${held.id}`} target="_blank" rel="noreferrer">{held.back ? "See your deposit going back to you, on Sui" : "See your deposit on Sui"}</a>}
+  </p>
+);
 
 /** Basecamp: a poster for each year, which opens that year's lessons, and then the battle. */
 function Events({ course: c, save, outline }: { course: Course; save: Save; outline: OutlineProps }) {
@@ -324,24 +335,31 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
   );
 }
 
-/** The commitment, after the free lesson. It moves test dollars until the Testnet contract is connected. */
-export function Commit({ course: c, save, onBack, onPay, onAdd }: { course: Course; save: Save; onBack: () => void; onPay: () => void; onAdd: () => void }) {
+type CommitProps = { course: Course; save: Save; onBack: () => void; onPay: () => void; onAdd: () => void; onAsk: () => Promise<HeldNow | { problem: string }>; onHeld: (now: HeldNow) => void };
+/** The commitment, after the free lesson. It's held on Sui Testnet, or in test dollars for anyone without a wallet. */
+export function Commit({ course: c, save, onBack, onPay, onAdd, onAsk, onHeld }: CommitProps) {
   const short = save.wallet < STAKE;
+  const [sui, setSui] = useState(canHold);
+  const what = sui ? HOLD_SAID : `$${STAKE}`;
   return (
     <section className="commit main">
       <div className="cin">
         <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
         <div className="note"><span className="kivo"><FishPic fish={KIVO} mood="smug" /></span><p>People quit free things. Let&apos;s make this one count.</p></div>
-        <p className="amount">${STAKE}</p>
+        <p className={sui ? "amount coin" : "amount"}>{what}</p>
         <h1>A promise to finish {c.name}</h1>
         <ol>
-          <li><b>Now</b>${STAKE} leaves your wallet and is held for you.</li>
+          <li><b>Now</b>{what} leaves your wallet and is held {sui ? "on Sui. Nobody can spend it, not even us" : "for you"}.</li>
           <li><b>Your pace</b>Finish the lessons and win the battles. There&apos;s no deadline.</li>
-          <li><b>Done</b>All ${STAKE} comes back to you.</li>
+          <li><b>Done</b>{sui ? `All ${what} goes back to the wallet it came from, and we pay the fee.` : `All ${what} comes back to you.`}</li>
         </ol>
-        <button className="btn light" onClick={short ? onAdd : onPay}>{short ? "Add test dollars first" : `Commit $${STAKE}`}</button>
-        <button className="swap" onClick={onBack}>Not yet</button>
-        <p className="test">You have ${save.wallet} in test dollars. No real money moves.</p>
+        {sui ? <Hold course={c} onAsk={onAsk} onHeld={onHeld} /> : (
+          <>
+            <button className="btn light" onClick={short ? onAdd : onPay}>{short ? "Add test dollars first" : `Commit $${STAKE}`}</button>
+            <p className="test">You have ${save.wallet} in test dollars. No real money moves.</p>
+          </>
+        )}
+        {canHold && <button className="swap" onClick={() => setSui(!sui)}>{sui ? "No wallet? Use test dollars" : "Hold it on Sui instead"}</button>}
       </div>
     </section>
   );

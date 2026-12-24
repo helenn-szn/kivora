@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Fish } from "./fish.ts";
 import type { Ask } from "./kivo.ts";
 import { keep, learn, memoryOf, recall } from "./memory.ts";
+import type { HeldNow } from "./deposit.ts";
 import type { Save } from "./save.ts";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
@@ -113,6 +114,18 @@ export async function claimCertificate(course: string, to: string): Promise<{ id
   if (!data.session) return { problem: "login" };
   try {
     const r = await fetch("/api/certificate", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ course, to }) });
+    return await r.json();
+  } catch {
+    return { problem: "down" };
+  }
+}
+
+/** Asks Kivora about this player's deposit on Sui. If the course is finished, this is also what sends it back. */
+export async function askDeposit(course: string): Promise<HeldNow | { problem: string }> {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return { problem: "login" };
+  try {
+    const r = await fetch("/api/deposit", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ course }) });
     return await r.json();
   } catch {
     return { problem: "down" };

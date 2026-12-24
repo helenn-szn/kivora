@@ -1,5 +1,5 @@
 "use client";
-import { COURSES, STAKE, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
+import { COURSES, STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, nextCourse, pathFor, placeIn, restFor, type Course } from "@/lib/courses.ts";
 import type { Contests } from "@/lib/contest.ts";
 import { KNOW } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
@@ -145,7 +145,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
           <div className="hin"><small>All done</small><h2>You finished every course</h2><div className="cta"><button className="btn light" onClick={() => onTab("battle")}>Go and win something</button></div></div>
         ) : (
           <div className="hin">
-            <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "free" ? "Free course" : deal === "none" ? tried ? `$${STAKE} to unlock` : "Free lesson" : `$${STAKE} back when you finish`}</span>}</div>
+            <div className="hrow"><small>{c.name}</small>{deal !== "back" && <span className="left">{deal === "free" ? "Free course" : deal === "none" ? tried ? `$${STAKE} to unlock` : "Free lesson" : `${stakeIn(save, c)} back when you finish`}</span>}</div>
             <h2>{deal === "none" ? (tried ? "Liked it? Keep going" : free.title) : place.lesson?.title ?? `Battle: ${STAGES[place.stage].name}`}</h2>
             {deal === "none" && tried ? (
               <div className="cta"><button className="btn light" onClick={() => onCommit(c)}>Unlock the course</button></div>
@@ -200,7 +200,7 @@ function CourseCard({ course: c, save, step, onOpen }: { course: Course; save: S
   return (
     <button className={`ccard lk-${c.id}`} onClick={onOpen}>
       {c.free ? <Cities /> : <Art name={c.id} />}
-      <span className="ctag">{deal === "back" ? "Finished" : deal === "on" ? `$${STAKE} back at the end` : step === 1 ? "Start here" : step ? `Step ${step}` : c.tag}</span>
+      <span className="ctag">{deal === "back" ? "Finished" : deal === "on" ? `${stakeIn(save, c)} back at the end` : step === 1 ? "Start here" : step ? `Step ${step}` : c.tag}</span>
       <strong>{c.name}</strong>
       <span>{c.about}</span>
       <span className="cfoot"><span>{deal === "none" || (deal === "free" && !doneIn(save, c)) ? `${n} lessons, ${minutesIn(c, save.know)} min` : `${doneIn(save, c)} of ${n} lessons`}</span><b>{deal === "free" ? (all ? "Done" : doneIn(save, c) ? "Continue" : "Start") : deal === "back" ? "Done" : deal !== "none" ? "Continue" : tried ? "Unlock" : "Try free"}</b></span>

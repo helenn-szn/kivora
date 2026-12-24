@@ -1,5 +1,6 @@
 // The courses people pick from. Each one is a group of levels.
 import { lessonsAt, minutesFor, type Know, type Lesson } from "./course.ts";
+import { HOLD_SAID } from "./deposit.ts";
 import { move, type Save } from "./save.ts";
 
 export type Course = { id: string; name: string; about: string; tag: string; stages: number[]; /** Colours, from globals.css. */ look: string; /** No deposit, and every lesson open from the start. */ free?: boolean };
@@ -52,10 +53,14 @@ export const nextCourse = (s: Save): Course | undefined => {
 export const STAKE = 20;
 export type Deal = "free" | "none" | "on" | "back";
 export const dealFor = (s: Save, c: Course): Deal =>
-  c.free ? "free" : !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : "on";
-/** Money still waiting on a finished course. */
-export const atStake = (s: Save) => COURSES.filter((c) => dealFor(s, c) === "on").length * STAKE;
+  c.free ? "free" : s.held[c.id] ? (s.held[c.id].back ? "back" : "on") : !s.deposits[c.id] ? "none" : s.refunds.includes(c.id) ? "back" : "on";
+/** What they put down, or would, in words. */
+export const stakeIn = (s: Save, c: Course) => (s.held[c.id] ? HOLD_SAID : `$${STAKE}`);
+/** Finished courses whose coins are still held on Sui. */
+export const owedOnSui = (s: Save) => COURSES.filter((c) => s.held[c.id] && !s.held[c.id].back && finished(s, c));
+/** Test dollars still waiting on a finished course. */
+export const atStake = (s: Save) => COURSES.filter((c) => dealFor(s, c) === "on" && !s.held[c.id]).length * STAKE;
 export const commit = (s: Save, c: Course): Save => ({ ...move(s, `Put down for ${c.name}`, -STAKE), course: c.id, deposits: { ...s.deposits, [c.id]: new Date().toISOString() } });
 /** Pays back every finished course. */
 export const settle = (s: Save): Save =>
-  COURSES.filter((c) => dealFor(s, c) === "on" && finished(s, c)).reduce((now, c) => ({ ...move(now, `Finished ${c.name}`, STAKE), refunds: [...now.refunds, c.id] }), s);
+  COURSES.filter((c) => dealFor(s, c) === "on" && !s.held[c.id] && finished(s, c)).reduce((now, c) => ({ ...move(now, `Finished ${c.name}`, STAKE), refunds: [...now.refunds, c.id] }), s);

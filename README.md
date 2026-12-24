@@ -36,7 +36,7 @@ Every lesson links to the official guide its facts came from. The working Move e
 ## What comes next
 
 - [ ] Sign in with Google through zkLogin
-- [ ] A commitment deposit on Sui Testnet that you get back when you finish
+- [ ] Publish the course deposit on Sui Testnet. It's written and tested, in `move-deposit/`
 - [ ] Battle results on Sui
 - [ ] A shared leaderboard
 
@@ -47,6 +47,8 @@ Every lesson links to the official guide its facts came from. The working Move e
 - **Book of certificates given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
 
 The server checks your login and your saved progress before it issues one. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
+
+**The course deposit** isn't published yet, so the app still uses test dollars. In `move-deposit/`, a player's coins can only ever go back to the address that put them down. There's no deadline, nobody can take them early, and Kivora can't move them anywhere else. Kivora's server is what says a course is finished, so if Kivora ever shut down, coins still held would stay held. It's for Testnet's free coins only.
 
 What you ask Kivo still goes to Groq at that moment, with a few related things you asked before, because they run his AI. Testnet's Walrus keeps a file for 53 days at most, and each save starts that again. Testnet's key services come with no promise to run forever, so the memory on your device stays the main copy.
 
