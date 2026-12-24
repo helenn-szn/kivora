@@ -84,18 +84,18 @@ async function paint(canvas: HTMLCanvasElement, look: Look, f: Facts, wide: numb
   // The picture gets whatever room the title leaves.
   if (look !== "topic") {
     const shape = art.height / art.width;
-    const w = look === "kivo" ? 860 : Math.min(look === "trophy" ? 560 : 800, (1108 - y - 30) / shape);
+    const w = look === "kivo" ? (f.pot ? 780 : 860) : Math.min(look === "trophy" ? 560 : 800, (1108 - y - 30) / shape);
     c.save();
     c.shadowColor = "#00002655";
     c.shadowBlur = 60 * (wide / W);
     c.shadowOffsetY = 26 * (wide / W);
-    c.drawImage(art, look === "kivo" ? (W - w) / 2 : W - w - (look === "trophy" ? 60 : 30), look === "kivo" ? Math.max(500, y + 24) : 1105 - w * shape, w, w * shape);
+    c.drawImage(art, look === "kivo" ? (f.pot ? -30 : (W - w) / 2) : W - w - (look === "trophy" ? 60 : 30), look === "kivo" ? Math.max(500, y + 24) : 1105 - w * shape, w, w * shape);
     c.restore();
   }
 
   if (f.pot) {
     // A prize gets a sticker. They're test dollars, so it says so.
-    const [x, cy] = look === "kivo" ? [866, Math.max(700, y + 170)] : [236, Math.max(810, y + 200)];
+    const [x, cy] = look === "kivo" ? [898, Math.max(700, y + 170)] : [236, Math.max(810, y + 200)];
     c.save();
     c.translate(x, cy);
     c.rotate(-0.13);
