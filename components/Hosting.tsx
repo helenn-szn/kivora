@@ -44,7 +44,7 @@ export function ContestCard({ contests, onOpen, onHost, onAll }: CardProps) {
   const list = contests?.list.filter((c) => now < c.ends) ?? [];
   return (
     <section className="hero main chub">
-      <h2>Contests</h2>
+      <h2>Host one, or join one</h2>
       <p>Same questions, one try, best score wins. Always free to enter.</p>
       <div className="cta"><button className="btn light" onClick={onHost}>Host a contest</button><JoinForm onOpen={onOpen} /></div>
       {list.length > 0 && <ul className="crows">{list.slice(0, 3).map((c) => <Row key={c.id} c={c} now={now} onOpen={() => onOpen(c.id)} />)}</ul>}
