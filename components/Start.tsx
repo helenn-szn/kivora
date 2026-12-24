@@ -19,7 +19,7 @@ import { Pop } from "./Pop.tsx";
 // Wallets only exist in the browser, so this part loads there.
 const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your certificate…</p></section> });
 const Hold = dynamic(() => import("./Hold.tsx"), { ssr: false, loading: () => <button className="btn light" disabled>Getting it ready…</button> });
-const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <><button type="button" className="btn" disabled><span className="gmark"><GoogleMark /></span>Continue with Google</button><button type="button" className="btn alt" disabled><Icon name="mail" />Continue with email</button><button type="button" className="btn alt" disabled><Icon name="wallet" />Use a Sui wallet</button></> });
+const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <><button type="button" className="btn" disabled><span className="gmark"><GoogleMark /></span>Continue with Google</button><button type="button" className="btn alt" disabled><Icon name="mail" />Continue with email</button></> });
 
 /** A password box that can show what's typed. */
 function PasswordBox({ label = "Password", old }: { label?: string; /** They already have this password, rather than picking one. */ old?: boolean }) {
