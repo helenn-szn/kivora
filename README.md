@@ -10,6 +10,7 @@ Built for CLAY Hackathon III.
 
 - **[Try a class](https://kivora-weld.vercel.app)** from the first page. No account needed
 - **[For judges](https://kivora-weld.vercel.app/judge):** starts you one battle from the end of a course, on your own copy, so you can see the money come back and the certificate. A certificate earned this way says "Judge's preview" on it
+- **[Check it on Sui](https://kivora-weld.vercel.app/sui):** every program, wallet and record, with links
 
 ## What works today
 

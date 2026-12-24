@@ -86,6 +86,7 @@ export function Landing({ onTry, onForm }: Props) {
             {canHold && <li data-scroll=""><Icon3 name="bars" /><div><h3>Your deposit is held by code</h3><p>The coins can only go back to the wallet that put them down. Nobody can change that, us included.</p></div><Out href={onSui(DEPOSITS.package)}>See the contract</Out></li>}
             <li data-scroll=""><Icon3 name="wallet" /><div><h3>You send your first SUI</h3><p>Kivora checks on the network that it really arrived, then shows you what the fee was for.</p></div><Out href={`https://suiscan.xyz/testnet/account/${KIVO_WALLET}`}>See Kivora&apos;s wallet</Out></li>
           </ul>
+          <a className="btn light all" href="/sui">See everything on Sui</a>
         </div>
       </section>
 
@@ -96,7 +97,7 @@ export function Landing({ onTry, onForm }: Props) {
         <footer>
           <p>Made by a team of two for CLAY Hackathon III. Kivora will never ask for your recovery phrase.</p>
           <p>{LOFI_NOTE} {ownerNote("walrus")} {ownerNote("seal")}</p>
-          <nav aria-label="More"><a href={REPO} target="_blank" rel="noreferrer">Read the code</a><a href="/judge">For judges</a><a href="/privacy">Privacy</a><a href="https://docs.sui.io" target="_blank" rel="noreferrer">Official Sui docs</a></nav>
+          <nav aria-label="More"><a href={REPO} target="_blank" rel="noreferrer">Read the code</a><a href="/judge">For judges</a><a href="/sui">On Sui</a><a href="/privacy">Privacy</a><a href="https://docs.sui.io" target="_blank" rel="noreferrer">Official Sui docs</a></nav>
         </footer>
       </section>
     </div>

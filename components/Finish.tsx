@@ -84,6 +84,7 @@ export function Judge({ taken, onBattle, onLesson, onHome }: { /** Someone is lo
           <>
             <button className="btn light" onClick={onLesson}><Icon name="mic" />Take a class with Lofi first</button>
             <button className="btn ghosty" onClick={onBattle}>Fight the last battle</button>
+            <a className="swap" href="/sui">Check what&apos;s on Sui</a>
           </>
         )}
       </div>
