@@ -216,7 +216,7 @@ const ideasFor = (name: string) => {
   const n = 10 + Math.floor(Math.random() * 89);
   return [`${name}${n}`, `its${name}`, `hey${name}`, `the${name}`, `${name}onsui`, `${name}_${n}`].filter((x) => x.length <= MOST);
 };
-/** Six different animals, with the player's own first. */
+/** Six different people, with the player's own first. */
 const sixFish = (mine: Fish): Fish[] => [mine, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter((c) => c !== mine.c)).slice(0, 5).map((c) => ({ ...randomFish(), c }))];
 const same = (a: Fish, b: Fish) => a.c === b.c && a.w === b.w && a.e === b.e && a.x === b.x;
 
