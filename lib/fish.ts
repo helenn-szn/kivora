@@ -1,4 +1,4 @@
-// Draws the people players pick for themselves, and Kivora's logo, as SVG text.
+// Draws the people players pick for themselves, as SVG text.
 // Saved accounts, battle links and the database all call a face a "fish", because the first ones were. The four numbers still fit.
 export type Fish = { c: number; w: number; e: number; x: number };
 export type Mood = "flat" | "smug" | "shout" | /** Looking away, for passwords. */ "shut";
@@ -101,10 +101,7 @@ export function drawFish(v: Fish): string {
 }
 export const FACES = PEOPLE.map((p) => p.name);
 
-/** Kivora's logo: a speech bubble with an attitude, for a teacher who talks back. */
-export const drawLogo = () =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Kivora"><path d="M64 14h72a50 50 0 0 1 50 50v42a50 50 0 0 1-50 50h-28l-44 34q-6 4-6-4v-30.400A50 50 0 0 1 14 106V64a50 50 0 0 1 50-50Z" fill="#ffd33d"/><circle cx="68" cy="82" r="21" fill="#fff"/><circle cx="132" cy="82" r="21" fill="#fff"/><circle cx="73" cy="85" r="10.500" fill="#12131a"/><circle cx="127" cy="85" r="10.500" fill="#12131a"/><path d="M42 50L92 74V44H42ZM158 50L108 74V44h50Z" fill="#ffd33d"/><path d="M45 55L89 74M155 55L111 74M80 126q24 12 42-9" fill="none" stroke="#12131a" stroke-width="10" stroke-linecap="round"/></svg>`;
-
+export const LOGO = "/teacher/logo.webp";
 /** The teacher's picture for a mood. He has two faces: calm, and shouting. */
 export const faceOf = (mood?: Mood) => `/teacher/${mood === "shout" ? "loud" : "calm"}.webp`;
 

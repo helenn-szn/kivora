@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Topic } from "@/lib/contest.ts";
-import { drawLogo, faceOf } from "@/lib/fish.ts";
+import { faceOf, LOGO } from "@/lib/fish.ts";
 import { fit, howLine, IMAGE_MAX, isImage, topicLine, whenLine, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
 
 const [W, H] = [1080, 1350];
@@ -30,7 +30,7 @@ const load = (src: string) => {
   }
   return pictures.get(src)!;
 };
-const logo = () => load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawLogo().replace("<svg ", '<svg width="900" height="900" '))}`);
+const logo = () => load(LOGO);
 
 /** Draws one of our designs, 1080 by 1350. */
 async function paint(canvas: HTMLCanvasElement, look: Look, f: Facts, wide: number, current: () => boolean) {
@@ -68,8 +68,8 @@ async function paint(canvas: HTMLCanvasElement, look: Look, f: Facts, wide: numb
     c.fillRect(0, 0, W, H);
   }
 
-  c.drawImage(face, PAD - 8, 54, 74, 74);
-  say("Kivora", PAD + 76, 108, 46);
+  c.drawImage(face, PAD - 10, 38, 98, 98);
+  say("Kivora", PAD + 98, 108, 46);
   font(30, 560);
   let host = `Hosted by ${f.host}`;
   while (host.length > 14 && c.measureText(host).width > 480) host = `${host.slice(0, -2)}…`.replace("……", "…");

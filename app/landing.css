@@ -47,7 +47,7 @@
 .wtop{display:flex;align-items:center;gap:12px}.wtop .ico{background:#ffffff2b;color:#fff}
 /* The official Walrus and Seal artwork is never cropped. */
 .lp-courses .a-walrus .mark{height:57%;max-width:94%;left:50%;transform:translateX(-50%);top:7%;bottom:auto}.lp-courses .a-seal .mark{width:54%;left:16px;top:22px;bottom:auto;transform:none}
-.brand{display:inline-flex;align-items:center;gap:7px}.brand>span{width:1.5em;flex:none}.brand svg{display:block}
+.brand{display:inline-flex;align-items:center;gap:7px}.brand>img{width:1.95em;height:auto;flex:none;margin:-.3em 0}
 
 /* The opening scene. Hero.tsx sets the variables as the page scrolls. */
 .hx{height:340svh;position:relative}

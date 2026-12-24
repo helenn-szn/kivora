@@ -1,5 +1,5 @@
 import { Photo } from "./Face.tsx";
-import { drawFish, drawLogo, faceOf, SEA, type Fish, type Mood } from "@/lib/fish.ts";
+import { drawFish, faceOf, LOGO, SEA, type Fish, type Mood } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
 
@@ -15,7 +15,9 @@ export const Teacher = ({ mood }: { mood?: Mood }) => (
   </span>
 );
 
-export const Logo = () => <span style={{ display: "block" }} dangerouslySetInnerHTML={{ __html: drawLogo() }} />;
+/** Lofi with his stick, put together from his team's own drawing. */
+// eslint-disable-next-line @next/next/no-img-element
+export const Logo = () => <img className="logo" src={LOGO} alt="" width={512} height={512} />;
 /** The logo and the name. */
 export const Brand = () => <span className="brand"><Logo />Kivora</span>;
 

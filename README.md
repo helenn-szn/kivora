@@ -99,5 +99,5 @@ Lofi speaks with the voice built into the player's phone or browser, so classes 
 | `lib/roasts.ts` | Lofi's other lines |
 | `lib/game.ts` | Dealing and scoring |
 | `lib/challenge.ts` | Making and checking battle links |
-| `lib/fish.ts` | Draws the characters players pick, and the logo |
+| `lib/fish.ts` | Draws the characters players pick |
 | `components/` | The screens |
