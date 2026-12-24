@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Mood } from "@/lib/fish.ts";
 import { LEVELS, RIGHT as WELL_DONE } from "@/lib/roasts.ts";
-import { Brand, Icon, Teacher } from "./bits.tsx";
+import { Brand, follow, Icon, Teacher } from "./bits.tsx";
 
 type Props = { onTry: (call: boolean) => void; onForm: (login: boolean) => void };
 
@@ -94,7 +94,7 @@ export function Hero({ onTry, onForm }: Props) {
 
   return (
     <section ref={track} className={still ? "hx still" : "hx"} aria-label="Meet Lofi">
-      <div ref={stage} className="hx-stage main">
+      <div ref={stage} className="hx-stage main" onPointerMove={follow}>
         <span className="hx-bars" aria-hidden="true"><i /><i /><i /><i /></span>
         <nav className="lp-nav" aria-label="Main">
           <Brand />

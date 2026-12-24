@@ -71,3 +71,8 @@
 .dd li{display:flex;align-items:center;gap:12px;min-height:46px;padding:7px 12px;border-radius:15px;font-size:16px;font-weight:600;letter-spacing:-.01em;cursor:pointer}.dd li.at{background:var(--well)}.dd li[aria-selected=true]{color:var(--deep)}.dd li .pc{width:32px;height:32px;flex:none}.dd li>span{flex:1;min-width:0}.dd li small{display:block;font-size:13.5px;font-weight:480;letter-spacing:0;color:var(--mute)}.dd li>svg:last-child:not(.pc){width:17px;flex:none;color:var(--sea)}
 @media(max-width:480px){.cxgrid{gap:8px}.dd>button{gap:9px;padding:9px 12px 9px 10px;min-height:66px;border-radius:18px}.dd>button>.pc{width:28px;height:28px}.dd>button b{font-size:15.5px}.dd>button>svg:last-child{width:11px}.dd li{padding:7px 10px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.dd ul,.cxown{animation:none}}
+
+/* Lofi's eyes. They follow the pointer, look away from passwords, and glance around by themselves on a phone. */
+.pupil{transform:translate(calc(var(--ex,0)*30px),calc(var(--ey,0)*13px));transition:transform .14s ease-out}.pupil.away{transform:translate(-36px,-10px);transition-duration:.3s}
+@media(hover:none){.hx-kivo .pupil,.dkivo .pupil:not(.away){animation:glance 7s ease-in-out infinite}}@keyframes glance{0%,34%,100%{transform:none}38%,52%{transform:translate(-30px,2px)}57%,72%{transform:translate(28px,4px)}77%{transform:none}}
+@media(prefers-reduced-motion:reduce){.pupil{animation:none!important;transition:none}}

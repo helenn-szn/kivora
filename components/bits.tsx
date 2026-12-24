@@ -1,5 +1,6 @@
+import { useId, type PointerEvent } from "react";
 import { Photo } from "./Face.tsx";
-import { drawFish, faceOf, LOGO, SEA, type Fish, type Mood } from "@/lib/fish.ts";
+import { drawFish, EYES, LOGO, SEA, type Fish, type Mood } from "@/lib/fish.ts";
 
 export type Player = { name: string; img: string; fish: Fish };
 
@@ -9,11 +10,39 @@ export const FishPic = ({ fish }: { fish: Fish }) => (
 );
 
 /** Lofi the Yeti, who teaches. The two faces are cut from pictures his own team made. Don't redraw or recolour them. */
-export const Teacher = ({ mood }: { mood?: Mood }) => (
-  <span style={{ display: "block" }}>
-    <svg viewBox="0 0 200 200" role="img" aria-label="Lofi the Yeti"><image href={faceOf(mood)} x={mood === "shout" ? -4 : 8} y={mood === "shout" ? -4 : 8} width={mood === "shout" ? 208 : 184} height={mood === "shout" ? 208 : 184} /></svg>
-  </span>
-);
+export function Teacher({ mood }: { mood?: Mood }) {
+  const id = useId();
+  const face = mood === "shout" ? "loud" : "calm";
+  const [at, size] = mood === "shout" ? [-4, 208] : [8, 184];
+  return (
+    <span style={{ display: "block" }}>
+      <svg viewBox="0 0 200 200" role="img" aria-label="Lofi the Yeti">
+        <svg x={at} y={at} width={size} height={size} viewBox="0 0 1000 1000">
+          <image href={`/teacher/${face}-open.webp`} width="1000" height="1000" />
+          {EYES[face].map((e, i) => (
+            <g key={i} clipPath={`url(#${id}${i})`}>
+              <clipPath id={`${id}${i}`}><path d={e.open} /></clipPath>
+              <g className={mood === "shut" ? "pupil away" : "pupil"}>
+                <circle cx={e.pupil[0]} cy={e.pupil[1]} r={e.pupil[2]} fill="#040509" />
+                <circle cx={e.shine[0]} cy={e.shine[1]} r={e.shine[2]} fill="#fff" />
+              </g>
+            </g>
+          ))}
+        </svg>
+      </svg>
+    </span>
+  );
+}
+/** Makes his eyes follow the pointer, anywhere inside the element this is given to. */
+export function follow(e: PointerEvent<HTMLElement>) {
+  const face = e.currentTarget.querySelector(".pupil")?.closest("svg")?.getBoundingClientRect();
+  if (!face) return;
+  const [x, y] = [e.clientX - (face.left + face.width * 0.66), e.clientY - (face.top + face.height * 0.34)];
+  const far = Math.max(1, Math.hypot(x, y));
+  const reach = Math.min(1, far / 170);
+  e.currentTarget.style.setProperty("--ex", ((x / far) * reach).toFixed(2));
+  e.currentTarget.style.setProperty("--ey", ((y / far) * reach).toFixed(2));
+}
 
 /** Lofi with his stick, put together from his team's own drawing. */
 // eslint-disable-next-line @next/next/no-img-element

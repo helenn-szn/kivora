@@ -9,7 +9,7 @@ import { YEARS } from "@/lib/lessons/camp.ts";
 import { FACES, randomFish, type Fish, type Mood } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { Brand, Avatar, Icon, Icon3, GoogleMark, Teacher } from "./bits.tsx";
+import { Brand, Avatar, follow, Icon, Icon3, GoogleMark, Teacher } from "./bits.tsx";
 import { Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
@@ -95,12 +95,12 @@ export function Welcome({ problem, start, tried, onTry, onBack }: { problem: str
     setSaid("");
   };
   const wrong = said || problem;
-  const line = secret ? "I'm trying not to look." : wrong ? "Well, that went badly." : step === "forgot" ? "Forgot it already?" : step === "sent" ? "Now go and look." : step === "email" ? "Go on. I don't bite." : login ? "You came back. I'm almost touched." : tried ? "You survived. Now sign up." : "I teach Sui. Loudly.";
+  const line = secret ? "I'm not looking." : wrong ? "Well, that went badly." : step === "forgot" ? "Forgot it already?" : step === "sent" ? "Now go and look." : step === "email" ? "Go on. I don't bite." : login ? "You came back. I'm almost touched." : tried ? "You survived. Now sign up." : "I teach Sui. Loudly.";
   const title = step === "sent" ? "Check your email" : step === "forgot" ? "Get a new password" : login ? "Log in" : tried ? "Keep your progress" : "Create your account";
   const under = step === "sent" ? `If ${email.trim()} has a Kivora account, a link is on its way. Open it on this device. Look in spam too.` : step === "forgot" ? "We'll email you a link to pick one." : step === "email" ? "" : login ? "Your courses are where you left them." : tried ? "Your lessons and XP come with you." : "It's free, and so is your first lesson.";
   const mail = <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" autoFocus required /></label>;
   return (
-    <section className="welcome door">
+    <section className="welcome door" onPointerMove={follow}>
       <div className="greet">
         <div className="wtop">{onBack && <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>}<Brand /></div>
         <p key={line} className="bub" aria-live="polite">{line}</p>
@@ -163,7 +163,7 @@ export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange
   useEffect(() => void window.scrollTo(0, 0), [step]);
   const line = [me ? `Hi. I'm ${me}.` : "Hi. I'm… who am I?", KNOW.find((k) => k.id === know)?.reply ?? "Fine. What do you know?", SOUNDS[save.level].line][step];
   return (
-    <section className="welcome door setup2">
+    <section className="welcome door setup2" onPointerMove={follow}>
       <div className="greet">
         <div className="wtop"><Brand /></div>
         <p key={step ? line : 0} className="bub" aria-live="polite">{line}</p>
