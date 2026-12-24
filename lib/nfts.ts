@@ -59,5 +59,7 @@ export async function nftsOf(owner: string): Promise<Nft[]> {
     return ids.length ? (await client.core.getObjects({ objectIds: ids.slice(0, 50), include: { display: true } })).objects : [];
   });
   const all = (await Promise.all([outside.then((x) => x.flat()), ...inside])).flat();
-  return [...new Map(all.map((o) => readNft(o, owner)).filter((n) => n !== null).map((n) => [n.id, n])).values()];
+  const mine = [...new Map(all.map((o) => readNft(o, owner)).filter((n) => n !== null).map((n) => [n.id, n])).values()];
+  // In the order of the list above, so Lofi's own come first.
+  return mine.sort((a, b) => COLLECTION_NAMES.indexOf(a.collection) - COLLECTION_NAMES.indexOf(b.collection));
 }
