@@ -8,9 +8,9 @@ type Props = { onTry: (call: boolean) => void; onForm: (login: boolean) => void 
 
 // One question about something that costs people real money. Each answer has a line for every roast level.
 const ANSWERS: { text: string; lines: string[] }[] = [
-  { text: "Sign it. The 40 SUI is a deposit", lines: ["A deposit. To a stranger. Interesting.", "A deposit? For FREE money?", "Deposit, my ass. It's gone, damn it!"] },
+  { text: "Sign it. The 40 SUI is a deposit", lines: ["A deposit. To a stranger. Interesting.", "A deposit? For FREE money?", "A DEPOSIT? It's GONE!"] },
   { text: "Reject it", lines: WELL_DONE.map((l) => l[0]) },
-  { text: "Sign it, and cancel if nothing comes", lines: ["There's no cancel. That's the point.", "Cancel it? With WHAT?", "There is no damn cancel!"] },
+  { text: "Sign it, and cancel if nothing comes", lines: ["There's no cancel. That's the point.", "Cancel it? With WHAT?", "There IS no cancel!"] },
 ];
 const RIGHT = 1;
 const POKES = ["Hands off.", "Do that again. I dare you.", "I'm telling the validators.", "This is how you spend your day?"];
@@ -138,7 +138,7 @@ export function Hero({ onTry, onForm }: Props) {
             <p className="hx-why">{done ? "Your wallet shows what will really happen. The site shows what it wants you to believe." : ""}</p>
             <div className="lp-level">
               <span id="lp-level">How rude is he?</span>
-              <div className="seg" role="group" aria-labelledby="lp-level">{LEVELS.map((l, i) => <button key={l} aria-pressed={level === i} onClick={() => setLevel(i)}>{i === 2 ? "Swears" : l}</button>)}</div>
+              <div className="seg" role="group" aria-labelledby="lp-level">{LEVELS.map((l, i) => <button key={l} aria-pressed={level === i} onClick={() => setLevel(i)}>{i === 2 ? "Madness" : l}</button>)}</div>
             </div>
           </div>
         </div>

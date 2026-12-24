@@ -22,7 +22,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "That was close to being an answer.",
       "You joined a Sui quiz without knowing what Sui is. Incredible confidence.",
-      "What the hell was that answer?",
+      "WHAT was that answer?",
     ],
   },
   {
@@ -33,7 +33,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "It has the same name as the network. Just saying.",
       "The answer was in the question. In the name. On the page.",
-      "It's called SUI. On Sui. For fuck's sake.",
+      "It's called SUI. On Sui. It's in the NAME!",
     ],
   },
   {
@@ -44,7 +44,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Not quite. Think of things you can hold.",
       "You guessed, and it showed.",
-      "That answer is an object too. An object of shame, damn it.",
+      "That answer is an object too. An object of SHAME!",
     ],
   },
   {
@@ -55,7 +55,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "A fair guess, if you were asleep.",
       "It stores files. That answer belongs in the bin, not the storage.",
-      "It stores shit safely. You just lost yours.",
+      "It stores things SAFELY! You just lost yours!",
     ],
   },
   {
@@ -66,7 +66,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Careful. That mistake has consequences.",
       "Please stay away from other people's photos.",
-      "Congratulations, your private photo is now everyone's damn wallpaper.",
+      "Congratulations! Your private photo is now everyone's WALLPAPER!",
     ],
   },
   {
@@ -77,7 +77,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "The name is a small clue.",
       "Seal. It seals things. Take your time.",
-      "It's called SEAL. How much more help do you bloody need?",
+      "It's called SEAL! How much more help do you NEED?",
     ],
   },
   {
@@ -88,7 +88,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "It has \"test\" in the name. We move on.",
       "Testnet. For testing. I'll wait.",
-      "It's for testing, and you still failed the damn test.",
+      "It's for TESTING! And you still failed the test!",
     ],
   },
   {
@@ -99,7 +99,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Sadly, no. That would be convenient.",
       "Free money was on the table and you missed it.",
-      "They give it away for free and you still fucked it up.",
+      "They give it away for FREE and you still missed it!",
     ],
   },
   {
@@ -110,7 +110,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Off by a little. Or by millions.",
       "Please never count anyone's change.",
-      "You were wrong by hundreds of millions. That's almost a damn talent.",
+      "You were wrong by hundreds of MILLIONS! That's almost a talent!",
     ],
   },
   {
@@ -121,7 +121,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Hmm. No. But said with feeling.",
       "That answer expired before the file did.",
-      "Wrong as hell. Even the file is embarrassed.",
+      "So wrong! Even the FILE is embarrassed!",
     ],
   },
   {
@@ -132,7 +132,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "A nice language. Not that one.",
       "Move. As in, move on from that answer.",
-      "It's Move. Now move your damn finger to the right button.",
+      "It's MOVE! Now move your finger to the right button!",
     ],
   },
   {
@@ -143,7 +143,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "No, but I admire the imagination.",
       "If that were true, we'd all be in trouble.",
-      "Validators, damn it. They work all day and you forgot them.",
+      "VALIDATORS! They work all day and you forgot them!",
     ],
   },
   {
@@ -165,7 +165,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Time will tell. It just did.",
       "It's time. You ran out of it.",
-      "It means a period of time, like the one you just bloody wasted.",
+      "It means a period of TIME! Like the one you just wasted!",
     ],
   },
   {
@@ -176,7 +176,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "So close to spelling the first half.",
       "WAL. For Walrus. They tried to help you.",
-      "WAL. WAL-rus. How the hell did you miss it?",
+      "WAL! WAL-rus! HOW did you miss it?",
     ],
   },
   {
@@ -187,7 +187,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "A better name, honestly. Still wrong.",
       "It's a blob. Like that answer.",
-      "A blob. A damn blob. The funniest word here and you missed it.",
+      "A BLOB! The funniest word here and you missed it!",
     ],
   },
   {
@@ -198,7 +198,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Gentle correction: no.",
       "That's a printer. You're thinking of a printer.",
-      "That would be the worst damn lock ever made.",
+      "That would be the WORST lock ever made!",
     ],
   },
   {
@@ -209,7 +209,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Manners are lovely. They're not security.",
       "Remind me never to lend you my keys.",
-      "Hell of a security plan. Burglars love you.",
+      "What a security plan! Burglars LOVE you!",
     ],
   },
   {
@@ -220,7 +220,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Wishful thinking. I respect it.",
       "Confident, and completely unlocked.",
-      "Bold as hell. Your files are now public.",
+      "Bold! Very bold! Your files are now PUBLIC!",
     ],
   },
   {
@@ -231,7 +231,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "One person losing it would be awkward.",
       "That's how secrets become news.",
-      "One key, one idiot, one disaster. No, damn it.",
+      "One key, one mistake, one DISASTER! No!",
     ],
   },
   {
@@ -242,7 +242,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Not that. Think about what a version is for.",
       "Versions. Like the ones on your phone. The ones you ignore.",
-      "Changed. It CHANGED. Bloody hell.",
+      "Changed! It CHANGED! I need to lie down!",
     ],
   },
   {
@@ -253,7 +253,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Sui is a bit pickier than that.",
       "With maths like that, I'd rob your blockchain by lunch.",
-      "You just handed the network to crooks. Nice damn work.",
+      "You just handed the network to CROOKS! Lovely work!",
     ],
   },
   {
@@ -264,7 +264,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "All or nothing, remember?",
       "Half a transaction. Like half a parachute.",
-      "It's all or fucking nothing. That's the whole point.",
+      "It's ALL or NOTHING! That's the whole point!",
     ],
   },
   {
@@ -275,7 +275,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "There's money in cleaning up. Hint.",
       "You left money on the floor and walked past it.",
-      "Free money, and you said no. Unbelievable, damn it.",
+      "FREE money! And you said NO! Unbelievable!",
     ],
   },
   {
@@ -286,7 +286,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "IDs come from the contents. Try that thought.",
       "The ID is made from the file. You changed the file. Join the dots.",
-      "New file, new damn ID. How is this hard?",
+      "New file, new ID! HOW is this hard?",
     ],
   },
   {
@@ -297,7 +297,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "That would get expensive.",
       "Fifty vans for fifty parcels. You'd bankrupt a pizza shop.",
-      "That bill would make you cry, damn it. Quilt!",
+      "That bill would make you CRY! Quilt! QUILT!",
     ],
   },
   {
@@ -308,7 +308,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Think about what he already has.",
       "You changed the lock and forgot he's inside.",
-      "He still has the damn key, genius plan or not.",
+      "He still has the KEY! Genius plan or not!",
     ],
   },
   {
@@ -319,7 +319,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Count them again.",
       "3 out of 3 means three. I checked. Twice.",
-      "Three means THREE. Two is not three. What the hell.",
+      "Three means THREE! Two is not three! It never was!",
     ],
   },
   {
@@ -330,7 +330,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "It stays closer to home than that.",
       "You'd hand your wallet to a stranger with a server.",
-      "You just gave your coins away in your head. Damn.",
+      "You just gave your coins AWAY! In your HEAD!",
     ],
   },
   {
@@ -341,7 +341,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "That one wouldn't wait for your price.",
       "Congratulations, you bought it at any price. Any.",
-      "You just paid whatever the hell they asked.",
+      "You just paid WHATEVER they asked!",
     ],
   },
   {
@@ -352,7 +352,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Something was slipping. Hint.",
       "The price slipped. So did you.",
-      "It slips. SLIPPAGE. It's in the damn name.",
+      "It slips! SLIPPAGE! It's in the NAME!",
     ],
   },
   {
@@ -363,7 +363,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "That one really does need trust.",
       "You'd put the search box on a blockchain. I can tell.",
-      "That's the one part people care about, damn it.",
+      "That's the ONE part people care about!",
     ],
   },
   {
@@ -374,7 +374,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Think about who's already in the room.",
       "Enjoy your empty market. Bring a book.",
-      "An empty shop with a sign. That's your plan. Hell.",
+      "An empty shop with a SIGN! That's your plan!",
     ],
   },
   {
@@ -385,7 +385,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Drop. As in, let go of.",
       "The answer was the word. The actual word.",
-      "It drops! It bloody DROPS!",
+      "It drops! It just DROPS!",
     ],
   },
   {
@@ -396,7 +396,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Would you want tickets people can copy?",
       "You just let everyone photocopy the front row.",
-      "Ten thousand fake damn tickets. Well done.",
+      "Ten thousand FAKE tickets! Well done!",
     ],
   },
   {
@@ -407,7 +407,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "One small symbol, one small power.",
       "Look. Don't touch. Like a museum.",
-      "It can LOOK. Hands off the damn fish.",
+      "It can LOOK! Hands OFF the fish!",
     ],
   },
   {
@@ -418,7 +418,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Fewer times than that.",
       "init. As in initial. As in first. As in once.",
-      "Once! ONE damn time!",
+      "Once! ONE time!",
     ],
   },
   {
@@ -429,7 +429,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Some doors only open one way.",
       "You can't unshare. Ask anyone with a group chat.",
-      "It's PERMANENT, damn it. Like this mistake.",
+      "It's PERMANENT! Like this mistake!",
     ],
   },
   {
@@ -440,7 +440,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Something more final than that.",
       "It says stop. It doesn't say please.",
-      "It STOPS. Everything. Full damn stop.",
+      "It STOPS! Everything! FULL stop!",
     ],
   },
   {
@@ -451,7 +451,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Cap is short for something. Not headwear.",
       "It's a key. You've met keys.",
-      "It's not a fucking hat.",
+      "It's not a HAT!",
     ],
   },
   {
@@ -462,7 +462,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "It hangs around longer than that.",
       "Old code never leaves. Like glitter.",
-      "It's still there! With the bug! Oh, hell.",
+      "It's still THERE! With the BUG! Oh no!",
     ],
   },
   {
@@ -473,7 +473,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "That one's allowed, actually.",
       "Read it again. NEVER do.",
-      "That's the whole damn reason upgrades exist.",
+      "That's the WHOLE reason upgrades exist!",
     ],
   },
   {
@@ -484,7 +484,7 @@ export const QUESTIONS: Question[] = [
     roasts: [
       "Follow the money.",
       "Lovely title. Shame about the empty bank.",
-      "They stole EVERYTHING, but the damn title was perfect.",
+      "They stole EVERYTHING! But the title was perfect!",
     ],
   },
   {
@@ -492,77 +492,77 @@ export const QUESTIONS: Question[] = [
     options: ["Phones that could use it", "Phones already using it", "Phones sold this year", "Phones sold outside the US"],
     why: "They're US Galaxy phones that qualify. It isn't a count of users.",
     source: "https://www.sui.io/basecamp",
-    roasts: ["Could use. Not do use.","That's how headlines get you.","Could! It says COULD, damn it!"],
+    roasts: ["Could use. Not do use.","That's how headlines get you.","Could! It says COULD!"],
   },
   {
     text: "What is hBTC?",
     options: ["A coin on Sui backed by Bitcoin", "A faster version of Bitcoin", "Bitcoin's own test coin", "A share in Hashi"],
     why: "The Bitcoin stays on its own network, and hBTC is the matching coin on Sui.",
     source: "https://www.sui.io/blog/hashi-mainnet-is-live",
-    roasts: ["Look at the first letter after the h.","It has BTC in the name. In capitals.","H. B. T. C. What the hell did you think the BTC was?"],
+    roasts: ["Look at the first letter after the h.","It has BTC in the name. In capitals.","H! B! T! C! What did you THINK the BTC was?"],
   },
   {
     text: "What stops an AI agent from overspending on Sui?",
     options: ["Limits written in code", "Limits written in its prompt", "A person who approves each payment", "The validator that runs it"],
     why: "The limit sits outside the AI, so it can't talk its way past.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
-    roasts: ["Something firmer than that.","You'd hand it your card and a smile, wouldn't you?","It would rob you blind and say thank you, damn it."],
+    roasts: ["Something firmer than that.","You'd hand it your card and a smile, wouldn't you?","It would rob you blind and say THANK YOU!"],
   },
   {
     text: "What does Sui record for a tunnel?",
     options: ["Its opening and final result", "Every update inside it", "One update every epoch", "Nothing until someone disputes it"],
     why: "The updates in between stay with the two sides. Sui records only the opening and the settlement.",
     source: "https://www.sui.io/blog/sui-sets-record-for-highest-verified-throughput-settled-to-a-blockchain",
-    roasts: ["Think of a bar tab.","Do they charge you per sip? No.","It's a TAB. You've had a damn tab before."],
+    roasts: ["Think of a bar tab.","Do they charge you per sip? No.","It's a TAB! You've had a tab before!"],
   },
   {
     text: "Why can you send USDC on Sui without holding SUI?",
     options: ["Those transfers have no network fee", "The fee is taken in USDC", "Samsung sponsors each transfer", "The fee is added to your next one"],
     why: "Since May 2026, certain dollar coins move on Sui with no network fee.",
     source: "https://www.sui.io/blog/sui-launches-gasless-stablecoin-transfers",
-    roasts: ["Much simpler than that.","Free. The word is free.","It's FREE! Free, damn it! Say it with me!"],
+    roasts: ["Much simpler than that.","Free. The word is free.","It's FREE! Free! Say it with me!"],
   },
   {
     text: "What was the big message at Sui Basecamp 2025 in Dubai?",
     options: ["A full set of tools for building apps", "Free dollar transfers for everyone", "The launch of Mysticeti", "A record of 40 million a second"],
     why: "They call it the Sui Stack: Sui, Walrus, Seal, DeepBook and more, made to fit together.",
     source: "https://www.sui.io/blog/basecamp-2025-dubai-stack-btcfi-ai",
-    roasts: ["Think bigger than one gadget.","They said it for two whole days. You missed it.","TOOLS! It was the damn tools!"],
+    roasts: ["Think bigger than one gadget.","They said it for two whole days. You missed it.","TOOLS! It was the TOOLS!"],
   },
   {
     text: "A new feature gets a big demo on stage. What should you ask first?",
     options: ["Can people use it today?", "How fast was the demo?", "How many people watched?", "Which company is behind it?"],
     why: "It could be a demo, a plan, or something live. They're very different things.",
     source: "https://www.sui.io/blog/sui-basecamp-2024-recap",
-    roasts: ["Look past the lights.","And that's how people buy empty boxes.","Is it REAL? Ask if it's bloody real!"],
+    roasts: ["Look past the lights.","And that's how people buy empty boxes.","Is it REAL? Ask if it's REAL!"],
   },
   {
     text: "Somebody from wallet support messages you first. What are they?",
     options: ["A scammer", "Support, if they know your address", "Support, if the account is verified", "A validator checking your stake"],
     why: "Real support never messages first, and never asks for your phrase.",
     source: "https://www.sui.io/blog/security-scam-red-flags",
-    roasts: ["They were being a little too nice.", "You'd have told them your shoe size too.", "It's a THIEF. A damn thief with a smiley face!"],
+    roasts: ["They were being a little too nice.", "You'd have told them your shoe size too.", "It's a THIEF! A thief with a smiley face!"],
   },
   {
     text: "Which wallet request can move your coins?",
     options: ["Approving a transaction", "Connecting to a site", "Showing your address", "Opening the app"],
     why: "Connecting only shows your address. Approving is what moves things.",
     source: "https://www.sui.io/blog/security-scam-red-flags",
-    roasts: ["One of those has teeth.", "You just tap yes to everything, don't you?", "APPROVE! The one that says approve, damn it!"],
+    roasts: ["One of those has teeth.", "You just tap yes to everything, don't you?", "APPROVE! The one that says APPROVE!"],
   },
   {
     text: "What let somebody rob Cetus in 2025?",
     options: ["A mistake in its code", "A stolen admin key", "A fake website", "A dishonest validator"],
     why: "The app had a hole. Sui itself kept working.",
     source: "https://www.sui.io/blog/sui-mitigates-web3-security-risks",
-    roasts: ["Think about where the hole was.", "The road was fine. The shop wasn't.", "The CODE. The bloody code had a hole in it!"],
+    roasts: ["Think about where the hole was.", "The road was fine. The shop wasn't.", "The CODE! The code had a HOLE in it!"],
   },
   {
     text: "A coin in your wallet is called SUI, but marked unrecognised. What is it?",
     options: ["Probably a fake", "SUI from another network", "Staked SUI", "SUI that's still being confirmed"],
     why: "Anyone can make a coin and name it SUI.",
     source: "https://www.sui.io/blog/security-scam-red-flags",
-    roasts: ["The label was trying to help you.", "I could name a coin Beyoncé. It wouldn't sing.", "Unrecognised! It says UNRECOGNISED, for fuck's sake!"],
+    roasts: ["The label was trying to help you.", "I could name a coin Beyoncé. It wouldn't sing.", "Unrecognised! It SAYS unrecognised! In WORDS!"],
   },
   {
     text: "Why use a second wallet for new sites?",
@@ -576,35 +576,35 @@ export const QUESTIONS: Question[] = [
     options: ["An object that's one of a kind", "A picture stored on Sui", "A coin with a limited supply", "A receipt for a Walrus blob"],
     why: "It's an object with its own ID and an owner.",
     source: "https://www.sui.io/blog/nft-standards-royalties",
-    roasts: ["Everything on Sui is one of these.", "It's not a jpeg with an attitude.", "OBJECT! Everything's a damn object! Lesson three!"],
+    roasts: ["Everything on Sui is one of these.", "It's not a jpeg with an attitude.", "OBJECT! Everything's an OBJECT! Lesson three!"],
   },
   {
     text: "What tells wallets how to show an item?",
     options: ["Its Display", "Its Transfer Policy", "Its Kiosk", "Its abilities"],
     why: "Display holds the name, description and picture link.",
     source: "https://www.sui.io/blog/nft-standards-royalties",
-    roasts: ["It's the part that tells a wallet what to draw.", "The answer is basically the question.", "DISPLAY! To display it! Oh, for hell's sake!"],
+    roasts: ["It's the part that tells a wallet what to draw.", "The answer is basically the question.", "DISPLAY! To display it! It's the same WORD!"],
   },
   {
     text: "What is a Transfer Policy?",
     options: ["The creator's rules for every sale", "The owner's list of allowed buyers", "A limit on transfers per epoch", "The fee a Kiosk owner charges"],
     why: "Every rule must be met, or the sale doesn't happen.",
     source: "https://docs.sui.io/develop/objects/transfers/transfer-policies",
-    roasts: ["Whose rules are they?", "It has the word policy in it. Come on.", "RULES! It's the damn rules!"],
+    roasts: ["Whose rules are they?", "It has the word policy in it. Come on.", "RULES! It's the RULES!"],
   },
   {
     text: "Which item should never be sellable?",
     options: ["A certificate you earned", "A sword from a game", "A digital painting", "A spare concert ticket"],
     why: "If anyone can buy it, it proves nothing.",
     source: "https://docs.sui.io/guides/developer/nft/nft-soulbound",
-    roasts: ["Think about what it proves.", "So I could buy your degree? How much?", "You'd sell your own damn diploma, wouldn't you?"],
+    roasts: ["Think about what it proves.", "So I could buy your degree? How much?", "You'd sell your own DIPLOMA, wouldn't you?"],
   },
   {
     text: "What does buying an NFT usually NOT give you?",
     options: ["The artwork's copyright", "The item itself", "A record of ownership", "A place in your wallet"],
     why: "You own the item. The art still belongs to its maker, unless they say otherwise.",
     source: "https://www.sui.io/blog/nft-standards-royalties",
-    roasts: ["You bought the print, not the painter.", "Owning a book doesn't make you the author.", "You didn't buy the damn ARTIST!"],
+    roasts: ["You bought the print, not the painter.", "Owning a book doesn't make you the author.", "You didn't buy the ARTIST!"],
   },
   {
     text: "What can an agent do that a chatbot can't?",
@@ -618,7 +618,7 @@ export const QUESTIONS: Question[] = [
     options: ["In code it can't change", "In its instructions", "In a log you check later", "In the app's settings page"],
     why: "If the agent can reach the limit, it isn't a limit.",
     source: "https://www.sui.io/blog/sui-agent-payments-launches-on-sui-in-public-beta",
-    roasts: ["Somewhere it can't touch.", "You'd leave the biscuit tin open too.", "In the CODE! Not in its damn feelings!"],
+    roasts: ["Somewhere it can't touch.", "You'd leave the biscuit tin open too.", "In the CODE! Not in its FEELINGS!"],
   },
   {
     text: "Which three limits does Sui Agent Payments let you set?",
@@ -632,14 +632,14 @@ export const QUESTIONS: Question[] = [
     options: ["A record on Sui", "The agent's own log", "A screenshot of the payment", "A message from the agent"],
     why: "Nobody can quietly edit that record.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
-    roasts: ["Pick the one nobody can edit.", "You'd accept a pinky promise.", "The RECEIPT! You want the damn receipt!"],
+    roasts: ["Pick the one nobody can edit.", "You'd accept a pinky promise.", "The RECEIPT! You want the RECEIPT!"],
   },
   {
     text: "Which is a good first job for an agent?",
     options: ["Small and easy to check", "Large, so the savings are bigger", "Secret, so nobody interferes", "One you couldn't check yourself"],
     why: "If you can't check the result, don't hand over the job.",
     source: "https://www.sui.io/blog/ai-lessons-from-sui-basecamp-2026",
-    roasts: ["Start small.", "You'd give a toddler the car keys.", "SMALL! Something bloody SMALL!"],
+    roasts: ["Start small.", "You'd give a toddler the car keys.", "SMALL! Something very, very SMALL!"],
   },
 ];
 

@@ -8,7 +8,7 @@ import type { Save } from "@/lib/save.ts";
 import { canListen, listen, sayOne, sentences } from "@/lib/voice.ts";
 import { FishPic, Icon } from "./bits.tsx";
 
-const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "What the hell do you want to know now?"];
+const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "WHAT do you want to know NOW?"];
 type About = Pick<Save, "missed" | "know" | "level" | "name" | "voice">;
 type Props = { onMemory?: () => void; save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void };
 

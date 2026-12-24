@@ -35,7 +35,7 @@ Built for CLAY Hackathon III.
 - **Battles:** a timed battle ends each level, with a boss fight in the final
 - **Battle links:** finish five questions, share the link on X, and your friend gets the same five. The podium shows friends you've really battled
 - Nine badges, stars, XP, ranks and a daily streak
-- Three roast levels: Mild, Rude and Full Madness (which swears)
+- Three roast levels: Mild, Rude and Full Madness. None of them swear
 
 Every lesson links to the official guide its facts came from. The working Move examples were compiled with the Sui compiler.
 

@@ -151,7 +151,7 @@ const LEVEL_ART: Record<Know, string> = { new: "zero", some: "money", pro: "move
 const SOUNDS: { line: string; mood: Mood }[] = [
   { line: "Not quite. Try again.", mood: "flat" },
   { line: "Did your elbow answer that?", mood: "smug" },
-  { line: "What the hell was that?", mood: "shout" },
+  { line: "WHAT was that?", mood: "shout" },
 ];
 
 /** Three short steps after signing up: who you are, what you know, how you want to learn. Your fish introduces you, then Kivo takes over. */
