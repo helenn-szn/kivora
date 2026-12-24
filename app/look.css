@@ -169,9 +169,7 @@ blockquote{margin:0;width:100%;background:var(--hi);color:var(--hiink);border-ra
 .tops{display:grid;gap:12px;min-width:0}.tops .campline{margin:0}
 @media(max-width:999px){.withcamp .hero.lit{min-height:410px}.withcamp .campline{min-height:146px;align-items:stretch}.withcamp .cwords{width:100%;padding:16px;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:center;gap:2px 12px}.withcamp .cwords strong{font-size:23px}.withcamp .cwords>span{grid-column:1;font-size:14px;line-height:1.3}.withcamp .cwords b{grid-column:2;grid-row:1/3;margin:0;padding:11px 18px}}
 @media(min-width:1000px){.tops{gap:20px}.withcamp{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}.withcamp .hin{padding:34px}.withcamp .hero.lit h2{font-size:clamp(33px,3.7vw,52px)}.withcamp .hero.lit,.withcamp .campline{min-height:470px}.withcamp .cwords{padding:28px}.withcamp .cwords strong{font-size:34px}.withcamp .cwords>span{font-size:16px;line-height:1.4}.withcamp .cities{grid-template-columns:none;grid-template-rows:repeat(3,minmax(0,1fr))}.withcamp .lit .cta .btn{padding:8px 24px}}
-/* Lofi's grudge list, and the note above a question that says why it's this one. */
-.grudge{display:grid;gap:14px}.grudge header{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}.grudge h2{font-size:22px}.grudge header p{color:var(--mute)}.grudge ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.grudge li{background:var(--well);border-radius:16px;padding:12px 16px;font-weight:600}.grudge li small{display:block;color:var(--mute);font-weight:500}
+/* The note above a question that says why it's this one. */
 .turned{justify-self:start;border-radius:99px;padding:6px 14px;font-weight:640;font-size:15px}.turned.up{background:#ffe7b8;color:#5c3a00}.turned.down{background:#d9f3e1;color:#0c4a26}.turned.old{background:#fde0da;color:#7d1409}
 .verdict{font-size:20px;font-weight:600;text-wrap:balance}
-@media(min-width:900px){.grudge{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:24px}}
 .judge .btn+.btn{margin-top:12px}

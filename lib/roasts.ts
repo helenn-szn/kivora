@@ -74,12 +74,6 @@ export const VERDICT: string[][][] = [
   [["You learned that the way I hibernate: slowly, and with a lot of noise.", "I've had icicles pick this up quicker. They were better listeners too.", "You finished. My cave is still colder than your answers. Barely."], ["Not one mistake. I feel sick.", "Perfect lesson. Get out of my cave."]],
   [["I started an AVALANCHE with how loudly I sighed!", "The YAK got it in one go! And he was ASLEEP!", "You FINISHED! I aged a whole ICE AGE!"], ["NOT ONE MISTAKE! WHO SENT YOU?", "PERFECT! I'm so angry the snow is MELTING!"]],
 ];
-/** After going back over old mistakes: some still open, and all of them settled. */
-export const SETTLED = [
-  ["Better. The rest stay on my list.", "All settled. I'll have to find something else to be cross about."],
-  ["Some of these still haunt me. They should haunt you.", "The list is empty. I feel nothing. It's cold in here."],
-  ["Still on my LIST! I've carved it into the ICE!", "ALL of them? What do I shout about NOW?"],
-];
 
 // Lines for live classes. YELL is shouted out loud, so keep it short and punchy.
 export const CLASS_HELLO: string[][] = [

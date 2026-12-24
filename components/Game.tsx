@@ -21,7 +21,6 @@ import { Ask } from "./Ask.tsx";
 import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
 import { Landing } from "./Landing.tsx";
-import { Grudge } from "./Grudge.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import { Side } from "./Side.tsx";
@@ -63,8 +62,6 @@ type View =
   /** The end of a course. */
   | { at: "done"; course: Course; line?: string }
   | { at: "judge" }
-  /** Going back over old mistakes. */
-  | { at: "grudge" }
   | { at: "memory"; back: View }
   | { at: "task"; task: Task }
   | { at: "invite"; rival: Challenge }
@@ -241,7 +238,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     if (save.sound) beep(...notes);
   };
   const name = save.name.trim() || "You";
-  /** Questions from the lesson they just did that are still on his list. */
+  /** Questions from the lesson they just did that they got wrong. */
   const still = view.at === "learned" ? save.missed.filter((m) => m.l === view.lesson.id).length : 0;
   const streak = streakNow(save);
 
@@ -449,7 +446,6 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
             onAsk={ask}
-            onSettle={() => setView({ at: "grudge" })}
             onMemory={() => setView({ at: "memory", back: { at: "map" } })}
             onSound={() => update({ ...save, sound: !save.sound })}
           />
@@ -567,9 +563,6 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             onHome={goHome}
           />
         )}
-        {view.at === "grudge" && (
-          <Grudge missed={save.missed} level={save.level} play={play} onMiss={(m) => update(miss(last.current!, m))} onFixed={(m) => update({ ...fixed(playedToday(last.current!), m), xp: last.current!.xp + 5 })} onDone={goHome} />
-        )}
         {view.at === "learned" && (
           <section className="mid res">
             <div className="card">
@@ -580,7 +573,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
                 <div><b>+{view.xp}</b>XP</div>
                 <div><b>{lessonsAt(view.stage, save.know).filter((l) => save.lessons.includes(l.id)).length}/{lessonsAt(view.stage, save.know).length}</b>lessons in {STAGES[view.stage].name}</div>
               </div>
-              {!!still && <p className="mute small">{still === 1 ? "One question from this lesson is" : `${still} questions from this lesson are`} on his grudge list now. He&apos;ll bring {still === 1 ? "it" : "them"} up again.</p>}
+              {!!still && <p className="mute small">You got {still === 1 ? "one question" : `${still} questions`} wrong. He&apos;ll bring {still === 1 ? "it" : "them"} up again.</p>}
               {guest ? (
                 <>
                   <button className="btn" onClick={() => setView({ at: "map" })}>Save my progress</button>
