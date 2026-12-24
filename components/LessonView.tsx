@@ -9,7 +9,7 @@ import { Ask } from "./Ask.tsx";
 import { FishPic, Icon } from "./bits.tsx";
 import { Code, ExerciseView } from "./Exercises.tsx";
 import { isCity, Picture } from "./Picture.tsx";
-import { ShowIt } from "./ShowIt.tsx";
+import { ShowIt, captionOf } from "./ShowIt.tsx";
 
 type Props = {
   lesson: Lesson;
@@ -157,15 +157,25 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
   );
 }
 
-/** One page of teaching: a picture or code, then the idea. Lessons and live classes both use it. */
-export const IdeaView = ({ idea, picture, first, heading }: { idea: Idea; picture: PictureName; /** The lesson's own drawing opens it, and isn't repeated. City photos are. */ first: boolean; heading?: Ref<HTMLHeadingElement> }) => (
-  <>
-    {idea.show ? <ShowIt show={idea.show} /> : !idea.code && (first || isCity(picture)) && <Picture name={picture} />}
-    {idea.tag && <p className={`tag t${idea.tag[0]}`}>{idea.tag}</p>}
-    <h1 ref={heading} tabIndex={-1}>{idea.title}</h1>
-    <p className="say">{idea.text}</p>
-    {idea.code && <Code>{idea.code}</Code>}
-    {idea.example && (!idea.show || idea.show.k === "case") && <p className="eg">{idea.example}</p>}
-    {idea.link && <a className="btn alt" href={idea.link.url} target="_blank" rel="noreferrer">{idea.link.text}</a>}
-  </>
-);
+/** One page of teaching: a picture or code, the idea in one line, and the rest for whoever asks. Lessons and live classes both use it. */
+export const IdeaView = ({ idea, picture, first, heading }: { idea: Idea; picture: PictureName; /** The lesson's own drawing opens it, and isn't repeated. City photos are. */ first: boolean; heading?: Ref<HTMLHeadingElement> }) => {
+  const more = idea.show && captionOf(idea.show);
+  return (
+    <>
+      {idea.show ? <ShowIt show={idea.show} art={idea.art} /> : !idea.code && (first || isCity(picture)) && <Picture name={picture} />}
+      {idea.tag && <p className={`tag t${idea.tag[0]}`}>{idea.tag}</p>}
+      <h1 ref={heading} tabIndex={-1}>{idea.title}</h1>
+      <p className={idea.brief ? "say brief" : "say"}>{idea.brief ?? idea.text}</p>
+      {idea.code && <Code>{idea.code}</Code>}
+      {idea.brief ? (
+        <details className="more-text" key={idea.title}>
+          <summary>Tell me more</summary>
+          <p>{idea.text}</p>
+          {more && <p>{more}</p>}
+          {idea.example && <p className="eg">{idea.example}</p>}
+        </details>
+      ) : idea.example && <p className="eg">{idea.example}</p>}
+      {idea.link && <a className="btn alt" href={idea.link.url} target="_blank" rel="noreferrer">{idea.link.text}</a>}
+    </>
+  );
+};

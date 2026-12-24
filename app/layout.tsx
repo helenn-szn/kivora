@@ -4,6 +4,7 @@ import "@fontsource-variable/mona-sans/wdth.css";
 import "./globals.css";
 import "./look.css";
 import "./landing.css";
+import "./lessons.css";
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 

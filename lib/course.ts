@@ -5,6 +5,8 @@ import { CAMP } from "./lessons/camp.ts";
 import { APPS } from "./lessons/apps.ts";
 import { DEEP } from "./lessons/deep.ts";
 import { EXPERT } from "./lessons/expert.ts";
+import { ART } from "./art.ts";
+import { BRIEFS } from "./briefs.ts";
 import { BASICS_QUIZ } from "./bank/basics.ts";
 import { EXPERT_QUIZ } from "./bank/expert.ts";
 import { MOVE } from "./lessons/move.ts";
@@ -25,7 +27,10 @@ export type PictureName =
 
 export type Idea = {
   title: string;
+  /** The whole explanation. Kivo says it in class. */
   text: string;
+  /** The one line shown under the title, with the rest a tap away. */
+  brief?: string;
   example?: string;
   /** What sort of page this is. Plain ideas have none. */
   tag?: "Why it works this way" | "Watch out" | "See it for real";
@@ -34,6 +39,8 @@ export type Idea = {
   link?: { text: string; url: string };
   /** A real event, screen or number that shows it. It takes the place of the picture, and of the example too unless it's an event. */
   show?: Show;
+  /** The drawings on that visual, by name. */
+  art?: string;
 };
 
 export type Exercise =
@@ -61,7 +68,7 @@ export type Lesson = {
   expertFrom?: number;
 };
 
-const illustrate = (l: Lesson): Lesson => ({ ...l, ideas: l.ideas.map((d, i) => (SHOWS[l.id]?.[i] ? { ...d, show: SHOWS[l.id][i] } : d)) });
+const illustrate = (l: Lesson): Lesson => ({ ...l, ideas: l.ideas.map((d, i) => ({ ...d, ...(SHOWS[l.id]?.[i] && { show: SHOWS[l.id][i], art: ART[l.id]?.[i] }), ...(BRIEFS[l.id]?.[i] && { brief: BRIEFS[l.id][i] }) })) });
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
 export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS].map((stage) =>
   stage.map(illustrate).map((l) => ({ ...l, quiz: [...l.quiz, ...(BASICS_QUIZ[l.id] ?? [])] })).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),

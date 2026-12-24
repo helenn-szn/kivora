@@ -1,0 +1,37 @@
+/* Lesson pages: a drawing you can read across the room, one line under it, and the rest a tap away. */
+.say.brief{font-size:clamp(18px,1.7vw,22px);line-height:1.36;font-weight:500;color:var(--ink);max-width:30em}
+.more-text{width:100%;border-radius:16px;background:var(--soft)}.more-text summary{list-style:none;cursor:pointer;min-height:44px;padding:10px 16px;font-weight:620;font-size:15px;color:var(--deep);display:flex;align-items:center;gap:9px}.more-text summary::-webkit-details-marker{display:none}.more-text summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.more-text[open] summary::before{transform:translateY(2px) rotate(-135deg)}
+.more-text p{padding:0 16px 12px;margin:0;font-size:16px;line-height:1.5;color:var(--mid);max-width:44em;background:none;border:0}.more-text .eg{margin:0 16px 16px;padding:11px 14px;background:#fff;border-radius:12px}
+
+.illus{padding:22px;gap:14px;border-radius:24px;background:linear-gradient(160deg,#dfe8ff,#c3d3ff)}
+.plate{display:grid;place-items:center;flex:none;width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff66,0 12px 20px -10px #1c358a66}.plate .pc{width:64%;height:auto;display:block}.plate.big{width:124px;height:124px}
+.plate.t-good{box-shadow:0 0 0 5px #2fb56d,0 12px 20px -10px #1c358a66}.plate.t-bad{box-shadow:0 0 0 5px #f0533f,0 12px 20px -10px #1c358a66}.plate.t-gold{box-shadow:0 0 0 5px #ffc02e,0 12px 20px -10px #1c358a66}
+
+.s-flow ol{gap:10px;justify-content:center}.s-flow li{background:none;border:0;border-radius:0;padding:6px 4px 0;justify-items:center;text-align:center;gap:3px;align-content:start;max-width:210px}.s-flow li .plate{margin-bottom:12px}.s-flow li strong{font-size:18px;line-height:1.15}.s-flow li span:not(.plate){font-size:15px;color:#33406f;line-height:1.25}
+.s-flow li+li::before{left:-14px;top:44px;width:17px;height:17px;margin:0;border-width:5px 5px 0 0;border-color:#2f62ff;border-radius:3px}
+
+.illus .cols{gap:12px;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}.illus .cols>div{border:0;border-radius:20px;padding:20px 14px 18px;justify-items:center;text-align:center;gap:4px;background:#ffffffb8}.illus .cols .plate{margin-bottom:12px}.illus .cols strong{font-size:18px;line-height:1.15}.illus .cols span:not(.plate){font-size:15px;color:#33406f;line-height:1.28}
+.illus .cols>.t-good{background:#d3f3df}.illus .cols>.t-bad{background:#ffdcd5}.illus .cols>.t-gold{background:#ffeebe}.illus .cols .plate{box-shadow:0 10px 18px -10px #1c358a80}
+.illus .cols.four{grid-template-columns:repeat(4,1fr)}
+
+.s-bars .sbars{gap:18px}.sbars>.drawn{display:grid;grid-template-columns:72px 1fr;column-gap:18px;align-items:center}.sbars .drawn .plate{width:72px;height:72px;grid-row:span 2}.sbars .drawn p{align-self:end;margin:0 0 6px;font-size:16px}.sbars .drawn p b{font-size:20px;letter-spacing:-.02em}.sbars .drawn>i{height:24px;border-radius:12px;align-self:start}
+
+.s-scan{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:24px}.s-scan>div{display:grid;gap:9px}.s-scan .shead{font-size:18px}.s-scan dl{border-radius:18px;padding:4px 18px}.illus dl div{padding:9px 0;align-items:center}.illus dd{font-size:16px}
+.yn{display:inline-block;min-width:52px;text-align:center;border-radius:999px;padding:3px 12px;color:#fff;font-weight:660;background:#157a3e}.t-bad .yn{background:#cf3b27}.t-gold .yn{background:#ffc93f;color:#3a2500}
+.illus.s-case{background:radial-gradient(120% 130% at 100% 0,#2f5bff,#0000 62%),#0b1240}.illus.s-phone{background:linear-gradient(160deg,#4a74ff,#1536c4)}.sbars .plate[class]{background:#fff}
+.s-urls:has(.plate){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px}.s-urls li{padding:12px 20px 12px 12px;border-radius:22px}.s-urls li b{font-size:18px}
+.s-phone .scr{padding:20px 18px 18px;border-radius:32px;gap:12px;justify-items:stretch;border:6px solid #0b1240;width:min(100%,350px)}.s-phone .plate{width:84px;height:84px;justify-self:center}.s-phone .shead{justify-content:center;text-align:center;font-size:19px}.scr dl{border-radius:16px}.sbtns span{padding:11px 10px;font-size:15px}
+.s-case{position:relative;padding:24px 26px;grid-template-columns:1fr auto;gap:8px 20px;align-items:center}.s-case>:not(.plate){grid-column:1}.s-case .plate{grid-column:2;grid-row:1/span 3}.s-case .sbars{grid-column:1/-1;margin-top:8px}.sbig{font-size:clamp(34px,5.6vw,60px)}.sbig span{font-size:20px;margin-top:6px}.s-case>a{justify-self:start;min-height:36px;display:inline-flex;align-items:center;font-size:14px;color:#ffffffd0;text-underline-offset:3px}
+.s-cells .cells i{border-radius:8px}.s-chat{padding:24px}.s-chat p{font-size:17px;padding:12px 18px}
+
+@media(max-width:639px){.say.brief{font-size:18px;line-height:1.34}
+.illus{padding:16px 12px;border-radius:20px;gap:11px}.plate{width:68px;height:68px;box-shadow:0 0 0 4px #ffffff66}.plate.t-good{box-shadow:0 0 0 4px #2fb56d}.plate.t-bad{box-shadow:0 0 0 4px #f0533f}.plate.t-gold{box-shadow:0 0 0 4px #ffc02e}.plate.big{width:84px;height:84px}
+.s-flow ol{gap:6px}.s-flow li{padding:4px 1px 0}.s-flow li .plate,.illus .cols .plate{margin-bottom:9px}.s-flow li strong,.illus .cols strong{font-size:15px}.s-flow li span:not(.plate),.illus .cols span:not(.plate){font-size:13.5px}.s-flow li+li::before{left:-9px;top:32px;width:11px;height:11px;border-width:3.5px 3.5px 0 0}
+.illus .cols{gap:8px}.illus .cols>div{padding:13px 8px;border-radius:16px}.illus .cols.four{grid-template-columns:1fr 1fr}
+.sbars>.drawn{grid-template-columns:52px 1fr;column-gap:12px}.sbars .drawn .plate{width:52px;height:52px}.sbars .drawn p{font-size:14.5px}.sbars .drawn p b{font-size:16px}.sbars .drawn>i{height:18px}
+.s-scan{grid-template-columns:1fr;justify-items:center;gap:12px}.s-scan .plate{width:68px;height:68px}.s-scan>div{width:100%}.s-scan .shead{justify-content:center;text-align:center;font-size:16px}.s-scan dl{padding:2px 14px}.illus dl div{padding:6px 0}.illus dd{font-size:15px}.yn{min-width:44px;padding:2px 10px}
+.s-phone .scr{padding:12px 13px;gap:8px;border-width:5px;border-radius:26px}.s-phone .plate{width:60px;height:60px}.s-phone .shead{font-size:16px}.sbtns span{padding:8px 10px}
+.s-case{padding:16px;gap:6px 10px}.sbig{font-size:32px}.sbig span{font-size:16px;margin-top:4px}.s-case .plate{width:72px;height:72px}.s-chat{padding:16px}.s-chat p{font-size:15.5px;padding:9px 14px}}
+.opts.pair{display:grid;margin:0}
+/* A class also has Kivo, his captions and the controls on screen, so its drawings are a little smaller. */
+@media(max-width:639px){.klass{padding-bottom:82px}.kboard .illus{padding:11px 10px;gap:8px}.kboard .plate,.kboard .s-case .plate,.kboard .s-scan .plate,.kboard .s-phone .plate{width:52px;height:52px}.kboard .illus .cols>div{padding:9px 7px}.kboard .s-flow li .plate,.kboard .illus .cols .plate{margin-bottom:6px}.kboard .sbig{font-size:28px}.kboard .say.brief{font-size:17px}.kboard .s-flow li+li::before{top:24px}}

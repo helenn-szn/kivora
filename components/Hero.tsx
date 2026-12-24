@@ -149,7 +149,8 @@ export function Hero({ onTry, onForm }: Props) {
 
 /**
  * Tells CSS how far things have scrolled: --s goes from 0 to 1 as something with data-scroll comes up the screen,
- * and --v from 0 to 1 over its whole trip. Without this, everything is simply finished.
+ * and --v from 0 to 1 over its whole trip. A data-pin section holds still while --p goes from 0 to 1, and data-at says
+ * which of its turns is showing. A data-run row inside it moves sideways by --run pixels. Without this, everything is simply finished.
  */
 export function useScroll() {
   useEffect(() => {
@@ -164,16 +165,32 @@ export function useScroll() {
         el.style.setProperty("--s", clamp((h - r.top) / (h * 0.62)).toFixed(3));
         el.style.setProperty("--v", clamp((h - r.top) / (h + r.height)).toFixed(3));
       }
+      for (const el of document.querySelectorAll<HTMLElement>("[data-pin]")) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -h || r.top > h * 2) continue;
+        const p = clamp(-r.top / Math.max(1, r.height - h));
+        const turns = Number(el.dataset.pin);
+        el.style.setProperty("--p", p.toFixed(4));
+        el.dataset.at = String(Math.min(turns - 1, Math.floor(p * turns)));
+      }
+    };
+    /** How far a sideways row has to travel. Its section is made that much taller, so it moves at the speed of the scroll. */
+    const measure = () => {
+      for (const el of document.querySelectorAll<HTMLElement>("[data-run]")) {
+        el.closest<HTMLElement>("[data-pin]")?.style.setProperty("--run", `${Math.max(0, el.scrollWidth - el.clientWidth)}px`);
+      }
+      soon();
     };
     const soon = () => (frame ||= requestAnimationFrame(draw));
     for (const el of document.querySelectorAll<HTMLElement>("[data-scroll]")) el.style.setProperty("--s", "0");
+    measure();
     draw();
     addEventListener("scroll", soon, { passive: true });
-    addEventListener("resize", soon);
+    addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("scroll", soon);
-      removeEventListener("resize", soon);
+      removeEventListener("resize", measure);
     };
   }, []);
 }
