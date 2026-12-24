@@ -41,7 +41,6 @@ type Props = {
   onBattle: () => void;
   onPlayer: () => void;
   /** Opens a live chat with Lofi's AI. */
-  onAsk: () => void;
   onMemory: () => void;
   onSound: () => void;
 };
@@ -124,7 +123,7 @@ export function Home(p: Props) {
 }
 
 /** The first page after signing in: carry on, what's at stake, and what's new. */
-function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, onEvent, contests }: Props) {
+function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onEvent, contests }: Props) {
   const c = nextCourse(save);
   const place = c && placeIn(save, c);
   const deal = c && dealFor(save, c);
@@ -173,7 +172,6 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
         <section className="note">
           <span className="kivo"><Teacher mood="smug" /></span>
           <p>{says}</p>
-          <button className="askbtn" onClick={onAsk}><Icon name="hand" />Ask Lofi</button>
         </section>
         <section className="tiles">
           <div><b>{save.lessons.length}</b>{save.lessons.length === 1 ? "lesson done" : "lessons done"}</div>

@@ -17,7 +17,7 @@ import { beep } from "@/lib/sound.ts";
 import { wakeVoice } from "@/lib/voice.ts";
 import { Battle } from "./Battle.tsx";
 import { Avatar, Icon, Icon3, PostOnX, Stars, type Player, Teacher } from "./bits.tsx";
-import { Ask } from "./Ask.tsx";
+import { Chat } from "./Chat.tsx";
 import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
 import { Landing } from "./Landing.tsx";
@@ -50,7 +50,6 @@ type View =
   | { at: "player" }
   | { at: "course"; course: Course }
   | { at: "commit"; course: Course }
-  | { at: "ask" }
   | { at: "wallet"; back: View }
   | { at: "finding"; foe: Foe }
   | { at: "contests" }
@@ -368,10 +367,6 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     import("@/lib/sui.ts").then((m) => m.forgetGoogle()).catch(() => {});
     await logOut();
   };
-  const ask = () => {
-    wakeVoice();
-    setView({ at: "ask" });
-  };
   // Choosing a photo or a character puts the NFT away.
   const setPlayer = (p: Player) => {
     if (save.nft) wear({ off: true });
@@ -398,7 +393,6 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
           }}
           onWallet={() => setView({ at: "wallet", back: { at: "map" } })}
           onPlayer={() => setView({ at: "player" })}
-          onAsk={ask}
         />
       )}
       <header className="hud" hidden={!["result", "learned"].includes(view.at)}>
@@ -414,6 +408,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
           <Icon name={save.sound ? "soundOn" : "soundOff"} />
         </button>
       </header>
+      {known && save.ready && <Chat save={save} shown={!!framed} onMemory={() => view.at !== "memory" && setView({ at: "memory", back: view })} />}
       <main>
         {view.at === "map" && !known && user === null && (form || problem || LINK_SAID || save.lessons.length > 0
           ? <Welcome key={form} problem={problem} start={form === "in"} tried={save.lessons.length > 0} onTry={tryLesson} onBack={form && !invite ? () => setForm(null) : undefined} />
@@ -448,7 +443,6 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             contests={contests}
             onBattle={() => begin({ cards: deal() })}
             onPlayer={() => setView({ at: "player" })}
-            onAsk={ask}
             onMemory={() => setView({ at: "memory", back: { at: "map" } })}
             onSound={() => update({ ...save, sound: !save.sound })}
           />
@@ -494,7 +488,6 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             }}
           />
         )}
-        {view.at === "ask" && <Ask save={save} onMemory={() => setView({ at: "memory", back: { at: "ask" } })} onLeave={() => setView({ at: "map" })} />}
         {view.at === "memory" && user && <Memory player={user.id} locked={save.memory} onLocked={(memory) => update({ ...last.current!, memory })} onBack={() => setView(view.back)} />}
         {view.at === "wallet" && <Wallet save={save} nft={yeti} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
         {view.at === "finding" && (

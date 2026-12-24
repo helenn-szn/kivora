@@ -1,6 +1,6 @@
 import { rankFor } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { Brand, Avatar, Icon3, Teacher } from "./bits.tsx";
+import { Brand, Avatar, Icon3 } from "./bits.tsx";
 import type { Tab } from "./Home.tsx";
 
 const NAV = [["home", "Home", "home"], ["courses", "Courses", "cap"], ["battle", "Contest", "bolt"], ["progress", "Progress", "bars"]] as const;
@@ -14,16 +14,15 @@ const Links = ({ tab, onTab }: NavProps) =>
 /** The menu on phones. */
 export const Dock = (p: NavProps) => <div className="dock"><nav aria-label="Main"><Links {...p} /></nav></div>;
 
-type SideProps = NavProps & { save: Save; onWallet: () => void; onPlayer: () => void; onAsk: () => void; at: string };
+type SideProps = NavProps & { save: Save; onWallet: () => void; onPlayer: () => void; at: string };
 
 /** The menu on wide screens. It stays on every page except lessons, live classes and battles. */
-export function Side({ save, onWallet, onPlayer, onAsk, at, ...nav }: SideProps) {
+export function Side({ save, onWallet, onPlayer, at, ...nav }: SideProps) {
   return (
     <aside className="side-nav">
       <Brand />
       <nav aria-label="Main">
         <Links {...nav} />
-        <button onClick={onAsk}><span className="i3"><Teacher /></span>Ask Lofi</button>
         <button aria-current={at === "wallet" ? "page" : undefined} onClick={onWallet}><Icon3 name="wallet" />Wallet</button>
       </nav>
       <button className="whoami" aria-current={at === "player" ? "page" : undefined} onClick={onPlayer}>

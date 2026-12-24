@@ -10,10 +10,10 @@ import { Icon, Teacher } from "./bits.tsx";
 
 const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "WHAT do you want to know NOW?"];
 type About = Pick<Save, "missed" | "know" | "level" | "name" | "voice">;
-type Props = { onMemory?: () => void; save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void };
+type Props = { onMemory?: () => void; save: About; /** Set when they ask from inside a lesson. */ here?: Here; onLeave: () => void; /** Closed keeps the chat, but shows nothing and stops his voice. */ open?: boolean };
 
 /** A chat with Lofi's AI: ask anything about the courses, by typing or out loud. */
-export function Ask({ save, here, onLeave, onMemory }: Props) {
+export function Ask({ save, here, onLeave, onMemory, open = true }: Props) {
   const starters = here ? ["Explain that more simply", "Show me a real example", "Why does it matter?"] : [...(save.missed.length ? ["Roast my mistakes"] : []), "What should I learn next?", "How are gas fees worked out?", "Why would anyone use Sui?"].slice(0, 3);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -25,18 +25,32 @@ export function Ask({ save, here, onLeave, onMemory }: Props) {
   const [ear, setEar] = useState<"off" | "on" | "blocked">("off");
   const hush = useRef(() => {});
   const hangEar = useRef<(() => void) | null>(null);
-  const end = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const quiet = useRef(false);
   quiet.current = silent;
 
-  useEffect(() => () => {
-    hush.current();
-    hangEar.current?.();
-  }, []);
-  // The braces matter: some browsers return a promise here, and React would call it.
+  const shown = useRef(open);
+  shown.current = open;
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [turns, busy, problem]);
+    if (!open) return;
+    // On a phone this would throw the keyboard over his hello.
+    if (matchMedia("(hover: hover)").matches) field.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && leave.current();
+    addEventListener("keydown", esc);
+    return () => {
+      removeEventListener("keydown", esc);
+      hush.current();
+      hangEar.current?.();
+      hangEar.current = null;
+      setEar("off");
+    };
+  }, [open]);
+  const leave = useRef(onLeave);
+  leave.current = onLeave;
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [turns, busy, problem, open]);
 
   const speak = async (said: string) => {
     let live = true;
@@ -46,7 +60,7 @@ export function Ask({ save, here, onLeave, onMemory }: Props) {
       stop();
       setTalking(false);
     };
-    if (quiet.current) return;
+    if (quiet.current || !shown.current) return;
     setTalking(true);
     for (const s of sentences(said)) {
       if (!live) return;
@@ -103,27 +117,27 @@ export function Ask({ save, here, onLeave, onMemory }: Props) {
     setEar(hangEar.current ? "on" : "blocked");
   };
 
-  const mood: Mood = busy ? "flat" : talking && save.level === 2 ? "shout" : turns.length ? "smug" : "flat";
+  const mood: Mood = busy ? "roll" : talking && save.level === 2 ? "shout" : "smug";
+  if (!open) return null;
   return (
-    <section className={`asking ${here ? "over" : ""}`} aria-label="Ask Lofi">
+    <section className="asking" role="dialog" aria-label="Ask Lofi">
       <header>
-        <button className="ico" aria-label={here ? "Back to the lesson" : "Back"} onClick={onLeave}><Icon name="left" /></button>
         <div className={`face ${talking ? "chatty" : ""}`}><Teacher mood={mood} /></div>
         <div><h1>Lofi</h1><span>{busy ? "Thinking…" : ear === "on" ? "Listening…" : talking ? "Talking" : "Live"}</span></div>
         {onMemory && <button className="handup" onClick={onMemory}><Icon name="lock" />Memory</button>}
         <button className="ico" aria-pressed={silent} aria-label={silent ? "Turn his voice on" : "Turn his voice off"} onClick={() => { if (!silent) hush.current(); setSilent(!silent); }}><Icon name={silent ? "soundOff" : "soundOn"} /></button>
+        <button className="ico" aria-label={here ? "Back to the lesson" : "Close the chat"} onClick={onLeave}><Icon name="close" /></button>
       </header>
-      <div className="talkbox" aria-live="polite">
+      <div className="talkbox" ref={box} aria-live="polite">
         <p className="his">{HELLO[save.level]}</p>
         {turns.map((t, i) => <p key={i} className={t.me ? "mine" : "his"}>{t.text}</p>)}
         {busy && <p className="his dots" aria-label="Lofi is thinking"><i /><i /><i /></p>}
         {!turns.length && <div className="row">{starters.map((s) => <button key={s} disabled={busy} onClick={() => send(s)}>{s}</button>)}</div>}
         {problem && <p className="oops" role="alert">{problem}</p>}
-        <div ref={end} />
       </div>
       <footer>
         <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
-          <input aria-label="Your question" placeholder="Ask about Sui…" maxLength={400} value={text} onChange={(e) => setText(e.target.value)} />
+          <input ref={field} aria-label="Your question" placeholder="Ask about Sui…" maxLength={400} value={text} onChange={(e) => setText(e.target.value)} />
           {!text.trim() && canListen() && ear !== "blocked" ? (
             <button type="button" className={ear === "on" ? "hot" : ""} aria-label={ear === "on" ? "Stop listening" : "Ask out loud"} disabled={busy} onClick={talk}><Icon name="mic" /></button>
           ) : (
