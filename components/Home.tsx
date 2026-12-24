@@ -138,6 +138,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
   const courses = [...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp);
   return (
     <>
+      <div className={c !== camp ? "tops withcamp" : "tops"}>
       <section className={c ? `hero lit lk-${c.id}` : "hero main"}>
         {c && (c.free ? <Cities /> : <Art name={c.id} />)}
         {!c || !place || !free ? (
@@ -158,6 +159,13 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
           </div>
         )}
       </section>
+      {c !== camp && (
+        <button className="campline" onClick={() => onCourse(camp)}>
+          <Cities />
+          <span className="cwords"><strong>{camp.name}</strong><span>{camp.about}</span><b>{doneIn(save, camp) ? "Continue" : "Start free"}</b></span>
+        </button>
+      )}
+      </div>
       <div className="under">
         <section className="note">
           <span className="kivo"><FishPic fish={KIVO} mood={save.stars[BOSS] ? "smug" : "flat"} /></span>
@@ -177,12 +185,6 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
           <button key={x.id} className={`mini lk-${x.id}`} onClick={() => onCourse(x)}><Art name={x.id} /><strong>{x.name}</strong><span>{lessonsIn(x, save.know).length} lessons</span></button>
         ))}
       </div>
-      {c !== camp && (
-        <button className="campline" onClick={() => onCourse(camp)}>
-          <Cities />
-          <span className="cwords"><strong>{camp.name}</strong><span>{camp.about}</span><b>{doneIn(save, camp) ? "Continue" : "Start free"}</b></span>
-        </button>
-      )}
     </>
   );
 }
