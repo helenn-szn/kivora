@@ -35,7 +35,7 @@ const when = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "nume
 
 export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number; onAdd: () => void; onBack: () => void }) {
   return (
-    <div className="cpage">
+    <div className="cpage wpage">
       <section className="ctop2 main">
         <div className="cin">
           <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>
@@ -45,21 +45,19 @@ export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number
         </div>
       </section>
       <div className="home wal2">
-        <div className="wcol">
         <section className="card pay">
           <div><strong>Test dollars</strong><span className="mute">They aren&apos;t real, and you can&apos;t cash them out</span></div>
           <button className="btn" onClick={onAdd}>Add $50</button>
         </section>
         <SuiWallet />
-        </div>
-        <section className="card hist">
-          <h2>History</h2>
-          {!save.log.length && <p className="mute">Nothing yet. Start a course or win a contest.</p>}
-          <ul>
-            {save.log.map((l, i) => <li key={i}><span>{l.what}<small>{when(l.day)}</small></span><b className={l.amount > 0 ? "in" : ""}>{l.amount > 0 ? "+" : "-"}${Math.abs(l.amount)}</b></li>)}
-          </ul>
-        </section>
       </div>
+      <section className="card hist">
+        <h2>History</h2>
+        {!save.log.length && <p className="mute">Nothing yet. Start a course or win a contest.</p>}
+        <ul>
+          {save.log.map((l, i) => <li key={i}><span>{l.what}<small>{when(l.day)}</small></span><b className={l.amount > 0 ? "in" : ""}>{l.amount > 0 ? "+" : "-"}${Math.abs(l.amount)}</b></li>)}
+        </ul>
+      </section>
     </div>
   );
 }
