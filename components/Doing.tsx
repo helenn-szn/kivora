@@ -96,7 +96,7 @@ function Send({ proof, onDone }: Props) {
   return (
     <>
       <Step n={1} title="Connect your wallet" state={me ? "done" : "now"}>
-        {me ? <p className="mute">{shortAddress(me)}</p> : <><p>Slush is free, and you can make one with Google. Then switch it to Testnet in its settings.</p><ConnectWallet onSay={setProblem} /></>}
+        {me ? <p className="mute">{shortAddress(me)}</p> : <><p>Sign in with Google and you have one. If you use Slush, switch it to Testnet in its settings.</p><ConnectWallet onSay={setProblem} /></>}
       </Step>
       <Step n={2} title="Get practice coins" state={!me ? "later" : enough || done ? "done" : "now"}>
         <p>{balance === null ? (problem ? "" : "Checking your balance…") : `You have ${sui(Number(balance))} on Testnet.`}</p>

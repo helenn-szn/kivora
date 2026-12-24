@@ -363,6 +363,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     setForm(null);
     setTab("home");
     setView({ at: "map" });
+    import("@/lib/sui.ts").then((m) => m.forgetGoogle()).catch(() => {});
     await logOut();
   };
   const ask = () => {

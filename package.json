@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@mysten/dapp-kit-react": "^3.0.6",
+    "@mysten/enoki": "2.0.6",
     "@mysten/seal": "^2.0.6",
     "@mysten/sui": "^3.2.0",
     "@supabase/supabase-js": "^2.121.0",

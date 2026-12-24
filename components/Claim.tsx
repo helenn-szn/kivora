@@ -64,7 +64,7 @@ function Get({ course, onClaim }: Props) {
       )}
       {problem && <p className="err" role="alert">{problem}</p>}
       <p className="mute small">
-        {account ? <>Your username and level will be on it, and anyone can see them. You can&apos;t move it to another wallet later. <button className="swap" onClick={() => disconnectWallet()}>Use another wallet</button></> : "No wallet yet? Slush is free, and you can make one with Google."}
+        {account ? <>Your username and level will be on it, and anyone can see them. You can&apos;t move it to another wallet later. <button className="swap" onClick={() => disconnectWallet()}>Use another wallet</button></> : "No wallet yet? Signing in with Google makes one. There's nothing to install."}
       </p>
     </>
   );

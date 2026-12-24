@@ -1,9 +1,10 @@
 "use client";
-import { DAppKitProvider, useCurrentAccount, useDAppKit, useWallets, type UiWallet } from "@mysten/dapp-kit-react";
+import { DAppKitProvider, useCurrentAccount, useCurrentWallet, useDAppKit } from "@mysten/dapp-kit-react";
 import { useEffect, useRef, useState } from "react";
 import { walletLogin, walletMessage } from "@/lib/account.ts";
-import { kit, shortAddress } from "@/lib/sui.ts";
-import { Icon } from "./bits.tsx";
+import { isGoogleWallet, kit, shortAddress } from "@/lib/sui.ts";
+import { GoogleMark, Icon } from "./bits.tsx";
+import { useConnect } from "./Connect.tsx";
 
 type Props = { onSay: (s: string) => void };
 
@@ -13,47 +14,47 @@ export default function WalletLogin(p: Props) {
 }
 const Inside = (p: Props) => {
   const account = useCurrentAccount();
-  return account ? <Prove key={account.address} address={account.address} {...p} /> : <Pick {...p} />;
+  const wallet = useCurrentWallet();
+  return account ? <Prove key={account.address} address={account.address} google={!!wallet && isGoogleWallet(wallet)} {...p} /> : <Pick {...p} />;
 };
 
+// Set by the tap on Google, so coming back to this page later doesn't log anyone in by itself.
+let tapped = false;
+
 function Pick({ onSay }: Props) {
-  const { connectWallet } = useDAppKit();
-  const wallets = useWallets();
+  const { connect, busy, google, others } = useConnect(onSay, (w) => { tapped = isGoogleWallet(w); });
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const connect = async (wallet: UiWallet) => {
-    setBusy(true);
-    onSay("");
-    try {
-      await connectWallet({ wallet });
-    } catch {
-      onSay("Nothing was connected. Try again when you're ready.");
-      setBusy(false);
-    }
-  };
-  if (open)
-    return wallets.map((w) => (
-      <button key={w.name} type="button" className="btn light" disabled={busy} onClick={() => connect(w)}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={w.icon} alt="" />{w.name}
-      </button>
-    ));
   return (
-    <button type="button" className="btn light" disabled={busy || !wallets.length} onClick={() => (wallets.length === 1 ? connect(wallets[0]) : setOpen(true))}>
-      <Icon name="wallet" />{busy ? "Waiting for your wallet…" : "Connect Sui wallet"}
-    </button>
+    <>
+      {google && <button type="button" className="btn light" disabled={!!busy} onClick={() => connect(google)}><GoogleMark />{busy === google.name ? "Waiting for Google…" : "Continue with Google"}</button>}
+      {open ? others.map((w) => (
+        <button key={w.name} type="button" className="btn light" disabled={!!busy} onClick={() => connect(w)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={w.icon} alt="" />{w.name}
+        </button>
+      )) : (
+        <button type="button" className="btn light" disabled={!!busy || !others.length} onClick={() => (others.length === 1 ? connect(others[0]) : setOpen(true))}>
+          <Icon name="wallet" />{busy && busy !== google?.name ? "Waiting for your wallet…" : "Connect Sui wallet"}
+        </button>
+      )}
+    </>
   );
 }
 
 type Message = { code: string; message: string; at: number };
 
-function Prove({ address, onSay }: Props & { address: string }) {
+function Prove({ address, google, onSay }: Props & { address: string; google: boolean }) {
   const { signPersonalMessage, disconnectWallet } = useDAppKit();
   const [busy, setBusy] = useState(false);
   // Asked for early, so the wallet's window opens straight from the tap and isn't blocked as a pop-up.
   const ready = useRef<Promise<Message> | null>(null);
   const ask = () => (ready.current = walletMessage(address).then((m) => ({ ...m, at: Date.now() })));
-  useEffect(() => void ask().catch(() => {}), []);
+  useEffect(() => {
+    if (google && !tapped) return void disconnectWallet(); // Left over from someone who didn't log out.
+    ask().catch(() => {});
+    if (google) void login();
+    tapped = false;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const login = async () => {
     setBusy(true);
     onSay("");
@@ -64,7 +65,7 @@ function Prove({ address, onSay }: Props & { address: string }) {
       try {
         ({ signature } = await signPersonalMessage({ message: new TextEncoder().encode(m.message) }));
       } catch {
-        onSay("You didn't sign, so you're not logged in. It's free to sign.");
+        onSay(google ? "Google let you in, but Sui didn't answer. Try again in a moment." : "You didn't sign, so you're not logged in. It's free to sign.");
         return setBusy(false);
       }
       const no = await walletLogin(address, m.code, signature);
@@ -78,8 +79,8 @@ function Prove({ address, onSay }: Props & { address: string }) {
   };
   return (
     <>
-      <button type="button" className="btn light" disabled={busy} onClick={login}><Icon name="wallet" />{busy ? "Waiting for your wallet…" : `Log in as ${shortAddress(address)}`}</button>
-      <p className="hint">Your wallet will ask you to sign a message. It&apos;s free, and no money moves. <button type="button" onClick={() => disconnectWallet()}>Use another wallet</button></p>
+      <button type="button" className="btn light" disabled={busy} onClick={login}>{google ? <GoogleMark /> : <Icon name="wallet" />}{busy ? (google ? "Making your wallet…" : "Waiting for your wallet…") : `Log in as ${shortAddress(address)}`}</button>
+      <p className="hint">{google ? "Google opened a Sui wallet for you. The first time takes a few seconds." : <>Your wallet will ask you to sign a message. It&apos;s free, and no money moves.</>} <button type="button" onClick={() => disconnectWallet()}>Use another wallet</button></p>
     </>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
-import { DAppKitProvider, useCurrentAccount, useCurrentClient, useDAppKit, useWallets } from "@mysten/dapp-kit-react";
+import { DAppKitProvider, useCurrentAccount, useCurrentClient, useDAppKit } from "@mysten/dapp-kit-react";
 import { useEffect, useState } from "react";
 import { kit, shortAddress } from "@/lib/sui.ts";
 import { Icon } from "./bits.tsx";
+import { ConnectWallet } from "./Connect.tsx";
 
 /** The player's own wallet on Sui's practice network. Loaded in the browser only, because that's where wallets live. */
 export default function SuiWallet() {
@@ -22,35 +23,13 @@ const Inside = () => {
 };
 
 function Connect() {
-  const { connectWallet } = useDAppKit();
-  const wallets = useWallets();
-  const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   return (
     <>
       <p className="mute">Testnet is Sui&apos;s practice network. The money there is free and pretend.</p>
-      {wallets.map((w) => (
-        <button
-          key={w.name}
-          className="btn"
-          disabled={!!busy}
-          onClick={async () => {
-            setBusy(w.name);
-            setProblem("");
-            try {
-              await connectWallet({ wallet: w });
-            } catch {
-              setProblem("Nothing was connected. Try again when you're ready.");
-            }
-            setBusy("");
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={w.icon} alt="" />{busy === w.name ? "Waiting for your wallet…" : `Connect ${w.name}`}
-        </button>
-      ))}
+      <ConnectWallet onSay={setProblem} />
       {problem && <p className="err" role="alert">{problem}</p>}
-      <p className="mute">No wallet yet? Slush is free, and you can make one with your Google account. Kivora never sees your recovery phrase, and never asks for it.</p>
+      <p className="mute">No wallet yet? Signing in with Google makes one, with nothing to install and no recovery phrase. Kivora never sees your Google password.</p>
     </>
   );
 }

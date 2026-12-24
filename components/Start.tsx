@@ -9,7 +9,7 @@ import { YEARS } from "@/lib/lessons/camp.ts";
 import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
-import { Brand, Avatar, FishPic, Icon, Icon3 } from "./bits.tsx";
+import { Brand, Avatar, FishPic, Icon, Icon3, GoogleMark } from "./bits.tsx";
 import { Modes, Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
@@ -148,7 +148,7 @@ export function Welcome({ problem, start, tried, onTry, onBack }: { problem: str
           }}
         >
           <WalletLogin onSay={setSaid} />
-          {google && <button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><Google />Continue with Google</button>}
+          {google && <button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><GoogleMark />Continue with Google</button>}
           <span className="or">or use your email</span>
           <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
           <PasswordBox key={String(login)} old={login} />
@@ -310,15 +310,6 @@ function Who({ save, name, onType, onSay, onChange, onDone }: WhoProps) {
     </form>
   );
 }
-
-const Google = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#4285f4" d="M22.500 12.200c0-.8-.1-1.500-.2-2.200H12v4.300h5.900a5 5 0 0 1-2.200 3.300v2.800h3.600c2.100-2 3.200-4.800 3.200-8.200Z" />
-    <path fill="#34a853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.600-2.700c-1 .7-2.200 1-3.700 1-2.900 0-5.300-1.900-6.200-4.500H2.200v2.800A11 11 0 0 0 12 23Z" />
-    <path fill="#fbbc05" d="M5.800 14.100a6.600 6.600 0 0 1 0-4.200V7H2.200a11 11 0 0 0 0 9.900Z" />
-    <path fill="#ea4335" d="M12 5.400c1.600 0 3 .6 4.200 1.600l3.200-3.100A11 11 0 0 0 2.200 7l3.600 2.900C6.700 7.300 9.100 5.400 12 5.400Z" />
-  </svg>
-);
 
 type PageProps = { course: Course; save: Save; outline: OutlineProps; onBack: () => void; onCommit: () => void; onTry: () => void; onGo: () => void; onClaim: (to: string) => Promise<string> };
 

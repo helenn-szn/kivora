@@ -92,7 +92,7 @@ export function Landing({ onTry, onForm }: Props) {
         <footer>
           <p>Made by a team of two for CLAY Hackathon III. Kivora will never ask for your recovery phrase.</p>
           <p>{ownerNote("walrus")} {ownerNote("seal")}</p>
-          <nav aria-label="More"><a href={REPO} target="_blank" rel="noreferrer">Read the code</a><a href="/judge">For judges</a><a href="https://docs.sui.io" target="_blank" rel="noreferrer">Official Sui docs</a></nav>
+          <nav aria-label="More"><a href={REPO} target="_blank" rel="noreferrer">Read the code</a><a href="/judge">For judges</a><a href="/privacy">Privacy</a><a href="https://docs.sui.io" target="_blank" rel="noreferrer">Official Sui docs</a></nav>
         </footer>
       </section>
     </div>
