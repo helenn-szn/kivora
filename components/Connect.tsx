@@ -25,8 +25,9 @@ export function useConnect(onSay: (problem: string) => void, onDone?: (w: UiWall
 }
 
 /** Google first, because most people have it. The list of wallets only opens when there's more than one. */
-export function ConnectWallet({ onSay }: { onSay: (problem: string) => void }) {
-  const { connect, busy, google, others } = useConnect(onSay);
+export function ConnectWallet({ onSay, own }: { onSay: (problem: string) => void; /** Only wallets they already have. A new one from Google would be empty. */ own?: boolean }) {
+  const { connect, busy, google: found, others } = useConnect(onSay);
+  const google = own ? undefined : found;
   const [open, setOpen] = useState(false);
   return (
     <>

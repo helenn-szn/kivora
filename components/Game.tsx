@@ -24,6 +24,7 @@ import { Landing } from "./Landing.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import { Side } from "./Side.tsx";
+import { WearYeti } from "./WearYeti.tsx";
 import type { Progress } from "./Path.tsx";
 import { collect, computerPlayer, getContests, type Contest, type Contests, type Foe } from "@/lib/contest.ts";
 import { ContestRun } from "./Contest.tsx";
@@ -35,7 +36,6 @@ import { Commit, CoursePage, NewPassword, Setup, Welcome } from "./Start.tsx";
 
 
 const Doing = dynamic(() => import("./Doing.tsx"), { ssr: false, loading: () => <div className="home"><p className="mute center" role="status">Getting it ready…</p></div> });
-const NftPick = dynamic(() => import("./NftPick.tsx"), { ssr: false, loading: () => <p className="mute">Loading your NFTs…</p> });
 const Memory = dynamic(() => import("./Memory.tsx"), { ssr: false, loading: () => <div className="home"><p className="mute center" role="status">Opening his memory…</p></div> });
 const NO_CERTIFICATE: Record<string, string> = {
   login: "Your login ran out. Log in again, then come back for it.",
@@ -377,6 +377,8 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     update({ ...save, ...p, nft: null });
   };
 
+  const yeti = user && <WearYeti player={save} id={user.id} wallet={user.wallet} now={save.nft} onPick={(nft) => update({ ...last.current!, nft, img: nft?.image ?? "" })} />;
+
   // Lessons, calls, battles and one-question pages get the whole screen.
   if (resetting && user) return <main><NewPassword email={user.email} onDone={() => setResetting(false)} /></main>;
   const known = user || (user === undefined && save.owner);
@@ -416,7 +418,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
           ? <Welcome key={form} problem={problem} start={form === "in"} tried={save.lessons.length > 0} onTry={tryLesson} onBack={form && !invite ? () => setForm(null) : undefined} />
           : <Landing onTry={tryLesson} onForm={(login) => { setForm(login ? "in" : "up"); scrollTo(0, 0); }} />)}
         {view.at === "map" && known && !save.ready && (
-          <Setup save={save} onChange={(x) => update({ ...save, ...x })} onName={rename}
+          <Setup save={save} nft={yeti} onChange={(x) => { if (x.fish || x.img) { if (save.nft) wear({ off: true }); update({ ...save, ...x, nft: null }); } else update({ ...save, ...x }); }} onName={rename}
             onDone={() => {
               update({ ...save, ready: true });
               // They finished a course before signing up, so that's where they carry on.
@@ -493,7 +495,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
         )}
         {view.at === "ask" && <Ask save={save} onMemory={() => setView({ at: "memory", back: { at: "ask" } })} onLeave={() => setView({ at: "map" })} />}
         {view.at === "memory" && user && <Memory player={user.id} locked={save.memory} onLocked={(memory) => update({ ...last.current!, memory })} onBack={() => setView(view.back)} />}
-        {view.at === "wallet" && <Wallet save={save} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
+        {view.at === "wallet" && <Wallet save={save} nft={yeti} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
         {view.at === "finding" && (
           <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), foe: view.foe })} />
         )}
@@ -592,7 +594,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
           </section>
         )}
         {view.at === "player" && (
-          <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={user && <NftPick player={user.id} wallet={user.wallet} now={save.nft} onPick={(nft) => update({ ...last.current!, nft, img: nft?.image ?? "" })} />} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
+          <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={yeti} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
             {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
           </Editor>
         )}

@@ -156,7 +156,7 @@ const SOUNDS: { line: string; mood: Mood }[] = [
 ];
 
 /** Three short steps after signing up: who you are, what you know, how you want to learn. Your character introduces you, then Lofi takes over. */
-export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
+export function Setup({ save, nft, onChange, onName, onDone }: { save: Save; /** Lets them wear a Lofi NFT instead of a drawn face. */ nft?: React.ReactNode; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [know, setKnow] = useState<Know | null>(null);
   const [name, setName] = useState(save.name);
@@ -173,7 +173,7 @@ export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange
       <div className="panel">
         <div className="ask">
           <div className="sttop">{step > 0 && <button className="ico" aria-label="Back" onClick={() => setStep(step - 1)}><Icon name="left" /></button>}<div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div></div>
-          {step === 0 && <Who save={save} name={name} onType={setName} onChange={onChange} onDone={async () => { const no = await onName(me); if (!no) setStep(1); return no; }} />}
+          {step === 0 && <Who nft={nft} save={save} name={name} onType={setName} onChange={onChange} onDone={async () => { const no = await onName(me); if (!no) setStep(1); return no; }} />}
           {step === 1 && (
             <>
               <div><h1>What&apos;s your level?</h1><p className="mute">Your lessons change to fit. Switch any time.</p></div>
@@ -221,10 +221,10 @@ const ideasFor = (name: string) => {
 const sixFish = (mine: Fish): Fish[] => [mine, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter((c) => c !== mine.c)).slice(0, 5).map((c) => ({ ...randomFish(), c }))];
 const same = (a: Fish, b: Fish) => a.c === b.c && a.w === b.w && a.e === b.e && a.x === b.x;
 
-type WhoProps = { save: Save; name: string; onType: (n: string) => void; onChange: (s: Partial<Save>) => void; onDone: () => Promise<string> };
+type WhoProps = { nft?: React.ReactNode; save: Save; name: string; onType: (n: string) => void; onChange: (s: Partial<Save>) => void; onDone: () => Promise<string> };
 
 /** The name and the face. The name is checked while they type. */
-function Who({ save, name, onType, onChange, onDone }: WhoProps) {
+function Who({ nft, save, name, onType, onChange, onDone }: WhoProps) {
   const [fish, setFish] = useState(() => sixFish(save.fish));
   const [check, setCheck] = useState<{ name: string; taken: boolean; ideas: string[] } | null>(null);
   const [problem, setProblem] = useState("");
@@ -293,7 +293,8 @@ function Who({ save, name, onType, onChange, onDone }: WhoProps) {
           />
         </label>
       </fieldset>
-      {save.img && <p className="mute">Your picture stays on this device. Other players see the face you picked.</p>}
+      {save.img && !save.nft && <p className="mute">Your picture stays on this device. Other players see the face you picked.</p>}
+      {nft}
       <button className="btn go2" disabled={busy || !want || known?.taken}>{busy ? "Saving…" : "Continue"}</button>
     </form>
   );

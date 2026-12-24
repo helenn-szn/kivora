@@ -14,6 +14,7 @@ import { Poster } from "./Picture.tsx";
 import { ContestCard, ContestLine } from "./Hosting.tsx";
 import { Leaders } from "./Podium.tsx";
 import { Dock } from "./Side.tsx";
+import { isYeti } from "./WearYeti.tsx";
 
 export type Tab = "home" | "courses" | "battle" | "progress";
 type Props = {
@@ -132,7 +133,7 @@ function Overview({ save, brokenLink, onCourse, onGo, onCommit, onTab, onAsk, on
   const camp = COURSES.find((x) => x.id === "camp")!;
   const says = brokenLink
     ? "That battle link is broken. Or somebody tried to cheat. I respect it."
-    : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : save.xp ? "Oh. You again. Good. Sit." : "First lesson's on me. Don't make it weird.";
+    : !c ? "You finished everything. Now I have to retire." : save.stars[BOSS] ? "You beat me. Don't tell anyone." : deal === "none" && tried ? "That was the free one. Now show me you mean it." : isYeti(save.nft) ? "A Yeti in my class. Sit at the front." : save.xp ? "Oh. You again. Good. Sit." : "First lesson's on me. Don't make it weird.";
   const other = <button className="btn ghosty" aria-label={call ? "Read it instead" : "Join a live class instead"} onClick={() => c && onGo(c, !call)}><Icon name={call ? "book" : "mic"} />{call ? "Read" : "Live class"}</button>;
   const courses = [...pathFor(save.know), ...restFor(save.know)].filter((x) => x !== camp);
   return (

@@ -33,7 +33,7 @@ const SuiWallet = dynamic(() => import("./SuiWallet.tsx"), { ssr: false, loading
 
 const when = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
-export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number; onAdd: () => void; onBack: () => void }) {
+export function Wallet({ save, nft, held, onAdd, onBack }: { save: Save; nft?: React.ReactNode; held: number; onAdd: () => void; onBack: () => void }) {
   return (
     <div className="cpage wpage">
       <section className="ctop2 main">
@@ -50,6 +50,7 @@ export function Wallet({ save, held, onAdd, onBack }: { save: Save; held: number
           <button className="btn" onClick={onAdd}>Add $50</button>
         </section>
         <SuiWallet />
+        {nft}
       </div>
       <section className="card hist">
         <h2>History</h2>

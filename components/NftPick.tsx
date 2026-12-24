@@ -7,13 +7,13 @@ import { kit, shortAddress } from "@/lib/sui.ts";
 import { ConnectWallet } from "./Connect.tsx";
 
 type Props = { player: string; /** The wallet they logged in with, which needs no second signature. */ wallet?: string; now?: Nft | null; onPick: (n: Nft | null) => void };
-const LIST = `${COLLECTION_NAMES.slice(0, -1).join(", ")} and ${COLLECTION_NAMES.at(-1)}`;
+const [YETIS, ...REST] = COLLECTION_NAMES;
+const OTHERS = `${REST.slice(0, -1).join(", ")} and ${REST.at(-1)}`;
 
 /** Use an NFT you own as your picture. It reads Mainnet, where the real ones are. Signing a free message lets everyone else see it. */
 export default function NftPick(p: Props) {
   return (
     <div className="nftbox">
-      <span className="f">Your Sui NFT</span>
       <DAppKitProvider dAppKit={kit}><Inside {...p} /></DAppKitProvider>
     </div>
   );
@@ -73,8 +73,9 @@ function Inside({ player, wallet, now, onPick }: Props) {
   if (!address)
     return (
       <>
-        <p className="mute">{now ? `You're using ${now.name}. Connect your wallet to change it.` : `Own a Mystic Yeti? Wear it. ${LIST} all work.`}</p>
-        <ConnectWallet onSay={setProblem} />
+        <p className="mute">{now ? `You're using ${now.name}. Connect your wallet to change it.` : "Connect the wallet it's in."}</p>
+        <ConnectWallet onSay={setProblem} own />
+        {!now && <p className="mute small">{OTHERS} work too. We only look at what you own. Nothing is moved.</p>}
         {problem && <p className="err" role="alert">{problem}</p>}
       </>
     );
@@ -97,7 +98,7 @@ function Inside({ player, wallet, now, onPick }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="mute">No match in this wallet. For now it works with {LIST}.</p>
+        <p className="mute">No {YETIS} in {shortAddress(address)}. If yours is in another wallet, switch below.</p>
       )}
       {(busy || note) && <p role="status">{busy ? "Check your wallet. Signing is free, and nothing moves." : note}</p>}
       {now && !busy && <button className="btn alt" onClick={() => choose(null)}>Go back to my character</button>}

@@ -28,7 +28,7 @@ export function Side({ save, onWallet, onPlayer, onAsk, at, ...nav }: SideProps)
       </nav>
       <button className="whoami" aria-current={at === "player" ? "page" : undefined} onClick={onPlayer}>
         <Avatar player={save} />
-        <span><strong>{save.name.trim() || "You"}</strong><small>{rankFor(save.xp)}</small></span>
+        <span><strong>{save.name.trim() || "You"}</strong><small>{save.nft?.name ?? rankFor(save.xp)}</small></span>
       </button>
     </aside>
   );
