@@ -1,27 +1,25 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { CAN_EMAIL, LINK_SAID, forgotPassword, hasGoogle, logIn, newPassword, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
+import { CAN_EMAIL, LINK_SAID, forgotPassword, logIn, newPassword, namesTaken, signUp } from "@/lib/account.ts";
 import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
 import { STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
 import { YEARS } from "@/lib/lessons/camp.ts";
-import { KIVO, randomFish, type Fish } from "@/lib/fish.ts";
+import { KIVO, randomFish, type Fish, type Mood } from "@/lib/fish.ts";
 import { rankFor, shuffle } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
 import { Brand, Avatar, FishPic, Icon, Icon3, GoogleMark } from "./bits.tsx";
-import { Modes, Rude, toSquare } from "./Editor.tsx";
+import { Rude, toSquare } from "./Editor.tsx";
 import { Outline, type OutlineProps } from "./Path.tsx";
 import { Art, ownerNote } from "./CourseArt.tsx";
 import { Poster } from "./Picture.tsx";
 import { Pop } from "./Pop.tsx";
-import { Sticker } from "./Badges.tsx";
-import { BADGES } from "@/lib/badges.ts";
 
 // Wallets only exist in the browser, so this part loads there.
 const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your certificate…</p></section> });
 const Hold = dynamic(() => import("./Hold.tsx"), { ssr: false, loading: () => <button className="btn light" disabled>Getting it ready…</button> });
-const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <button type="button" className="btn light" disabled><Icon name="wallet" />Connect Sui wallet</button> });
+const WalletLogin = dynamic(() => import("./WalletLogin.tsx"), { ssr: false, loading: () => <><button type="button" className="btn" disabled><span className="gmark"><GoogleMark /></span>Continue with Google</button><button type="button" className="btn alt" disabled><Icon name="mail" />Continue with email</button><button type="button" className="btn alt" disabled><Icon name="wallet" />Use a Sui wallet</button></> });
 
 /** A password box that can show what's typed. */
 function PasswordBox({ label = "Password", old }: { label?: string; /** They already have this password, rather than picking one. */ old?: boolean }) {
@@ -74,149 +72,141 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
   );
 }
 
-/** The first screen: a new account, or back into an old one. */
+/** The first screen: a new account, or back into an old one. Kivo watches, and looks away for the password. */
 export function Welcome({ problem, start, tried, onTry, onBack }: { problem: string; /** Whether to open on logging in. */ start?: boolean; /** Back to the first page, if they came from there. */ onBack?: () => void; /** They've done a lesson, and need an account to keep it. */ tried: boolean; onTry: (call: boolean) => void }) {
   const [login, setLogin] = useState(!!start);
-  const [google, setGoogle] = useState(false);
   const [said, setSaid] = useState(LINK_SAID);
   const [busy, setBusy] = useState(false);
-  /** Asking for a password email, and then the address it went to. */
-  const [forgot, setForgot] = useState(false);
-  const [sentTo, setSentTo] = useState("");
+  /** The ways in, then the email form, or asking for a password email and the address it went to. */
+  const [step, setStep] = useState<"ways" | "email" | "forgot" | "sent">("ways");
   const [email, setEmail] = useState("");
-  useEffect(() => void hasGoogle().then(setGoogle), []);
+  const [secret, setSecret] = useState(false);
   const run = async (task: Promise<string>) => {
     setBusy(true);
-    setSaid(await task);
+    const no = await task;
+    setSaid(no);
     setBusy(false);
+    return no;
   };
-  const pick = (to: boolean) => () => {
-    setLogin(to);
-    setForgot(false);
-    setSentTo("");
+  const go = (to: typeof step, back = login) => {
+    setStep(to);
+    setLogin(back);
+    setSecret(false);
     setSaid("");
   };
+  const wrong = said || problem;
+  const line = secret ? "I'm not looking." : wrong ? "Well, that went badly." : step === "forgot" ? "Forgot it already?" : step === "sent" ? "Now go and look." : step === "email" ? "Go on. I don't bite." : login ? "You came back. I'm almost touched." : tried ? "You survived. Now sign up." : "I teach Sui. Loudly.";
+  const title = step === "sent" ? "Check your email" : step === "forgot" ? "Get a new password" : login ? "Log in" : tried ? "Keep your progress" : "Create your account";
+  const under = step === "sent" ? `If ${email.trim()} has a Kivora account, a link is on its way. Open it on this device. Look in spam too.` : step === "forgot" ? "We'll email you a link to pick one." : step === "email" ? "" : login ? "Your courses are where you left them." : tried ? "Your lessons and XP come with you." : "It's free, and so is your first lesson.";
+  const mail = <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" autoFocus required /></label>;
   return (
-    <section className="welcome">
-      <div className="pitch">
+    <section className="welcome door">
+      <div className="greet">
         <div className="wtop">{onBack && <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>}<Brand /></div>
-        <h1>Learn Sui from a teacher who talks back</h1>
-        <p>Live classes, battles and contests, run by one very rude pufferfish.</p>
-        <div className="tryit">
-          <button className="btn light" onClick={() => onTry(true)}><Icon name="mic" />{tried ? "Take it again" : "Try a class now"}</button>
-          <button className="btn ghosty" onClick={() => onTry(false)}><Icon name="book" />Read a lesson</button>
-        </div>
-        <Preview />
+        <p key={line} className="bub" aria-live="polite">{line}</p>
+        <div className="dkivo"><FishPic fish={KIVO} mood={secret ? "shut" : wrong ? "shout" : "smug"} /></div>
       </div>
       <div className="panel">
-        <div className="tabs" role="group" aria-label="New or returning"><button aria-pressed={!login} onClick={pick(false)}>Sign up</button><button aria-pressed={login} onClick={pick(true)}>Log in</button></div>
-        {forgot ? (
-          <>
-            <div>
-              <h2>{sentTo ? "Check your email" : "Forgot your password?"}</h2>
-              <p className="mute">{sentTo ? `If ${sentTo} has a Kivora account, a link is on its way. Open it on this device to pick a new password. Look in spam too.` : "Type your email and we'll send you a link to pick a new one."}</p>
-            </div>
-            <form
-              className="wform"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setBusy(true);
-                const no = await forgotPassword(email.trim());
-                setBusy(false);
-                setSaid(no);
-                if (!no) setSentTo(email.trim());
-              }}
-            >
-              {!sentTo && <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>}
-              {said && <p className="said" role="alert">{said}</p>}
-              {!sentTo && <button className="btn ink" disabled={busy}>{busy ? "Sending…" : "Send me the link"}</button>}
-              <button type="button" className={sentTo ? "btn ink" : "textlink"} onClick={pick(true)}>Back to log in</button>
-            </form>
-          </>
-        ) : (
-          <>
-        <div>
-          <h2>{login ? "You came back" : tried ? "Keep your progress" : "Create your account"}</h2>
-          <p className="mute">{login ? "Your courses are where you left them. So is Kivo." : tried ? "Your lessons and XP move into your new account." : "It's free, and so is your first lesson."}</p>
+        <div className="dform">
+          <div>
+            <h1>{title}</h1>
+            {under && <p className="mute">{under}</p>}
+          </div>
+          <form
+            className="wform"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (step === "forgot") {
+                if (!(await run(forgotPassword(email.trim())))) setStep("sent");
+              } else if (step === "email") run((login ? logIn : signUp)(email.trim(), String(new FormData(e.currentTarget).get("password"))));
+            }}
+          >
+            {step === "ways" && <WalletLogin onSay={setSaid} email={<button type="button" className="btn alt" onClick={() => go("email")}><Icon name="mail" />Continue with email</button>} />}
+            {step === "email" && (
+              <>
+                {mail}
+                <div onFocus={() => setSecret(true)} onBlur={() => setSecret(false)}><PasswordBox key={String(login)} old={login} /></div>
+                {login && CAN_EMAIL && <button type="button" className="textlink end" onClick={() => go("forgot")}>Forgot password?</button>}
+              </>
+            )}
+            {step === "forgot" && mail}
+            {wrong && <p className="said" role="alert">{wrong}</p>}
+            {step === "email" && <button className="btn" disabled={busy}>{busy ? "One moment…" : login ? "Log in" : "Create account"}</button>}
+            {step === "forgot" && <button className="btn" disabled={busy}>{busy ? "Sending…" : "Send me the link"}</button>}
+            {step === "email" && <button type="button" className="textlink" onClick={() => go("ways")}>{login ? "Log in another way" : "Sign up another way"}</button>}
+            {(step === "forgot" || step === "sent") && <button type="button" className="textlink" onClick={() => go("email", true)}>Back to log in</button>}
+          </form>
+          <div className="dfoot">
+            <p>{login ? "New here?" : "Already have an account?"} <button onClick={() => go(step === "email" ? "email" : "ways", !login)}>{login ? "Sign up" : "Log in"}</button></p>
+            {!login && !tried && step === "ways" && <p>Not sure yet? <button onClick={() => onTry(true)}>Try a class first</button></p>}
+          </div>
         </div>
-        <form
-          className="wform"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            run((login ? logIn : signUp)(String(f.get("email")).trim(), String(f.get("password"))));
-          }}
-        >
-          <WalletLogin onSay={setSaid} />
-          {google && <button type="button" className="btn light" disabled={busy} onClick={() => run(withGoogle())}><GoogleMark />Continue with Google</button>}
-          <span className="or">or use your email</span>
-          <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
-          <PasswordBox key={String(login)} old={login} />
-          {login && CAN_EMAIL && <button type="button" className="textlink end" onClick={() => { setForgot(true); setSaid(""); }}>Forgot password?</button>}
-          {(said || problem) && <p className="said" role="alert">{said || problem}</p>}
-          <button className="btn ink" disabled={busy}>{busy ? "One moment…" : login ? "Log in" : "Create account"}</button>
-        </form>
-          </>
-        )}
       </div>
     </section>
   );
 }
 
-/** A peek at the app beside the form: a class in progress, two courses and a few badges. */
-const Preview = () => (
-  <div className="peek" aria-hidden="true">
-    <div className="pk1">
-      <div className="pkcam"><div className="face chatty"><FishPic fish={KIVO} /></div><span className="tname">Kivo<small>Talking</small></span></div>
-      <div className="pksay"><p className="his">So who can spend your coins?</p><p className="mine">Whoever has my key?</p><p className="his">Correct. I had an insult ready and everything.</p></div>
-    </div>
-    <div className="pk2"><Art name="zero" /><strong>Sui from zero</strong><small>First lesson free</small></div>
-    <div className="pk3"><Art name="nft" /><strong>NFTs</strong><small>Owning things</small></div>
-    <div className="pk4">{[1, 3, 7].map((i) => <Sticker key={i} badge={BADGES[i]} on />)}</div>
-  </div>
-);
+/** The 3D picture for each level, and what Kivo sounds like at each setting. */
+const LEVEL_ART: Record<Know, string> = { new: "zero", some: "money", pro: "move" };
+const SOUNDS: { line: string; mood: Mood }[] = [
+  { line: "Not quite. Try again.", mood: "flat" },
+  { line: "Did your elbow answer that?", mood: "smug" },
+  { line: "What the hell was that?", mood: "shout" },
+];
 
-/** Three short steps after signing up: who you are, what you know, how you want to learn. */
+/** Three short steps after signing up: who you are, what you know, how you want to learn. Your fish introduces you, then Kivo takes over. */
 export function Setup({ save, onChange, onName, onDone }: { save: Save; onChange: (s: Partial<Save>) => void; onName: (name: string) => Promise<string>; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [know, setKnow] = useState<Know | null>(null);
   const [name, setName] = useState(save.name);
-  const [says, setSays] = useState("");
-  const line = [says, KNOW.find((k) => k.id === know)?.reply ?? "Be honest. I'll find out anyway.", "Last question. Choose how you want to suffer."][step];
+  const me = name.trim();
+  useEffect(() => void window.scrollTo(0, 0), [step]);
+  const line = [me ? `Hi. I'm ${me}.` : "Hi. I'm… who am I?", KNOW.find((k) => k.id === know)?.reply ?? "Fine. What do you know?", SOUNDS[save.level].line][step];
   return (
-    <div className="setup">
-      <aside className="idcard main">
-        <Brand />
-        <div className="you">
-          <Avatar player={save} big />
-          <div><strong className={name.trim() ? "" : "blank"}>{name.trim() || "Your name"}</strong><small>{rankFor(save.xp)}</small></div>
+    <section className="welcome door setup2">
+      <div className="greet">
+        <div className="wtop"><Brand /></div>
+        <p key={step ? line : 0} className="bub" aria-live="polite">{line}</p>
+        <div className="dkivo">{step === 0 ? <Avatar player={save} big /> : <FishPic fish={KIVO} mood={step === 2 ? SOUNDS[save.level].mood : know ? "smug" : "flat"} />}</div>
+      </div>
+      <div className="panel">
+        <div className="ask">
+          <div className="sttop">{step > 0 && <button className="ico" aria-label="Back" onClick={() => setStep(step - 1)}><Icon name="left" /></button>}<div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div></div>
+          {step === 0 && <Who save={save} name={name} onType={setName} onChange={onChange} onDone={async () => { const no = await onName(me); if (!no) setStep(1); return no; }} />}
+          {step === 1 && (
+            <>
+              <div><h1>What&apos;s your level?</h1><p className="mute">Your lessons change to fit. Switch any time.</p></div>
+              <div className="levels" role="group" aria-label="Your level">
+                {KNOW.map((k) => (
+                  <button key={k.id} aria-pressed={know === k.id} onClick={() => { setKnow(k.id); onChange({ know: k.id }); }}>
+                    <Art name={LEVEL_ART[k.id]} />
+                    <span><strong>{k.name}</strong><small>{k.about}</small></span>
+                    <i><Icon name="tick" /></i>
+                  </button>
+                ))}
+              </div>
+              <div className={know ? "route" : "route none"} aria-live="polite">
+                <strong>{know ? `Your path: ${pathFor(know).length} courses` : "Pick one, and your path shows up here"}</strong>
+                <ol key={know}>{pathFor(know ?? "new").map((c) => <li key={c.id}><Art name={c.id} /><span>{c.name}</span></li>)}</ol>
+              </div>
+              <button className="btn go2" disabled={!know} onClick={() => setStep(2)}>Continue</button>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <div><h1>Set up your teacher</h1><p className="mute">You can change both later.</p></div>
+              <div className="ways2" role="group" aria-label="How you want your lessons">
+                {([["call", "mic", "Live class", "He teaches out loud"], ["read", "cap", "Read", "Short pages, your speed"]] as const).map(([id, icon, title, about]) => (
+                  <button key={id} aria-pressed={save.mode === id} onClick={() => onChange({ mode: id })}><Icon3 name={icon} /><strong>{title}</strong><small>{about}</small><i><Icon name="tick" /></i></button>
+                ))}
+              </div>
+              <Rude level={save.level} onLevel={(level) => onChange({ level })} />
+              <button className="btn go2" onClick={onDone}>Let&apos;s go</button>
+            </>
+          )}
         </div>
-        <div className="wart" aria-live="polite"><span className="kivo"><FishPic fish={KIVO} mood={step === 1 && know ? "smug" : "flat"} /></span><p>{line}</p></div>
-      </aside>
-      <section className="ask">
-        <div className="sttop">{step > 0 && <button className="ico" aria-label="Back" onClick={() => setStep(step - 1)}><Icon name="left" /></button>}<div className="steps" role="img" aria-label={`Step ${step + 1} of 3`}>{[0, 1, 2].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div></div>
-        {step === 0 && <Who save={save} name={name} onType={setName} onSay={setSays} onChange={onChange} onDone={async () => { const no = await onName(name.trim()); if (!no) setStep(1); return no; }} />}
-        {step === 1 && (
-          <>
-            <h1>What&apos;s your level?</h1>
-            <p className="mute">Your courses and lessons change to fit. You can switch any time.</p>
-            <div className="pickone">
-              {KNOW.map((k) => <button key={k.id} aria-pressed={know === k.id} onClick={() => { setKnow(k.id); onChange({ know: k.id }); }}><strong>{k.name}</strong><small>{k.about}</small></button>)}
-            </div>
-            {know && <div className="plan" aria-live="polite"><span className="f">Your path</span><ol>{pathFor(know).map((c) => <li key={c.id}>{c.name}</li>)}</ol></div>}
-            <button className="btn" disabled={!know} onClick={() => setStep(2)}>Continue</button>
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <h1>Set up your teacher</h1>
-            <Modes mode={save.mode} onMode={(mode) => onChange({ mode })} />
-            <Rude level={save.level} onLevel={(level) => onChange({ level })} />
-            <button className="btn" onClick={onDone}>Let&apos;s go</button>
-          </>
-        )}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -230,10 +220,10 @@ const ideasFor = (name: string) => {
 const sixFish = (mine: Fish): Fish[] => [mine, ...shuffle([0, 1, 2, 3, 4, 5, 6].filter((c) => c !== mine.c)).slice(0, 5).map((c) => ({ ...randomFish(), c }))];
 const same = (a: Fish, b: Fish) => a.c === b.c && a.w === b.w && a.e === b.e && a.x === b.x;
 
-type WhoProps = { save: Save; name: string; onType: (n: string) => void; onSay: (s: string) => void; onChange: (s: Partial<Save>) => void; onDone: () => Promise<string> };
+type WhoProps = { save: Save; name: string; onType: (n: string) => void; onChange: (s: Partial<Save>) => void; onDone: () => Promise<string> };
 
 /** The name and the face. The name is checked while they type. */
-function Who({ save, name, onType, onSay, onChange, onDone }: WhoProps) {
+function Who({ save, name, onType, onChange, onDone }: WhoProps) {
   const [fish, setFish] = useState(() => sixFish(save.fish));
   const [check, setCheck] = useState<{ name: string; taken: boolean; ideas: string[] } | null>(null);
   const [problem, setProblem] = useState("");
@@ -254,8 +244,6 @@ function Who({ save, name, onType, onSay, onChange, onDone }: WhoProps) {
       clearTimeout(t);
     };
   }, [want]);
-  const says = !want ? "Well? I need something to call you." : known?.taken ? `There's already a ${want}. One was enough.` : known ? "Fine. I'll try to remember it." : "Go on. I'm waiting.";
-  useEffect(() => onSay(says), [says]);
 
   return (
     <form
@@ -266,8 +254,7 @@ function Who({ save, name, onType, onSay, onChange, onDone }: WhoProps) {
         setBusy(false);
       }}
     >
-      <h1>Who&apos;s asking?</h1>
-      <p className="mute">Pick a name and a face. Other players see both.</p>
+      <div><h1>Who&apos;s asking?</h1><p className="mute">Pick a name and a face. Other players see both.</p></div>
       <div className="namebox">
         <label className="f" htmlFor="name">Name</label>
         <div className={known ? (known.taken ? "no" : "yes") : ""}>
@@ -306,7 +293,7 @@ function Who({ save, name, onType, onSay, onChange, onDone }: WhoProps) {
         </label>
       </fieldset>
       {save.img && <p className="mute">Your picture stays on this device. Other players see your fish.</p>}
-      <button className="btn" disabled={busy || !want || known?.taken}>{busy ? "Saving…" : "Continue"}</button>
+      <button className="btn go2" disabled={busy || !want || known?.taken}>{busy ? "Saving…" : "Continue"}</button>
     </form>
   );
 }

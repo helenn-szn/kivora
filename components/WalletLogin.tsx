@@ -1,12 +1,12 @@
 "use client";
 import { DAppKitProvider, useCurrentAccount, useCurrentWallet, useDAppKit } from "@mysten/dapp-kit-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { walletLogin, walletMessage } from "@/lib/account.ts";
 import { isGoogleWallet, kit, shortAddress } from "@/lib/sui.ts";
 import { GoogleMark, Icon } from "./bits.tsx";
 import { useConnect } from "./Connect.tsx";
 
-type Props = { onSay: (s: string) => void };
+type Props = { onSay: (s: string) => void; /** The button for using an email, which sits between the two. */ email: ReactNode };
 
 /** Logging in with a Sui wallet. Connecting shows who they are, and signing a free message proves it. */
 export default function WalletLogin(p: Props) {
@@ -21,20 +21,21 @@ const Inside = (p: Props) => {
 // Set by the tap on Google, so coming back to this page later doesn't log anyone in by itself.
 let tapped = false;
 
-function Pick({ onSay }: Props) {
+function Pick({ onSay, email }: Props) {
   const { connect, busy, google, others } = useConnect(onSay, (w) => { tapped = isGoogleWallet(w); });
   const [open, setOpen] = useState(false);
   return (
     <>
-      {google && <button type="button" className="btn light" disabled={!!busy} onClick={() => connect(google)}><GoogleMark />{busy === google.name ? "Waiting for Google…" : "Continue with Google"}</button>}
+      {google && <button type="button" className="btn" disabled={!!busy} onClick={() => connect(google)}><span className="gmark"><GoogleMark /></span>{busy === google.name ? "Waiting for Google…" : "Continue with Google"}</button>}
+      {email}
       {open ? others.map((w) => (
-        <button key={w.name} type="button" className="btn light" disabled={!!busy} onClick={() => connect(w)}>
+        <button key={w.name} type="button" className="btn alt" disabled={!!busy} onClick={() => connect(w)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={w.icon} alt="" />{w.name}
         </button>
       )) : (
-        <button type="button" className="btn light" disabled={!!busy || !others.length} onClick={() => (others.length === 1 ? connect(others[0]) : setOpen(true))}>
-          <Icon name="wallet" />{busy && busy !== google?.name ? "Waiting for your wallet…" : "Connect Sui wallet"}
+        <button type="button" className="btn alt" disabled={!!busy || !others.length} onClick={() => (others.length === 1 ? connect(others[0]) : setOpen(true))}>
+          <Icon name="wallet" />{busy && busy !== google?.name ? "Waiting for your wallet…" : "Use a Sui wallet"}
         </button>
       )}
     </>
@@ -43,7 +44,7 @@ function Pick({ onSay }: Props) {
 
 type Message = { code: string; message: string; at: number };
 
-function Prove({ address, google, onSay }: Props & { address: string; google: boolean }) {
+function Prove({ address, google, onSay, email }: Props & { address: string; google: boolean }) {
   const { signPersonalMessage, disconnectWallet } = useDAppKit();
   const [busy, setBusy] = useState(false);
   // Asked for early, so the wallet's window opens straight from the tap and isn't blocked as a pop-up.
@@ -79,8 +80,9 @@ function Prove({ address, google, onSay }: Props & { address: string; google: bo
   };
   return (
     <>
-      <button type="button" className="btn light" disabled={busy} onClick={login}>{google ? <GoogleMark /> : <Icon name="wallet" />}{busy ? (google ? "Making your wallet…" : "Waiting for your wallet…") : `Log in as ${shortAddress(address)}`}</button>
+      <button type="button" className="btn" disabled={busy} onClick={login}>{google ? <span className="gmark"><GoogleMark /></span> : <Icon name="wallet" />}{busy ? (google ? "Making your wallet…" : "Waiting for your wallet…") : `Log in as ${shortAddress(address)}`}</button>
       <p className="hint">{google ? "Google opened a Sui wallet for you. The first time takes a few seconds." : <>Your wallet will ask you to sign a message. It&apos;s free, and no money moves.</>} <button type="button" onClick={() => disconnectWallet()}>Use another wallet</button></p>
+      {email}
     </>
   );
 }

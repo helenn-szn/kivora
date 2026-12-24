@@ -48,7 +48,7 @@ h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you stron
 /* Surfaces that sit on a tinted card need to stand out from it */
 .panel,.sheet,.num,.how b,.namebox input,.wform input,input[type=text],.tabs [aria-pressed=true],.opts button>b,.faces .tool{background:var(--bg)}.card .meter,.card .opts button{--soft:var(--well)}
 .opts button{border-radius:16px}.sheet{border-radius:28px 28px 0 0}.panel{border-radius:32px 32px 0 0}
-.pk4{display:none!important}.pk2,.pk3{padding:0!important;color:#fff!important}.pk2 .art1,.pk3 .art1{height:150px!important;margin:0!important}.pk2 .art1::after,.pk3 .art1::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#02083aeb)}.pk3 .art1::after{background:linear-gradient(#0000 45%,#2a1702f0)}.pk2>:is(strong,small),.pk3>:is(strong,small){position:absolute;left:14px;bottom:28px;padding:0!important}.pk2>small,.pk3>small{bottom:10px;color:#ffffffd0!important}
+
 
 .lk-walrus::before{background:linear-gradient(180deg,#0000 36%,color-mix(in srgb,var(--g) 88%,#0000) 56%,var(--g) 66%)!important}
 
@@ -58,7 +58,7 @@ h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you stron
 
 @media(min-width:700px){.sheet{border-radius:28px}.campline{min-height:380px}.cwords{padding:32px}}
 @media(min-width:960px){
-.panel{border-radius:32px}.pk2 .art1,.pk3 .art1{height:200px!important}.pk2{top:-14px!important}.pk3{top:auto!important;bottom:4px!important}
+.panel{border-radius:32px}
 .lit.lk-walrus::before{background:linear-gradient(90deg,var(--g) 27%,color-mix(in srgb,var(--g) 60%,#0000) 40%,#0000 58%)!important}
 .side-nav{background:var(--bg);border:0;padding:30px 18px 20px;width:248px}.frame{padding-left:248px}.side-nav .brand{font-size:26px;padding-bottom:30px}.side-nav nav button{border-radius:999px;padding:0 16px;color:var(--mute);font-weight:560}.side-nav [aria-current]{background:var(--soft)!important;color:var(--ink)!important}
 .home{max-width:1240px;padding:30px 40px 72px 16px;gap:24px}.head h1{font-size:40px}.ohead h2{font-size:30px}.ohead{margin-top:26px}

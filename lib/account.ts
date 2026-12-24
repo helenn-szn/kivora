@@ -61,10 +61,6 @@ export async function newPassword(password: string): Promise<string> {
   const { error } = await db.auth.updateUser({ password });
   return error ? say(error) : "";
 }
-export async function withGoogle(): Promise<string> {
-  const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
-  return error ? say(error) : "";
-}
 const askWallet = (body: object) =>
   fetch(`${URL}/functions/v1/wallet-login`, { method: "POST", headers: { apikey: KEY, "content-type": "application/json" }, body: JSON.stringify(body) });
 
@@ -88,16 +84,6 @@ export async function pass(): Promise<Record<string, string>> {
   return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
 }
 export const logOut = () => db.auth.signOut({ scope: "local" });
-
-/** The Google button only shows once Google is switched on in Supabase. */
-export async function hasGoogle(): Promise<boolean> {
-  try {
-    const r = await fetch(`${URL}/auth/v1/settings`, { headers: { apikey: KEY } });
-    return (await r.json()).external?.google === true;
-  } catch {
-    return false;
-  }
-}
 
 /** Takes a username. No two players can have the same one. */
 export async function claimName(id: string, name: string, fish: Fish): Promise<string> {

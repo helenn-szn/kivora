@@ -77,9 +77,9 @@ export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, S
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */
 export type Know = "new" | "some" | "pro";
 export const KNOW: { id: Know; name: string; about: string; reply: string }[] = [
-  { id: "new", name: "Beginner", about: "New to crypto. Start at the beginning, with every term explained", reply: "Good. Nothing to unlearn." },
-  { id: "some", name: "Intermediate", about: "You know wallets and coins. Skip to what's different on Sui", reply: "We'll see how much of it was true." },
-  { id: "pro", name: "Expert", about: "You build things. Code comes first, without the hand-holding", reply: "Then I expect better answers." },
+  { id: "new", name: "Beginner", about: "New to crypto. Every term is explained", reply: "Good. Nothing to unlearn." },
+  { id: "some", name: "Intermediate", about: "You know wallets and coins already", reply: "We'll see how much of it was true." },
+  { id: "pro", name: "Expert", about: "You build things. Code comes first", reply: "Then I expect better answers." },
 ];
 /** The lessons in a level, without the basics for people who don't need them. */
 export const lessonsAt = (stage: number, know: Know) => COURSE[stage].filter((l) => know === "new" || !l.basic);
