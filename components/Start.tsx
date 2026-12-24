@@ -42,7 +42,7 @@ export function Welcome({ problem }: { problem: string }) {
       <div className="pitch">
         <span className="brand">Kivora</span>
         <h1>Learn Sui from a teacher who talks back</h1>
-        <p>Live classes, battles and surprise contests, run by one very rude pufferfish.</p>
+        <p>Live classes, battles and contests, run by one very rude pufferfish.</p>
         <Preview />
       </div>
       <div className="panel">

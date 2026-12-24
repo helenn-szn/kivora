@@ -22,7 +22,7 @@ Built for CLAY Hackathon III.
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a $20 commitment you get back for finishing in 14 days (test dollars only)
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
-- **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. Kivora also drops its own, at random, up to three times a day. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `supabase/host.sql`), so the app never holds an answer
+- **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
 - **A quiz after every lesson:** choose, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Live class:** Kivo teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getLeaders, type Board, type Contests, type Leader } from "@/lib/contest.ts";
+import { getLeaders, type Board, type Leader } from "@/lib/contest.ts";
 import type { Fish } from "@/lib/fish.ts";
 import { rankFor } from "@/lib/game.ts";
 import type { Save } from "@/lib/save.ts";
@@ -48,12 +48,12 @@ export function Podium({ people }: { people: Climber[] }) {
 export const contestClimbers = (save: Save, c: Board): Climber[] =>
   c.rows.map((r, i) => ({ ...r, img: r.me ? save.img : "", prize: r.points ? c.prizes[i] : undefined }));
 
-type Tab = "week" | "all" | "friends";
-const TABS: [Tab, string, string][] = [["week", "Contests", "This week's winners"], ["all", "Everyone", "Most XP of all"], ["friends", "Friends", "You and your friends"]];
+type Tab = "all" | "friends";
+const TABS: [Tab, string, string][] = [["all", "Everyone", "Most XP of all"], ["friends", "Friends", "You and your friends"]];
 
-/** On the Battle page: who won this week, who has the most XP, and how you compare with your friends. */
-export function Leaders({ save, week }: { save: Save; week?: Contests["week"] }) {
-  const [tab, setTab] = useState<Tab>("week");
+/** On the Battle page: who has the most XP, and how you compare with your friends. */
+export function Leaders({ save }: { save: Save }) {
+  const [tab, setTab] = useState<Tab>("all");
   const [all, setAll] = useState<Leader[] | null>(null);
   const [lost, setLost] = useState(false);
   useEffect(() => {
@@ -65,19 +65,17 @@ export function Leaders({ save, week }: { save: Save; week?: Contests["week"] })
   const pals: Climber[] = [{ ...me, points: save.best }, ...save.rivals].sort((a, b) => b.points - a.points);
   const place = pals.findIndex((p) => p.me);
   const people: Record<Tab, Climber[]> = {
-    week: (week ?? []).map((w) => ({ ...w, ...(w.me ? me : {}), points: w.won, prize: w.won, line: `${w.wins} ${w.wins === 1 ? "win" : "wins"}` })),
     all: (all ?? []).map((p) => ({ ...p, ...(p.me ? me : {}), unit: "XP", line: rankFor(p.points) })),
     friends: pals,
   };
   const mine = all?.find((p) => p.me);
   const foot: Record<Tab, string> = {
-    week: !week ? "Loading…" : week.length ? "From Kivora's surprise contests. Prizes are test dollars for now." : "Win one of Kivora's surprise contests to get on here.",
     all: lost ? "Couldn't load it. Check your internet and try again." : !all ? "Loading…" : mine ? `You're number ${mine.place}. Lessons and battles earn XP.` : "Finish a lesson and you're on the board.",
     friends: !save.rivals.length ? "Battle your friends to fill the podium." : place ? `${pals[place - 1].points - pals[place].points} more points and you pass ${pals[place - 1].name}.` : "You're on top. Kivo is disgusted.",
   };
   return (
     <section className="stage leaders">
-      <div className="chead"><h2>{TABS.find(([t]) => t === tab)![2]}</h2>{tab === "week" && <span className="mute">Resets Monday</span>}</div>
+      <div className="chead"><h2>{TABS.find(([t]) => t === tab)![2]}</h2></div>
       <div className="tabs" role="group" aria-label="Which leaderboard?">
         {TABS.map(([t, text]) => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{text}</button>)}
       </div>

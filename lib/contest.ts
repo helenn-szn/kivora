@@ -1,4 +1,4 @@
-// Surprise contests. The questions, answers, clock and scores all live in the database, so the app never holds an answer.
+// Contests that players host. The questions, answers, clock and scores all live in the database, so the app never holds an answer.
 import { db } from "./account.ts";
 import { PER_RUN, score } from "./game.ts";
 import { randomFish, type Fish } from "./fish.ts";
@@ -8,7 +8,7 @@ import { move, type Save } from "./save.ts";
 export const CONTEST_SECONDS = 8;
 
 export type Row = { name: string; fish: Fish; points: number; me: boolean };
-/** A contest, by Kivora or by a player. The times are on this device's clock. */
+/** A contest a player is hosting. The times are on this device's clock. */
 export type Contest = {
   id: string;
   /** What people type to join. */
@@ -23,15 +23,13 @@ export type Contest = {
   ends: number;
   /** Whether new players can still enter. */
   open: boolean;
-  /** Empty when Kivora runs it. */
-  host: { name: string; fish?: Fish; me: boolean } | null;
+  host: { name: string; fish?: Fish; me: boolean };
   players: number;
   mine: { place: number; points: number; right: number; done: boolean } | null;
 };
 export type Board = Contest & { rows: Row[] };
 export type Win = { id: string; place: number; prize: number };
-export type Winner = { name: string; fish: Fish; won: number; wins: number; me: boolean };
-export type Contests = { list: Contest[]; last: { id: string } | null; won: Win[]; week: Winner[] };
+export type Contests = { list: Contest[]; last: { id: string } | null; won: Win[] };
 
 /** What a contest can be about. The names match the ones in the database. */
 export const TOPICS = { all: "A bit of everything", basics: "Sui basics", safe: "Staying safe", storage: "Walrus and Seal", money: "Money", move: "Move code" };

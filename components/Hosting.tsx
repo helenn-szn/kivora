@@ -17,13 +17,13 @@ function useNow() {
 }
 const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 const people = (n: number) => `${n} ${n === 1 ? "player" : "players"}`;
-const by = (c: Contest) => (!c.host ? "By Kivora" : c.host.me ? "Yours" : `By ${c.host.name}`);
+const by = (c: Contest) => (c.host.me ? "Yours" : `By ${c.host.name}`);
 const when = (c: Contest, now: number) => (now < c.starts ? `Starts in ${until(c.starts, now)}` : now < c.ends ? `${until(c.ends, now)} left` : "Closed");
 
 const Row = ({ c, now, onOpen }: { c: Contest; now: number; onOpen: () => void }) => (
   <li>
     <button className="crow" onClick={onOpen}>
-      {c.host?.fish ? <Avatar player={{ name: "", img: "", fish: c.host.fish }} /> : <span className="av"><FishPic fish={KIVO} mood="smug" /></span>}
+      {c.host.fish ? <Avatar player={{ name: "", img: "", fish: c.host.fish }} /> : <span className="av"><FishPic fish={KIVO} mood="smug" /></span>}
       <span><strong>{c.title}</strong><small>{by(c)}, {when(c, now).toLowerCase()}</small></span>
       <em>{c.mine ? nth(c.mine.place) : c.prizes.length ? `$${potOf(c)}` : "For fun"}</em>
     </button>
@@ -42,7 +42,7 @@ export function ContestCard({ contests, onOpen, onHost, onAll }: CardProps) {
       <div className="cta"><button className="btn light" onClick={onHost}>Host a contest</button><JoinForm onOpen={onOpen} /></div>
       {list.length > 0 && <ul className="crows">{list.slice(0, 3).map((c) => <Row key={c.id} c={c} now={now} onOpen={() => onOpen(c.id)} />)}</ul>}
       {list.length > 3 ? <button className="swap" onClick={onAll}>See all {list.length}</button> : contests?.last && <button className="swap" onClick={() => onOpen(contests.last!.id)}>See your last contest</button>}
-      {contests && !list.length && <p className="tiny">Nothing on right now. Kivora&apos;s own drop by surprise, up to three a day.</p>}
+      {contests && !list.length && <p className="tiny">Nothing on right now. Be the one who starts it.</p>}
     </section>
   );
 }
@@ -174,7 +174,7 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
     );
   const early = now < b.starts;
   const over = now >= b.ends;
-  const host = b.host?.me;
+  const host = b.host.me;
   const prize = prizeFor(b);
   const open = !early && !over && b.ends - now > 120000;
   const news = b.mine?.done || (b.mine && over) ? `${over ? "You finished" : "You're"} ${nth(b.mine.place)}. ${prize ? (over ? `$${prize} is in your wallet.` : `Stay there and $${prize} is yours.`) : ""}` : "";
@@ -205,7 +205,7 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
 /** One line on the home page, only while there's a contest they could still play. */
 export function ContestLine({ list = [], onOpen }: { list?: Contest[]; onOpen: (key: string) => void }) {
   const now = useNow();
-  const c = list.find((x) => now >= x.starts && now < x.ends && !x.host?.me && !x.mine?.done && (x.mine || x.open));
+  const c = list.find((x) => now >= x.starts && now < x.ends && !x.host.me && !x.mine?.done && (x.mine || x.open));
   if (!c) return null;
   return (
     <button className="card playnow on" onClick={() => onOpen(c.id)}>
