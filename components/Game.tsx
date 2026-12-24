@@ -23,6 +23,7 @@ import { Editor } from "./Editor.tsx";
 import { Landing } from "./Landing.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
+import { copyText } from "@/lib/copy.ts";
 import { Side } from "./Side.tsx";
 import { WearYeti } from "./WearYeti.tsx";
 import type { Progress } from "./Path.tsx";
@@ -774,7 +775,7 @@ function Share({ run, answers, save, points, rival }: { run: Run; answers: Answe
       <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?${new URLSearchParams({ text, url: link })}`}>Challenge friends on X</a>
       <button
         className="btn alt"
-        onClick={() => navigator.clipboard.writeText(link).then(() => setState("copied"), () => setState("ready"))}
+        onClick={() => copyText(link).then((ok) => setState(ok ? "copied" : "ready"))}
       >
         {state === "copied" ? "Link copied" : "Copy battle link"}
       </button>

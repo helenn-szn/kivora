@@ -6,7 +6,7 @@ h1,h2,.brand,.ccard strong,.mini strong,.campline strong,.rank strong,.you stron
 .brand{font-weight:720;letter-spacing:-.04em}
 .btn,.askbtn,.handup,.chip,.pow button,.cash,.ctop2 .go,.event em,.event .mic{border-radius:999px}
 .btn{font-weight:600;padding:8px 26px}.btn:not(.light,.alt,.ghosty,.ink,.plain){background:linear-gradient(#3a63ff,#1b46f5);box-shadow:inset 0 1px #ffffff40,0 1px 2px #0a1c6b40}
-.btn:not(:disabled):hover{filter:brightness(1.07)}.btn.alt{background:var(--well)}
+.btn:not(:disabled):hover{filter:brightness(1.07)}.btn.alt:not(:disabled):hover{filter:brightness(.95)}.btn.alt{background:var(--well)}
 .card,.fold{border-radius:var(--r2)}.tabs,.seg{border-radius:999px}.tabs button,.seg button{border-radius:999px}
 .ico{background:var(--soft)}
 
@@ -187,3 +187,4 @@ blockquote{margin:0;width:100%;background:var(--hi);color:var(--hiink);border-ra
 @media(min-width:800px){.onsui>li{grid-template-columns:72px minmax(0,1fr);padding:28px 30px;gap:4px 24px}.onsui .i3{width:72px;height:72px}.onsui dl{grid-column:2}.onsui dt{flex:0 0 180px;font-size:16px}.legal.suipage .flow{grid-template-columns:repeat(4,1fr)}.legal .flow li{display:block;padding:22px}.fmark{justify-items:start;margin-bottom:14px}.fmark img{height:76px;max-width:150px}.flow small,.flow strong{display:block}}
 .lp-sui a.all{margin-top:30px;color:#0a1561;justify-content:center}.judge a.swap{text-align:center;display:block;margin-top:14px;color:#fff}
 .legal.suipage .flow{margin-bottom:18px}
+.acts .btn{white-space:nowrap;padding-inline:18px}.linkbox{flex:1 1 100%;display:grid;gap:6px;text-align:left}.linkbox input{width:100%;height:46px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-size:15px}

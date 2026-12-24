@@ -3,6 +3,7 @@ import { DAppKitProvider, useCurrentAccount, useCurrentClient, useDAppKit } from
 import { useEffect, useState } from "react";
 import { kit, shortAddress } from "@/lib/sui.ts";
 import { Icon } from "./bits.tsx";
+import { copyText } from "@/lib/copy.ts";
 import { ConnectWallet } from "./Connect.tsx";
 
 /** The player's own wallet on Sui's practice network. Loaded in the browser only, because that's where wallets live. */
@@ -56,7 +57,7 @@ function Connected({ address }: { address: string }) {
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, []);
-  const copy = () => navigator.clipboard.writeText(address).then(() => setSaid("Address copied."), () => setSaid(address));
+  const copy = () => copyText(address).then((ok) => setSaid(ok ? "Address copied." : address));
   return (
     <>
       <div className="suib">

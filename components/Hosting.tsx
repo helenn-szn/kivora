@@ -1,4 +1,5 @@
 "use client";
+import { copyText } from "@/lib/copy.ts";
 import { useEffect, useRef, useState } from "react";
 import { cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, PACES, potOf, POT_MAX, POT_MIN, POTS, prizeFor, sizesFor, splitOf, TOPICS, until, WAIT_MAX, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
 import { defaultLook, factsOf, getFlyer, LOOKS, saveFlyer, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
@@ -196,7 +197,7 @@ function Share({ c }: { c: Contest }) {
   const link = `${location.origin}/j/${c.code}`;
   const text = `${c.title}: ${c.size} questions on Kivora, one try, free to enter. Beat me if you can.`;
   const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { prompt("Copy this link", link); }
+    if (await copyText(link)) { setCopied(true); setTimeout(() => setCopied(false), 2500); } else prompt("Copy this link", link);
   };
   return (
     <section className="cshare">
