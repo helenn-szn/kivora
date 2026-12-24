@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { LINK_SAID, forgotPassword, hasGoogle, logIn, newPassword, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
+import { CAN_EMAIL, LINK_SAID, forgotPassword, hasGoogle, logIn, newPassword, namesTaken, signUp, withGoogle } from "@/lib/account.ts";
 import { HOLD_SAID, canHold, type HeldNow } from "@/lib/deposit.ts";
 import { STAKE, stakeIn, dealFor, doneIn, finished, freeLesson, lessonsIn, minutesIn, pathFor, type Course } from "@/lib/courses.ts";
 import { KNOW, minutesFor, quizSize, type Know, type Lesson } from "@/lib/course.ts";
@@ -75,8 +75,8 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
 }
 
 /** The first screen: a new account, or back into an old one. */
-export function Welcome({ problem, tried, onTry }: { problem: string; /** They've done a lesson, and need an account to keep it. */ tried: boolean; onTry: (call: boolean) => void }) {
-  const [login, setLogin] = useState(false);
+export function Welcome({ problem, start, tried, onTry, onBack }: { problem: string; /** Whether to open on logging in. */ start?: boolean; /** Back to the first page, if they came from there. */ onBack?: () => void; /** They've done a lesson, and need an account to keep it. */ tried: boolean; onTry: (call: boolean) => void }) {
+  const [login, setLogin] = useState(!!start);
   const [google, setGoogle] = useState(false);
   const [said, setSaid] = useState(LINK_SAID);
   const [busy, setBusy] = useState(false);
@@ -99,7 +99,7 @@ export function Welcome({ problem, tried, onTry }: { problem: string; /** They'v
   return (
     <section className="welcome">
       <div className="pitch">
-        <span className="brand">Kivora</span>
+        <div className="wtop">{onBack && <button className="ico" aria-label="Back" onClick={onBack}><Icon name="left" /></button>}<span className="brand">Kivora</span></div>
         <h1>Learn Sui from a teacher who talks back</h1>
         <p>Live classes, battles and contests, run by one very rude pufferfish.</p>
         <div className="tryit">
@@ -152,7 +152,7 @@ export function Welcome({ problem, tried, onTry }: { problem: string; /** They'v
           <span className="or">or use your email</span>
           <label>Email<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
           <PasswordBox key={String(login)} old={login} />
-          {login && <button type="button" className="textlink end" onClick={() => { setForgot(true); setSaid(""); }}>Forgot password?</button>}
+          {login && CAN_EMAIL && <button type="button" className="textlink end" onClick={() => { setForgot(true); setSaid(""); }}>Forgot password?</button>}
           {(said || problem) && <p className="said" role="alert">{said || problem}</p>}
           <button className="btn ink" disabled={busy}>{busy ? "One moment…" : login ? "Log in" : "Create account"}</button>
         </form>

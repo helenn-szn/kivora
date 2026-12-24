@@ -14,5 +14,4 @@ declare module "@mysten/dapp-kit-react" {
   }
 }
 export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-/** Kivo's own wallet on Testnet. It issues the certificates and pays their fees. */
-export const KIVO_WALLET = "0xb706efd81a0547522a3c07969f780a74960212891a51fc3dcf22d1ffe0121ff8";
+export { KIVO_WALLET } from "./certificate.ts";

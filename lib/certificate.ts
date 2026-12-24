@@ -20,3 +20,5 @@ export const readCertificate = (content: Uint8Array): Certificate => {
 export const isAddress = (a: unknown): a is string => typeof a === "string" && /^0x[0-9a-f]{64}$/.test(a);
 export const onSui = (id: string) => `https://suiscan.xyz/testnet/object/${id}`;
 export const dayOn = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** Kivo's own wallet on Testnet. It issues the certificates and pays their fees. */
+export const KIVO_WALLET = "0xb706efd81a0547522a3c07969f780a74960212891a51fc3dcf22d1ffe0121ff8";

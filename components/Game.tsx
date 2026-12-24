@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { askDeposit, pass, claimCertificate, cameToReset, claimName, logOut, pull, push, watchUser, wear, type User } from "@/lib/account.ts";
+import { LINK_SAID, askDeposit, pass, claimCertificate, cameToReset, claimName, logOut, pull, push, watchUser, wear, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { COURSES, atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
@@ -21,6 +21,7 @@ import { Avatar, FishPic, Icon, Icon3, Stars, type Player } from "./bits.tsx";
 import { Ask } from "./Ask.tsx";
 import { LiveClass } from "./LiveClass.tsx";
 import { Editor } from "./Editor.tsx";
+import { Landing } from "./Landing.tsx";
 import { LessonView } from "./LessonView.tsx";
 import { Home, type Tab } from "./Home.tsx";
 import { Side } from "./Side.tsx";
@@ -77,6 +78,8 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
   const [user, setUser] = useState<User | null>();
   const [problem, setProblem] = useState("");
   /** They opened the link in a password email, and haven't picked the new one yet. */
+  /** Which form a visitor opened: "in", "up", or none yet. */
+  const [form, setForm] = useState<"in" | "up" | null>(invite ? "up" : null);
   const [resetting, setResetting] = useState(cameToReset);
   const [contests, setContests] = useState<Contests | null>(null);
   const who = useRef<User | null>(null);
@@ -357,6 +360,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     setContests(null);
     who.current = null;
     setUser(null);
+    setForm(null);
     setTab("home");
     setView({ at: "map" });
     await logOut();
@@ -406,7 +410,9 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
         </button>
       </header>
       <main>
-        {view.at === "map" && !known && user === null && <Welcome problem={problem} tried={save.lessons.length > 0} onTry={tryLesson} />}
+        {view.at === "map" && !known && user === null && (form || problem || LINK_SAID || save.lessons.length > 0
+          ? <Welcome key={form} problem={problem} start={form === "in"} tried={save.lessons.length > 0} onTry={tryLesson} onBack={form && !invite ? () => setForm(null) : undefined} />
+          : <Landing onTry={tryLesson} onForm={(login) => { setForm(login ? "in" : "up"); scrollTo(0, 0); }} />)}
         {view.at === "map" && known && !save.ready && (
           <Setup save={save} onChange={(x) => update({ ...save, ...x })} onName={rename}
             onDone={() => {

@@ -28,7 +28,7 @@ Built for CLAY Hackathon III.
 - **A free first lesson in every course,** then a $20 commitment you get back when you finish, however long you take (test dollars only)
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
-- **Sign up:** a Sui wallet, or email and password, with a username nobody else has, and a way to reset a forgotten password. Progress follows you to any device
+- **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
 - **The end of a course on one screen:** your money comes back and your certificate is ready, together
 - **A quiz after every lesson:** 12 questions each in Sui from zero, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Live class:** Kivo teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
@@ -43,6 +43,7 @@ Every lesson links to the official guide its facts came from. The working Move e
 
 - [ ] Sign in with Google through zkLogin
 - [ ] Publish the course deposit on Sui Testnet. It's written and tested, in `move-deposit/`
+- [ ] Reset a forgotten password by email. It's built, and needs an email account to send from
 - [ ] Battle results on Sui
 - [ ] A shared leaderboard
 

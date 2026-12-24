@@ -50,6 +50,8 @@ export async function logIn(email: string, password: string): Promise<string> {
   const { error } = await db.auth.signInWithPassword({ email, password });
   return error ? say(error) : "";
 }
+/** Off until Supabase has an email account to send from. Without one, only the team would get the link. */
+export const CAN_EMAIL = false;
 /** Emails a link for picking a new password. It never says whether the email has an account. */
 export async function forgotPassword(email: string): Promise<string> {
   const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
