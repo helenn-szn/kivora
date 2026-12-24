@@ -20,25 +20,18 @@ export function Landing({ onTry, onForm }: Props) {
     <div className="lp">
       <Hero onTry={onTry} onForm={onForm} />
 
-      {/* He eats your $20, and gives it back. */}
-      <section className="lp-pin lp-cash" data-pin="3">
-        <div className="pin-stage">
-          <span className="cash-bars" aria-hidden="true"><i /><i /><i /><i /></span>
-          <div className="cash-words">
-            <Lit>{`People quit free things. So put $${STAKE} on it.`}</Lit>
-            <ol className="lp-turns">
-              <li><b>$0</b><strong>Try the first lesson</strong><span>Every course starts with a free one.</span></li>
-              <li><b>-${STAKE}</b><strong>Commit to the course</strong><span>He holds it until you finish. There&apos;s no deadline. For now it&apos;s test dollars, so no real money moves.</span></li>
-              <li><b>+${STAKE}</b><strong>Finish it</strong><span>All of it comes back, with a certificate on Sui.</span></li>
-            </ol>
-          </div>
-          <div className="cash-kivo" aria-hidden="true">
-            <span className="lp-belly"><span className="m0"><FishPic fish={KIVO} mood="smug" /></span><span className="m1"><FishPic fish={KIVO} mood="shout" /></span></span>
-            <i className="lp-coin">${STAKE}</i>
+      <section className="lp-sec">
+        <Lit>{`People quit free things. So put $${STAKE} on it.`}</Lit>
+        <p className="lp-lead">Your money is held until you finish, and then all of it comes back. There&apos;s no deadline. For now it&apos;s test dollars, so no real money moves.</p>
+        <ol className="lp-steps" data-scroll="">
+          <li data-scroll=""><b>$0</b><strong>Try the first lesson</strong><span>Every course starts with a free one.</span></li>
+          <li data-scroll=""><b>-${STAKE}</b><strong>Commit to the course</strong><span>Now you have a reason to come back tomorrow.</span></li>
+          <li data-scroll="">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/cert/medal.png" alt="" width={480} height={480} loading="lazy" />
-          </div>
-        </div>
+            <b>+${STAKE}</b><strong>Finish it</strong><span>Your money is back, with a certificate on Sui.</span>
+          </li>
+        </ol>
       </section>
 
       {/* One phone. Its screen changes as you read. */}
