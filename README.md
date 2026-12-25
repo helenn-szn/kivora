@@ -30,25 +30,23 @@ Built for CLAY Hackathon III.
 
 ## What works today
 
-- **The main course:** lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
-- **Write Sui code:** lessons on reading, fixing, testing and publishing Move, Sui's coding language
-- **Nine courses:** the basics, staying safe, Walrus, Seal, money, NFTs, AI agents, Move code and Sui Basecamp
+- **Nine courses, 58 lessons, 888 quiz questions:** the basics, staying safe, Walrus, Seal, money and apps, NFTs, AI agents, writing Sui code and Sui Basecamp. They go from "what is a blockchain?" to designing a whole app
 - **Real events, not just theory:** ten lessons about things that really happened, such as Team Liquid's 250 TB on Walrus, the app that closed while its files stayed, Seal's 5-of-8 committee and the stolen key at Volo
 - **Sui Basecamp:** a free course on what each one promised and what came true: Paris 2024, Dubai 2025 and Singapore 2026
 - **Certificates on Sui Testnet:** finish a course and get a certificate in your own Sui wallet. It can't be sold or passed on, one player gets one per course, and Kivora pays the fee. Anyone can open its page, which reads it straight from Sui. The Move code and its tests are in `move/`
-- **Every page shows the real thing:** over 200 visuals in `lib/shows.ts`, one per page: wallet screens, explorer records, comparisons, and real events with their source, from the $1.5 billion Bybit theft to the Myspace songs that vanished
+- **Every page shows the real thing:** over 250 visuals in `lib/shows.ts`: wallet screens, explorer records, comparisons, and real events with their source, from the $1.5 billion Bybit theft to the Myspace songs that vanished
 - **Learning by doing, on Sui Testnet:** send your first SUI and read its receipt, put a public note on Walrus and read it back, then lock a note with Seal and open it with your wallet. Kivora checks each one on the network. The payment only counts if your own wallet really sent it
 - **Your Lofi NFT as your face:** when you sign up, or later from your profile or wallet, connect a wallet that owns a Mystic Yeti, Lofi's own collection, and wear it, even if it sits in a kiosk. Popkins, Suiball and Aeon work too. Sign a free message and other players see it too: on the podium, in contests and in your battle links. The server checks the signature, asks Sui Mainnet who owns the NFT, and checks again each day you play (`supabase/functions/wear`)
 - **Ask Lofi:** a live AI (Groq) that answers questions about Sui from the lessons, and remembers which quiz questions you got wrong. Needs `GROQ_API_KEY`
 - **His voice:** recorded once with ElevenLabs and kept in `public/voice` (`tools/voice-script.mts` lists what to record, and `tools/cut-voice.py` cuts the recordings into passages). Live answers are read out by `/api/voice`, which only says what his AI just said. Needs `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`. Without them he uses the browser's voice
-- **He remembers your mistakes:** a question you got wrong comes back in a later lesson, and he brings it up in class
+- **He remembers your mistakes:** a question you got wrong comes back the next time you take that lesson, and he can bring it up when you talk to him
 - **Questions that follow how you're doing:** two right in a row brings a harder question, and a slip brings an easier one. He tells you when he does it. This is in written lessons
 - **A memory only you can open:** Lofi remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
-- **Shared leaderboard:** every player by XP, under Battle, with your own place on it
+- **Shared leaderboard:** every player by XP, on the Contest page, with your own place on it
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a commitment you get back when you finish, however long you take: 0.5 test SUI held on Sui Testnet, or $20 in test dollars if you have no wallet
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
-- **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
+- **Host a contest:** anyone can. Pick a name, a topic, 5 to 20 questions, how long each one lasts, when it starts, how long it runs, and a prize in test dollars for one winner or the top three. Then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (the SQL files in `supabase/`), so the app never holds an answer
 - **Sign up:** Google or email, with a username nobody else has. Progress follows you to any device
 - **The end of a course on one screen:** your money comes back and your certificate is ready, together
 - **A quiz after every lesson:** at least 12 questions in every lesson, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
@@ -66,12 +64,12 @@ Every lesson links to where its facts came from: an official guide, or a report 
 
 ## On Sui Testnet
 
-- **Package:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
+- **Certificates:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
 - **Memory lock, for Seal:** `0x93d20f0c8c9d35ea838527ee6ce4d66d8065e7db2c0b7375b8aaa5040e00a912`
 - **Course deposit:** `0xcbfe7ceb1b91c760af2415f64be6b534640d182632419590bd1b3b6b55bd2a0a`
 - **Book of certificates given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
 
-The server checks your login and your saved progress before it issues one. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
+The server checks your login and your saved progress before it issues a certificate. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
 
 **The course deposit** is in `move-deposit/`, and it's published so that nobody can change it. A player's coins can only ever go back to the address that put them down. There's no deadline, nobody can take them early, and Kivora can't move them anywhere else. Kivora's server is what says a course is finished, so if Kivora ever shut down, coins still held would stay held. It's for Testnet's free coins only.
 
@@ -89,12 +87,12 @@ npm run dev
 Then open http://localhost:3000.
 
 ```bash
-npm test           # scoring, questions and battle links
+npm test           # 85 checks on lessons, battles, contests, voice and more
 npm run typecheck
 npm run build
 ```
 
-To run it in production, set `CHALLENGE_SECRET` (see `.env.example`).
+To run it in production, set `CHALLENGE_SECRET`. Lofi's live AI, his voice and the deposit on Sui each need settings of their own, all listed in `.env.example`.
 
 ## How battle links work
 
@@ -104,13 +102,16 @@ The answers are checked in the player's browser first, so someone technical coul
 
 ## How the live class works
 
-In 12 lessons Lofi teaches in his own recorded voice. In the rest he uses the voice built into the player's phone or browser. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
+In 12 lessons Lofi teaches in his own recorded voice. In the rest he uses the voice built into the player's phone or browser. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, classes fall back to captions and tapping.
 
 ## Where things are
 
 | Folder | What's inside |
 |---|---|
-| `lib/lessons/` | The lessons and their quizzes, one file per level |
+| `lib/lessons/` | The lessons. `events.ts` has the ones about real events |
+| `lib/bank/` | More quiz questions, for beginners and for experts |
+| `lib/shows.ts` | The picture on each lesson page |
+| `lib/spoken.ts`, `public/voice/` | What Lofi says in his recorded classes, and the recordings |
 | `lib/voice.ts`, `components/LiveClass.tsx` | Live classes: Lofi's voice, and understanding spoken answers |
 | `lib/badges.ts` | Badges and how to earn them |
 | `lib/questions.ts` | Battle questions, roasts and levels |
@@ -118,4 +119,6 @@ In 12 lessons Lofi teaches in his own recorded voice. In the rest he uses the vo
 | `lib/game.ts` | Dealing and scoring |
 | `lib/challenge.ts` | Making and checking battle links |
 | `lib/fish.ts` | Draws the characters players pick |
+| `move/`, `move-deposit/`, `move-memory/` | The Sui programs: certificates, deposits and the memory lock |
+| `supabase/` | The database: accounts, contests and the leaderboard |
 | `components/` | The screens |
