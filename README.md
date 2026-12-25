@@ -47,7 +47,6 @@ Every lesson links to the official guide its facts came from. The working Move e
 ## What comes next
 
 - [ ] Reset a forgotten password by email. It's built, and needs an email account to send from
-- [ ] Battle results on Sui
 
 ## On Sui Testnet
 
