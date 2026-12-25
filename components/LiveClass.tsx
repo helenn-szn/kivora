@@ -10,7 +10,7 @@ import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, R
 import { SPOKEN, clean } from "@/lib/spoken.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
-import { canListen, englishVoices, isQuestion, listen, matchAnswer, sayLofi, sayOne, talk, warmUp, type Line } from "@/lib/voice.ts";
+import { canListen, englishVoices, isQuestion, listen, matchAnswer, findRecorded, sayLofi, sayOne, talk, warmUp, type Line } from "@/lib/voice.ts";
 import { Avalanche } from "./Avalanche.tsx";
 import { Avatar, Icon, Teacher } from "./bits.tsx";
 import { IdeaView } from "./LessonView.tsx";
@@ -61,6 +61,9 @@ export function LiveClass(props: Props) {
   const quiz = useMemo(() => picked.map((i) => lesson.quiz[i]).filter(spoken), [lesson, picked]);
   const pages = useMemo(() => pagesFor(lesson, know), [lesson, know]);
 
+  /** This lesson was recorded in his own voice, so he teaches it from that, and his live AI is kept for what they ask him. */
+  const own = pages === lesson.ideas ? SPOKEN[lesson.id] : undefined;
+
   // The class runs by itself between taps, so its state lives in one place that is always up to date.
   const s = useRef({
     /** A page to teach, or -1 before the bell. */
@@ -80,7 +83,7 @@ export function LiveClass(props: Props) {
     /** They've used the microphone, so it opens by itself from now on. */
     handsFree: false,
     /** Why he's on his notes, if he is. */
-    notes: "",
+    notes: save.owner ? "" : "login",
   }).current;
   const [, draw] = useState(0);
   const set = (x: Partial<typeof s>) => {
@@ -118,10 +121,10 @@ export function LiveClass(props: Props) {
   };
 
   /**
-   * Without his live AI, everything he says was recorded, so he uses his own voice. With it, some lines are new every time,
-   * and two voices in one class would sound wrong, so he uses the browser's for all of them.
+   * In a recorded lesson he uses his own voice. Anywhere else most lines are new or unrecorded, and two voices taking turns
+   * would sound wrong, so he uses the browser's for all of them.
    */
-  const speak = (l: Line) => (s.notes ? sayLofi : sayOne)(l.text, l.tone, p.current.voice, s.silent);
+  const speak = (l: Line) => (own ? sayLofi : sayOne)(l.text, l.tone, p.current.voice, s.silent);
   /** Says the script from where it stopped. */
   const go = async () => {
     const me = halt();
@@ -131,7 +134,7 @@ export function LiveClass(props: Props) {
       const line = sc.lines[sc.i];
       set({ caption: line });
       const one = speak(line);
-      if (s.notes && !s.silent) warmUp(sc.lines.slice(sc.i + 1, sc.i + 4).map((l) => l.text));
+      if (own && !s.silent) warmUp(sc.lines.slice(sc.i + 1, sc.i + 4).map((l) => l.text));
       hush.current = one.stop;
       await one.done;
       if (run.current !== me) return;
@@ -157,7 +160,7 @@ export function LiveClass(props: Props) {
     if (!idea && !turns.current.at(-1)?.me) return startQuiz();
     set({ phase: "thinking", paused: false });
     // There's no point asking again if his AI is off, or they've used up today's answers.
-    const r = s.notes === "off" || s.notes === "enough" ? { problem: s.notes } : await soon(ask("teach", undefined, page), 14000);
+    const r = own || s.notes === "off" || s.notes === "enough" || s.notes === "login" ? { problem: s.notes } : await soon(ask("teach", undefined, page), 14000);
     if (run.current !== me) return;
     if ("said" in r) {
       turns.current.push({ me: false, text: r.said });
@@ -169,7 +172,7 @@ export function LiveClass(props: Props) {
     set({ page });
     // Whatever they said to him before belongs to a page he can't talk about any more.
     turns.current = [];
-    say([...(page ? [] : talk(oneOf(CLASS_HELLO[level]))), ...talk(clean(SPOKEN[lesson.id]?.[pages === lesson.ideas ? page : -1] ?? `${idea.text}${idea.example ? ` ${idea.example}` : ""}`)), ...talk(YOUR_TURN[level])], yourTurn);
+    say([...(page ? [] : talk(oneOf(CLASS_HELLO[level]))), ...talk(clean(own?.[page] ?? `${idea.text}${idea.example ? ` ${idea.example}` : ""}`)), ...talk(YOUR_TURN[level])], yourTurn);
   };
 
   /** He's waiting. One nudge if it stays quiet. */
@@ -223,7 +226,7 @@ export function LiveClass(props: Props) {
     navigator.vibrate?.(250);
     buzz();
     // He yells first, which gives his AI time to look at the answer they picked.
-    const about = s.notes === "off" || s.notes === "enough" ? null : ask("wrong", o);
+    const about = own || s.notes ? null : ask("wrong", o);
     const hot = ++heat.current;
     const line = oneOf((hot === TEMPER ? AVALANCHE : hot === 2 ? WARNING : YELL)[level]);
     if (hot === TEMPER) {
@@ -255,7 +258,7 @@ export function LiveClass(props: Props) {
     const waiting = s.phase === "yours";
     if (!q && waiting && GO_ON.test(said)) return onward();
     // An answer to his question. He reacts to it as he starts the next part.
-    if (!q && waiting && !s.notes && !isQuestion(said)) {
+    if (!q && waiting && !s.notes && !own && !isQuestion(said)) {
       turns.current.push({ me: true, text: said });
       set({ said });
       return teach(s.page + 1);
@@ -333,11 +336,15 @@ export function LiveClass(props: Props) {
   useEffect(() => {
     const me = halt();
     (async () => {
+      const ready = findRecorded();
       for (let i = 0; i < 2; i++) {
         p.current.play(880, 1175);
         await wait(420);
         if (run.current !== me) return;
       }
+      // Long enough for a slow connection, but the class never waits for ever.
+      await Promise.race([ready, wait(5000)]);
+      if (run.current !== me) return;
       teach(0);
     })();
     return () => void halt();
@@ -361,10 +368,10 @@ export function LiveClass(props: Props) {
       <header className="kbar">
         <button className="ico" aria-label="Leave the class" onClick={() => setLeaving(true)}><Icon name="close" /></button>
         <div className="ktitle"><strong>{lesson.title}</strong><div className="ksteps" role="img" aria-label={`Part ${Math.min(done + 1, total)} of ${total}`}>{Array.from({ length: total }, (_, i) => <i key={i} className={i < done ? "on" : i === done ? "now" : ""} />)}</div></div>
-        {voices.length > 1 && (
+        {voices.length > 1 && !own && (
           <label className="kvoice"><span className="sr">Lofi&apos;s voice</span>
             <select value={voices.includes(voice) ? voice : ""} onChange={(e) => onVoice(e.target.value)}>
-              <option value="">{s.notes ? "Lofi" : "Voice"}</option>
+              <option value="">Voice</option>
               {voices.map((v) => <option key={v}>{v}</option>)}
             </select>
           </label>
@@ -399,7 +406,7 @@ export function LiveClass(props: Props) {
             </>
           )}
           {s.notes !== "login" && FROM_NOTES[s.notes] && <p className="mute small">{FROM_NOTES[s.notes]}</p>}
-          {!voices.length && !s.notes && <p className="mute small">This browser has no voice, so Lofi is using captions.</p>}
+          {!voices.length && !own && <p className="mute small">This browser has no voice, so Lofi is using captions.</p>}
           {s.ear === "blocked" && <p className="mute small">The microphone is off or this browser can&apos;t listen, so type or tap instead.</p>}
           <p className="mute small">{s.notes === "login" ? FROM_NOTES.login : "Lofi is an AI run by Groq, and can be wrong."} Your browser may use its own service to hear you.</p>
           </div>

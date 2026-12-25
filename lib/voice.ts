@@ -62,17 +62,14 @@ export function voiceFile(text: string): string {
   return h.toString(16).padStart(8, "0");
 }
 let recorded: Set<string> | null = null;
+let finding: Promise<void> | null = null;
 let player: HTMLAudioElement | null = null;
 const loaded = new Map<string, Promise<string>>();
 /** Finds out which lines were recorded. If that fails, he uses the browser's voice. */
-async function findRecorded() {
-  if (recorded) return;
-  recorded = new Set();
-  try {
-    recorded = new Set((await (await fetch("/voice/index.json")).json()) as string[]);
-  } catch {
-    recorded = null;
-  }
+export function findRecorded(): Promise<void> {
+  return (finding ??= fetch("/voice/index.json")
+    .then(async (r) => void (recorded = new Set((await r.json()) as string[])))
+    .catch(() => void (finding = null)));
 }
 /** The recordings for a line, or nothing if any part is missing. An option like "B. Ada's coin." is the letter, then the words. */
 export function partsOf(text: string, have: { has: (f: string) => boolean } | null): string[] | null {
@@ -118,7 +115,7 @@ const NOTHING = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYA
 
 /** Phones only let a page talk after a tap, so this runs inside the tap that starts a call. */
 export function wakeVoice() {
-  findRecorded();
+  void findRecorded();
   player ??= new Audio();
   player.src = NOTHING;
   player.play().catch(() => {});
@@ -147,7 +144,7 @@ export const talk = (text: string, tone: Tone = "talk"): Line[] => {
 
 /** Says one line in Lofi's own voice if it was recorded, or in the browser's voice if it wasn't. */
 export function sayLofi(text: string, tone: Tone, voiceName: string, silent: boolean): { done: Promise<void>; stop: () => void } {
-  const files = silent || voiceName ? null : partsOf(text, recorded);
+  const files = silent ? null : partsOf(text, recorded);
   if (!files) return sayOne(text, tone, voiceName, silent);
   let live = true;
   let stopOther = () => {};

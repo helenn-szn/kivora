@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { AVALANCHE, RELIEF, WARNING } from "../lib/attitude.ts";
 import { LESSONS, pagesFor } from "../lib/course.ts";
-import { CLASS_HELLO, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "../lib/roasts.ts";
+import { BACK_TO_IT, CLASS_HELLO, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "../lib/roasts.ts";
 import { SPOKEN, clean } from "../lib/spoken.ts";
 import { partsOf, talk } from "../lib/voice.ts";
 
@@ -23,9 +23,12 @@ test("every line of a recorded class has a recording", () => {
   }
 });
 
-test("what he says in any class was recorded at the usual setting", () => {
-  for (const g of [CLASS_HELLO, QUIZ_TIME, RIGHT, STILL_THERE, YELL, WARNING, AVALANCHE, RELIEF]) g[1].forEach((t) => talk(t).forEach((x) => need(x.text)));
-  talk(YOUR_TURN[1]).forEach((x) => need(x.text));
+test("what he says in any class was recorded, in every mood", () => {
+  for (const level of [0, 1, 2]) {
+    for (const g of [CLASS_HELLO, QUIZ_TIME, RIGHT, STILL_THERE, NOT_CLEAR, YELL, WARNING, AVALANCHE, RELIEF]) g[level].forEach((t) => talk(t).forEach((x) => need(x.text)));
+    for (const g of [YOUR_TURN, BACK_TO_IT]) talk(g[level]).forEach((x) => need(x.text));
+  }
+  for (const why of ["login", "enough", "busy", "down", "off"]) talk(NO_ANSWER[why]).forEach((x) => need(x.text));
   need("True, or false?");
 });
 

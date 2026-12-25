@@ -69,8 +69,8 @@ function Prove({ address, onSay, email }: Props & { address: string }) {
   };
   return (
     <>
-      <button type="button" className="btn" disabled={busy} onClick={login}><span className="gmark"><GoogleMark /></span>{busy ? "Making your wallet…" : `Log in as ${shortAddress(address)}`}</button>
-      <p className="hint">Google opened a Sui wallet for you. The first time takes a few seconds. <button type="button" onClick={() => disconnectWallet()}>Use another account</button></p>
+      <button type="button" className="btn" disabled={busy} onClick={login}><span className="gmark"><GoogleMark /></span>{busy ? "Signing you in…" : `Log in as ${shortAddress(address)}`}</button>
+      <p className="hint">Your Google account opens the same Sui wallet every time. <button type="button" onClick={() => disconnectWallet()}>Use another account</button></p>
       {email}
     </>
   );
