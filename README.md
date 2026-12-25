@@ -6,11 +6,27 @@ Kivora is a full course on Sui, Walrus and Seal, taught in plain language by Lof
 
 Built for CLAY Hackathon III.
 
+![Kivora's first page: Lofi the Yeti under the words "Learn Sui from a teacher who talks back"](docs/screenshots/landing.jpg)
+
 ## See it in two minutes
 
 - **[Try a class](https://kivora-weld.vercel.app)** from the first page. No account needed
 - **[For judges](https://kivora-weld.vercel.app/judge):** starts you one battle from the end of a course, on your own copy, so you can see the money come back and the certificate. A certificate earned this way says "Judge's preview" on it
 - **[Check it on Sui](https://kivora-weld.vercel.app/sui):** every program, wallet and record, with links
+
+## Screenshots
+
+| Lofi teaches out loud | Lessons on real events |
+|---|---|
+| ![A live class, with Lofi talking beside a picture of coins on Sui](docs/screenshots/live-class.jpg) | ![A lesson page about Team Liquid moving 250 TB to Walrus](docs/screenshots/lesson.jpg) |
+| **Ten questions against the clock** | **Finish, and your money comes back with a certificate** |
+| ![A battle: a wrong answer in red, the right one in green, and Lofi's remark](docs/screenshots/battle.jpg) | ![The end of a course, with $20 returned and a certificate ready to claim](docs/screenshots/certificate.jpg) |
+
+**On a phone**
+
+| | | | |
+|---|---|---|---|
+| ![First page on a phone](docs/screenshots/phone-landing.jpg) | ![Live class on a phone](docs/screenshots/phone-live-class.jpg) | ![Lesson on a phone](docs/screenshots/phone-lesson.jpg) | ![Battle on a phone](docs/screenshots/phone-battle.jpg) |
 
 ## What works today
 
