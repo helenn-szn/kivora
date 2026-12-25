@@ -5,5 +5,5 @@ export const contentType = "image/png";
 export const alt = "Kivora: learn Sui, get roasted, beat your friends";
 
 export default function Image() {
-  return ogImage("Think you know Sui?", "Five questions. One grumpy yeti.");
+  return ogImage("Think you know Sui?", "Ten questions. One grumpy yeti.");
 }

@@ -79,9 +79,9 @@ export function Home(p: Props) {
           <section className="card">
             <h2>Play a friend</h2>
             <ol className="how">
-              <li><b>1</b>Answer five questions, ten seconds each.</li>
+              <li><b>1</b>Answer ten questions, ten seconds each.</li>
               <li><b>2</b>Send your link on X or anywhere else.</li>
-              <li><b>3</b>They get the same five. The higher score wins.</li>
+              <li><b>3</b>They get the same ten. The higher score wins.</li>
             </ol>
             <button className="btn" onClick={p.onBattle}><Icon name="play" />Start a match</button>
           </section>

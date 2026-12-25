@@ -7,7 +7,7 @@ import { oneOf, shuffle } from "@/lib/game.ts";
 import type { Job, Turn } from "@/lib/kivo.ts";
 import { AVALANCHE, RELIEF, TEMPER, WARNING } from "@/lib/attitude.ts";
 import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "@/lib/roasts.ts";
-import { SPOKEN, clean } from "@/lib/spoken.ts";
+import { SPOKEN, clean, recorded } from "@/lib/spoken.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
 import { canListen, clipAt, englishVoices, findRecorded, isQuestion, listen, matchAnswer, playAnswer, playClip, quiet, sayOne, talk, warmUp, type Answer, type Line } from "@/lib/voice.ts";
@@ -57,7 +57,7 @@ export function LiveClass(props: Props) {
   /** Wrong answers in a row. The third brings the snow down. */
   const heat = useRef(0);
   const [snow, setSnow] = useState("");
-  const [picked] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], save.missed.filter((m) => m.l === lesson.id).map((m) => m.q), shuffle, spoken));
+  const [picked] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], save.missed.filter((m) => m.l === lesson.id).map((m) => m.q), shuffle, (q) => spoken(q) && (!SPOKEN[lesson.id] || recorded(lesson.id, q))));
   const quiz = useMemo(() => picked.map((i) => lesson.quiz[i]).filter(spoken), [lesson, picked]);
   const pages = useMemo(() => pagesFor(lesson, know), [lesson, know]);
 

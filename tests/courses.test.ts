@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KNOW, LESSONS, pagesFor } from "../lib/course.ts";
 import { COURSES, STAKE, atStake, commit, dealFor, lessonsIn, nextCourse, pathFor, placeIn, restFor, settle, stageOpen, type Course } from "../lib/courses.ts";
+import { AGENT_EVENTS, MONEY_EVENTS, NFT_EVENTS, SAFE_EVENTS, SEAL_EVENTS, WALRUS_EVENTS } from "../lib/lessons/events.ts";
 import { YEARS } from "../lib/lessons/camp.ts";
 import { DEEP } from "../lib/lessons/deep.ts";
 import { EXPERT } from "../lib/lessons/expert.ts";
 import { STAGES } from "../lib/questions.ts";
 import { join, load, type Save } from "../lib/save.ts";
+
+const EVENTS = new Set([AGENT_EVENTS, MONEY_EVENTS, NFT_EVENTS, SAFE_EVENTS, SEAL_EVENTS, WALRUS_EVENTS].flat().map((l) => l.id));
 
 test("every level belongs to exactly one course", () => {
   assert.deepEqual(COURSES.flatMap((c) => c.stages).sort((a, b) => a - b), STAGES.map((_, i) => i));
@@ -50,8 +53,8 @@ test("what you know decides what you get", () => {
   // Examples are real cases, so everyone gets them, and none of them is "like a" something.
   for (const p of LESSONS.flatMap((l) => l.ideas)) assert.doesNotMatch(p.example ?? "", /^(like|picture) /i, p.title);
   assert.ok([...Object.keys(DEEP), ...Object.keys(EXPERT)].every((id) => LESSONS.some((l) => l.id === id)));
-  // Every lesson on the Expert path has its own pages and questions.
-  for (const l of pathFor("pro").flatMap((x) => lessonsIn(x, "pro"))) assert.ok(EXPERT[l.id] && l.expertFrom && l.quiz.length - l.expertFrom >= 8, l.id);
+  // Every lesson on the Expert path has, apart from the ones about real events, its own pages and questions.
+  for (const l of pathFor("pro").flatMap((x) => lessonsIn(x, "pro"))) if (!EVENTS.has(l.id)) assert.ok(EXPERT[l.id] && l.expertFrom && l.expertTo! - l.expertFrom >= 8, l.id);
   assert.equal(nextCourse({ ...load(), know: "pro" })?.id, "move");
   assert.equal(placeIn({ ...load(), know: "some" }, c).lesson?.id, "what-is-sui");
 });

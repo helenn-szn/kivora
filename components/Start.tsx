@@ -378,7 +378,7 @@ function Events({ course: c, save, outline }: { course: Course; save: Save; outl
       </div>
       <button className="vsbar" onClick={() => outline.onBattle(stage)}>
         <span className="kivo"><Teacher mood="smug" /></span>
-        <span><strong>{finishedIn(lessons) === lessons.length ? "Now battle Lofi" : "Know it already? Battle Lofi"}</strong><small>Five questions about all three years</small></span>
+        <span><strong>{finishedIn(lessons) === lessons.length ? "Now battle Lofi" : "Know it already? Battle Lofi"}</strong><small>Ten questions about all three years</small></span>
         <Icon name="right" />
       </button>
       {open && (

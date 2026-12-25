@@ -32,7 +32,7 @@ export const APPS: Lesson[] = [
     ideas: [
       { title: "A list of offers", text: "DeepBook is an order book: a public list of who wants to buy, who wants to sell, and at what price. When a buyer and a seller meet at a price, the trade happens." },
       { title: "Two kinds of order", text: "A limit order says \"only at this price\" and waits. A market order says \"right now, at the best price going\". One gives you control and the other gives you speed.", example: "The cheapest seller wants $2.05. A limit order to buy at $2.00 waits, and may never fill. A market order buys at $2.05 straight away." },
-      { title: "It has no app of its own", text: "DeepBook is shared code that other apps plug into. Two different trading apps can use the same book, so their users can trade with each other." },
+      { title: "Many apps, one book", text: "DeepBook is shared code that other apps plug into. More than 15 do, and since September 2026 it has an app of its own too. Two different trading apps can use the same book, so their users can trade with each other." },
       { title: "Why sharing helps everyone", tag: "Why it works this way", text: "Ten small markets with a few traders each give bad prices. One busy market gives better ones. A new app doesn't have to start with an empty room. The market is a shared object, so any app can use it." },
       { title: "The price can slip", tag: "Watch out", text: "A large market order eats through the best offers and carries on into worse ones. That's called slippage, and it's nastiest in a quiet market. A limit order protects you, but it may never be filled.", example: "Sellers offer 50 coins at $1.00 and 50 at $1.10. Buy 100 at market and you pay $105. The price on the screen said $1.00." },
     ],

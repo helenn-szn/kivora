@@ -12,9 +12,9 @@ test("every level except the boss has lessons, and ids are unique", () => {
 
 test("every lesson teaches, quizzes in different ways, and names an official source", () => {
   for (const l of LESSONS) {
-    assert.ok(l.ideas.length >= 5 && l.quiz.length >= 4, l.id);
+    assert.ok(l.ideas.length >= 5 && l.quiz.length >= 12, l.id);
     assert.ok(new Set(l.quiz.map((q) => q.kind)).size >= 2, l.id);
-    assert.match(l.source, /^https:\/\/(docs\.sui\.io|www\.sui\.io|docs\.wal\.app|seal-docs\.wal\.app|move-book\.com)\//, l.id);
+    assert.match(l.source, /^https:\/\/(docs\.sui\.io|www\.sui\.io|docs\.wal\.app|seal-docs\.wal\.app|move-book\.com|www\.walrus\.xyz|www\.mystenlabs\.com|decrypt\.co|egamers\.io|rekt\.news|blockonomi\.com)\//, l.id);
   }
 });
 
@@ -31,6 +31,6 @@ test("quiz questions can be answered in exactly one way", () => {
 test("the right answer isn't always the longest one", () => {
   const picks = LESSONS.flatMap((l) => l.quiz).filter((q) => q.kind === "pick");
   const rate = (qs: typeof picks) => qs.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length / qs.length;
-  const expert = LESSONS.flatMap((l) => (l.expertFrom ? l.quiz.slice(l.expertFrom) : [])).filter((q) => q.kind === "pick");
+  const expert = LESSONS.flatMap((l) => (l.expertFrom ? l.quiz.slice(l.expertFrom, l.expertTo) : [])).filter((q) => q.kind === "pick");
   assert.ok(rate(picks) < 0.5 && rate(expert) < 0.45, `${rate(picks)} ${rate(expert)}`);
 });

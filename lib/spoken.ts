@@ -1,5 +1,10 @@
 // What Lofi says out loud in a class when his live AI isn't teaching it: the same facts as the lesson, in his own words.
 // The words in square brackets are stage directions for the recording. They're taken out before anyone sees the caption.
+import type { Exercise } from "./course.ts";
+import { MORE_QUIZ } from "./bank/more.ts";
+
+/** In a recorded class he only asks the questions he has recorded. The newer ones are in the written lesson and in battles. */
+export const recorded = (lesson: string, q: Exercise) => !MORE_QUIZ[lesson]?.includes(q);
 export const SPOKEN: Record<string, string[]> = {
   "what-is-sui": [
     "[tired] Right. Most blockchains keep one big table. Accounts on one side, balances on the other. [sarcastic] Thrilling. [deep voice] Sui doesn't do that. Sui keeps objects. Every object has its own ID, its own version, and its own owner. A coin is an object too. So your balance isn't really a number. It's all your coins, added up. [sighs] You've been carrying a purse this whole time, and nobody told you.",

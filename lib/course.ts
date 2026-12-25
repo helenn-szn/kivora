@@ -8,7 +8,9 @@ import { EXPERT } from "./lessons/expert.ts";
 import { ART } from "./art.ts";
 import { BRIEFS } from "./briefs.ts";
 import { BASICS_QUIZ } from "./bank/basics.ts";
+import { MORE_QUIZ } from "./bank/more.ts";
 import { EXPERT_QUIZ } from "./bank/expert.ts";
+import { AGENT_EVENTS, MONEY_EVENTS, NFT_EVENTS, SAFE_EVENTS, SEAL_EVENTS, WALRUS_EVENTS } from "./lessons/events.ts";
 import { MOVE } from "./lessons/move.ts";
 import { NFT } from "./lessons/nft.ts";
 import { SAFE } from "./lessons/safe.ts";
@@ -66,12 +68,15 @@ export type Lesson = {
   quiz: Exercise[];
   /** Where the questions for experts start, if there are any. */
   expertFrom?: number;
+  /** Where they end. Everyone else's questions carry on from here. */
+  expertTo?: number;
 };
 
 const illustrate = (l: Lesson): Lesson => ({ ...l, ideas: l.ideas.map((d, i) => ({ ...d, ...(SHOWS[l.id]?.[i] && { show: SHOWS[l.id][i], art: ART[l.id]?.[i] }), ...(BRIEFS[l.id]?.[i] && { brief: BRIEFS[l.id][i] }) })) });
 /** One list of lessons per level. The final has none. lib/courses.ts groups the levels. */
-export const COURSE: Lesson[][] = [SUI, WALLETS, WALRUS, SEAL, APPS, [], MOVE, SHIP, CAMP, SAFE, NFT, AGENTS].map((stage) =>
-  stage.map(illustrate).map((l) => ({ ...l, quiz: [...l.quiz, ...(BASICS_QUIZ[l.id] ?? [])] })).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length } : l)),
+export const COURSE: Lesson[][] = [SUI, WALLETS, [...WALRUS, ...WALRUS_EVENTS], [...SEAL, ...SEAL_EVENTS], [...APPS, ...MONEY_EVENTS], [], MOVE, SHIP, CAMP, [...SAFE, ...SAFE_EVENTS], [...NFT, ...NFT_EVENTS], [...AGENTS, ...AGENT_EVENTS]].map((stage) =>
+  stage.map(illustrate).map((l) => ({ ...l, quiz: [...l.quiz, ...(BASICS_QUIZ[l.id] ?? [])] })).map((l) => (EXPERT_QUIZ[l.id] ? { ...l, quiz: [...l.quiz, ...EXPERT_QUIZ[l.id]], expertFrom: l.quiz.length, expertTo: l.quiz.length + EXPERT_QUIZ[l.id].length } : l))
+    .map((l) => ({ ...l, quiz: [...l.quiz, ...(MORE_QUIZ[l.id] ?? [])] })),
 );
 
 /** How much the player knew when they arrived. It decides which lessons and pages they get. */
@@ -98,7 +103,7 @@ export const LESSONS = COURSE.flat();
 export const PER_QUIZ = 5;
 /** The questions that suit someone's level, by their place in the lesson. */
 export const quizPool = (l: Lesson, know: Know): number[] =>
-  l.quiz.map((_, i) => i).filter((i) => l.expertFrom === undefined || (know === "pro" ? i >= l.expertFrom : i < l.expertFrom));
+  l.quiz.map((_, i) => i).filter((i) => l.expertFrom === undefined || (know === "pro") === (i >= l.expertFrom && i < l.expertTo!));
 /** How many they'll be asked. */
 export const quizSize = (l: Lesson, know: Know) => Math.min(PER_QUIZ, quizPool(l, know).length);
 /**

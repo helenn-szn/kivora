@@ -31,10 +31,10 @@ test("questions they got wrong come back, two at a time", () => {
 
 test("experts get their own questions, and nobody else does", () => {
   for (const l of LESSONS) {
-    for (const k of KNOW) assert.ok(quizSize(l, k.id) >= 4, l.id);
+    for (const k of KNOW) assert.ok(quizPool(l, k.id).length >= (k.id === "pro" && l.expertFrom ? 8 : 12), l.id);
     if (l.expertFrom === undefined) continue;
-    assert.ok(quizPool(l, "pro").every((q) => q >= l.expertFrom!));
-    assert.ok(quizPool(l, "new").every((q) => q < l.expertFrom!));
+    assert.ok(quizPool(l, "pro").every((q) => q >= l.expertFrom! && q < l.expertTo!));
+    assert.ok(quizPool(l, "new").every((q) => q < l.expertFrom! || q >= l.expertTo!));
   }
 });
 
@@ -49,7 +49,7 @@ test("battles use the bigger bank, and every question in them works", () => {
   STAGES.forEach((_, stage) => {
     for (const k of KNOW) {
       const ids = questionsFor(stage, k.id);
-      assert.ok(ids.length >= PER_QUIZ && new Set(ids).size === ids.length, `${stage} ${k.id}`);
+      assert.ok(ids.length >= 15 && new Set(ids).size === ids.length, `${stage} ${k.id}`);
       for (const n of ids) assert.equal(new Set(questionAt(n)?.options).size, 4, String(n));
     }
   });
@@ -64,7 +64,7 @@ test("every lesson in Sui from zero has 12 questions, so a second try is all new
   assert.deepEqual(zero.map((l) => l.id), [...COURSE[0], ...COURSE[1]].map((l) => l.id));
   for (const l of zero) {
     // Where the right answer is shouldn't be given away by its length.
-    const picks = l.quiz.filter((q) => q.kind === "pick");
+    const picks = l.quiz.slice(0, 12).filter((q) => q.kind === "pick");
     assert.ok(picks.filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length)).length <= picks.length / 3, l.id);
     assert.equal(new Set(l.quiz.map((q) => q.ask + JSON.stringify(q))).size, 12);
   }

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildChallenge, fromToken, toToken } from "../lib/challenge.ts";
-import { deal, score, starsFor } from "../lib/game.ts";
-import { QUESTIONS, STAGES } from "../lib/questions.ts";
+import { PER_RUN, deal, score, starsFor } from "../lib/game.ts";
+import { QUESTIONS, STAGES, questionsFor } from "../lib/questions.ts";
 import { LEVELS } from "../lib/roasts.ts";
 
 const run = (...picked: number[]) => picked.map((p) => ({ picked: p, left: 5 }));
@@ -15,10 +15,10 @@ test("combos add points and a miss resets them", () => {
   assert.equal(score(run(0, 0, 1, 0)).best, 2);
 });
 
-test("stars need three right answers and a heart left", () => {
-  assert.equal(starsFor(score(run(0, 0, 0, 0, 0))), 3);
-  assert.equal(starsFor(score(run(0, 0, 0, 1, 1))), 1);
-  assert.equal(starsFor(score(run(1, 1, 1))), 0);
+test("stars need seven right answers and a heart left", () => {
+  assert.equal(starsFor(score(run(0, 0, 0, 0, 0, 0, 0, 0, 0, 0))), 3);
+  assert.equal(starsFor(score(run(0, 0, 0, 0, 0, 0, 0, 1, 1, 1))), 1);
+  assert.equal(starsFor(score(run(0, 0, 0, 0, 0, 0, 1, 1, 1, 1))), 0);
 });
 
 test("every question is complete, and every level has enough of them", () => {
@@ -27,7 +27,7 @@ test("every question is complete, and every level has enough of them", () => {
     assert.equal(q.roasts.length, LEVELS.length, q.text);
     assert.match(q.source, /^https:\/\/(docs\.sui\.io|www\.sui\.io|docs\.wal\.app|mystenlabs\.github\.io|seal-docs\.wal\.app|move-book\.com)\//);
   }
-  for (const s of STAGES) assert.equal(new Set(deal(s.questions).map((c) => c.q)).size, 5, s.name);
+  STAGES.forEach((s, i) => { for (const k of ["new", "some", "pro"] as const) assert.equal(new Set(deal(questionsFor(i, k)).map((c) => c.q)).size, PER_RUN, s.name); });
 });
 
 test("a battle link survives the trip", () => {

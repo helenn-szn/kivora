@@ -3,7 +3,7 @@
 import { AVALANCHE, RELIEF, WARNING } from "../lib/attitude.ts";
 import { LESSONS, quizPool } from "../lib/course.ts";
 import { BACK_TO_IT, CLASS_HELLO, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "../lib/roasts.ts";
-import { SPOKEN, clean } from "../lib/spoken.ts";
+import { SPOKEN, clean, recorded } from "../lib/spoken.ts";
 import { talk } from "../lib/voice.ts";
 
 export const units = (): string[][] => {
@@ -14,6 +14,7 @@ export const units = (): string[][] => {
     const l = LESSONS.find((x) => x.id === id)!;
     for (const i of quizPool(l, "some")) {
       const q = l.quiz[i];
+      if (!recorded(id, q)) continue;
       if (q.kind === "true" || (q.kind === "pick" && !q.code)) all.push(q.ask, q.why);
     }
   }

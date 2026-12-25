@@ -20,7 +20,7 @@ export const RUN_OVER: string[][] = [
   [
     "We'll call that a warm-up.",
     "Respectable. I didn't enjoy saying that.",
-    "All five. I have nothing to say. It's awful.",
+    "All of them. I have nothing to say. It's awful.",
   ],
   [
     "I've met snowballs with more knowledge.",

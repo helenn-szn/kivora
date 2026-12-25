@@ -1,8 +1,8 @@
-// A battle link carries the whole challenge: the five questions, who set it and
+// A battle link carries the whole challenge: its questions, who set it and
 // their score. It is signed, so changing the score in the link breaks it.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFish, type Fish } from "./fish.ts";
-import { PER_RUN, score, type Answer } from "./game.ts";
+import { OLD_RUN, PER_RUN, score, type Answer } from "./game.ts";
 import { pictureUrl } from "./nfts.ts";
 import { questionAt } from "./questions.ts";
 
@@ -21,7 +21,7 @@ const cleanName = (v: unknown) =>
   (typeof v === "string" ? v : "").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").trim().slice(0, 14) || "Someone";
 
 function readQuestions(v: unknown): number[] | null {
-  if (!Array.isArray(v) || v.length !== PER_RUN || new Set(v).size !== PER_RUN) return null;
+  if (!Array.isArray(v) || ![PER_RUN, OLD_RUN].includes(v.length) || new Set(v).size !== v.length) return null;
   return v.every((q) => Number.isInteger(q) && q >= 0 && !!questionAt(q)) ? v : null;
 }
 
@@ -30,7 +30,7 @@ export function buildChallenge(input: unknown): Challenge | null {
   const v = (input ?? {}) as { questions?: unknown; answers?: unknown; name?: unknown; fish?: unknown };
   const questions = readQuestions(v.questions);
   const fish = readFish(v.fish);
-  if (!questions || !fish || !Array.isArray(v.answers) || v.answers.length !== PER_RUN) return null;
+  if (!questions || !fish || !Array.isArray(v.answers) || v.answers.length !== questions.length) return null;
   const answers = v.answers as Answer[];
   const valid = answers.every(
     (a) => a && Number.isInteger(a.picked) && a.picked >= -1 && a.picked <= 3 && Number.isFinite(a.left),

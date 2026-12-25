@@ -17,6 +17,7 @@ Built for CLAY Hackathon III.
 - **The main course:** lessons in five levels, from "what is a blockchain?" to designing an app with zkLogin, Walrus, Seal and DeepBook
 - **Write Sui code:** lessons on reading, fixing, testing and publishing Move, Sui's coding language
 - **Nine courses:** the basics, staying safe, Walrus, Seal, money, NFTs, AI agents, Move code and Sui Basecamp
+- **Real events, not just theory:** ten lessons about things that really happened, such as Team Liquid's 250 TB on Walrus, the app that closed while its files stayed, Seal's 5-of-8 committee and the stolen key at Volo
 - **Sui Basecamp:** a free course on what each one promised and what came true: Paris 2024, Dubai 2025 and Singapore 2026
 - **Certificates on Sui Testnet:** finish a course and get a certificate in your own Sui wallet. It can't be sold or passed on, one player gets one per course, and Kivora pays the fee. Anyone can open its page, which reads it straight from Sui. The Move code and its tests are in `move/`
 - **Every page shows the real thing:** over 200 visuals in `lib/shows.ts`, one per page: wallet screens, explorer records, comparisons, and real events with their source, from the $1.5 billion Bybit theft to the Myspace songs that vanished
@@ -27,17 +28,17 @@ Built for CLAY Hackathon III.
 - **He remembers your mistakes:** a question you got wrong comes back in a later lesson, and he brings it up in class
 - **Questions that follow how you're doing:** two right in a row brings a harder question, and a slip brings an easier one. He tells you when he does it. This is in written lessons
 - **A memory only you can open:** Lofi remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
-- **Leaderboard:** everyone by XP, under Battle
+- **Shared leaderboard:** every player by XP, under Battle, with your own place on it
 - **Sui wallet:** connect any Sui wallet on Testnet and see its balance
 - **A free first lesson in every course,** then a commitment you get back when you finish, however long you take: 0.5 test SUI held on Sui Testnet, or $20 in test dollars if you have no wallet
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
 - **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
 - **The end of a course on one screen:** your money comes back and your certificate is ready, together
-- **A quiz after every lesson:** 12 questions each in Sui from zero, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
+- **A quiz after every lesson:** at least 12 questions in every lesson, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Live class:** Lofi teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
-- **Battles:** a timed battle ends each level, with a boss fight in the final
-- **Battle links:** finish five questions, share the link on X, and your friend gets the same five. The podium shows friends you've really battled
+- **Battles:** ten timed questions end each level, with a boss fight in the final
+- **Battle links:** finish ten questions, share the link on X, and your friend gets the same ten. The podium shows friends you've really battled
 - Nine badges, stars, XP, ranks and a daily streak
 - Three roast levels: Mild, Rude and Full Madness. None of them swear
 
@@ -47,7 +48,6 @@ Every lesson links to the official guide its facts came from. The working Move e
 
 - [ ] Reset a forgotten password by email. It's built, and needs an email account to send from
 - [ ] Battle results on Sui
-- [ ] A shared leaderboard
 
 ## On Sui Testnet
 
@@ -83,9 +83,9 @@ To run it in production, set `CHALLENGE_SECRET` (see `.env.example`).
 
 ## How battle links work
 
-A link carries the five questions, the player's name, their character and their score. The server works out the score from the answers and signs the link, so editing the score breaks it.
+A link carries the questions, the player's name, their character and their score. The server works out the score from the answers and signs the link, so editing the score breaks it.
 
-The answers are checked in the player's browser first, so someone technical could still find them. That is fine between friends, and it will move to the server before the shared leaderboard arrives.
+The answers are checked in the player's browser first, so someone technical could still find them. That is fine between friends, and it will move to the server before battles ever carry a prize. Contests already keep their answers on the server.
 
 ## How the live class works
 

@@ -72,7 +72,7 @@ export function Landing({ onTry, onForm }: Props) {
       </section>
 
       <section className="lp-sec lp-play">
-        <div data-scroll=""><Icon3 name="bolt" /><h3>Battle a friend</h3><p>Send a link and they get the same five questions, with ten seconds for each. They don&apos;t need an account.</p></div>
+        <div data-scroll=""><Icon3 name="bolt" /><h3>Battle a friend</h3><p>Send a link and they get the same ten questions, with ten seconds for each. They don&apos;t need an account.</p></div>
         <div data-scroll=""><Icon3 name="bell" /><h3>Host a contest</h3><p>Pick a topic, a prize in test dollars and a closing time. Anyone with the link gets one try, and entering is free.</p></div>
       </section>
 

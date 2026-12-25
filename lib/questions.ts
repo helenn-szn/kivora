@@ -671,7 +671,11 @@ export const STAGES: Stage[] = [
 ];
 
 /** Lessons whose quizzes also feed battles. Links store the place in this list, so only add to the end. */
-const FED = [...CAMP.map((l) => l.id), ...COURSE.flat().filter((l) => l.expertFrom !== undefined).map((l) => l.id)];
+const FED = [
+  ...CAMP.map((l) => l.id), ...COURSE.flat().filter((l) => l.expertFrom !== undefined).map((l) => l.id),
+  "blockchain", "what-is-sui", "objects", "agreement", "wallets", "zklogin", "gas", "networks", "ptbs", "safe-scams", "safe-sign", "safe-hack", "staking", "deepbook", "combining", "nft-what", "nft-kiosk", "nft-soul",
+  "walrus-users", "walrus-tusky", "walrus-memory", "seal-committee", "seal-apps", "seal-treasury", "deepbook-app", "safe-volo", "nft-closing", "agents-pay",
+];
 const lessonAt = (n: number) => COURSE.flat().find((l) => l.id === FED[Math.floor(n / 1000) - 1]);
 /** A battle question by number. Below 1000 it's in the list above. From there, 3007 is question 7 of the third lesson in FED. */
 export function questionAt(n: number): Question | undefined {
@@ -686,7 +690,7 @@ export function questionAt(n: number): Question | undefined {
 export const questionsFor = (stage: number, know: Know): number[] => {
   const fed = COURSE[stage].flatMap((l) => {
     const at = FED.indexOf(l.id);
-    return at < 0 || (l.expertFrom !== undefined && know !== "pro") ? [] : quizPool(l, know).map((i) => (at + 1) * 1000 + i).filter(questionAt);
+    return at < 0 || (l.basic && know !== "new") ? [] : quizPool(l, know).map((i) => (at + 1) * 1000 + i).filter(questionAt);
   });
   return know === "pro" && COURSE[stage].some((l) => l.expertFrom !== undefined) ? fed : [...STAGES[stage].questions, ...fed];
 };

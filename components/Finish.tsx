@@ -74,7 +74,7 @@ export function Judge({ taken, onBattle, onLesson, onHome }: { /** Someone is lo
           <>
             <p>We&apos;ve marked the nine lessons of Sui from zero as done and put $20 in test dollars down. Win one last battle and you&apos;ll see how a course ends. No account needed.</p>
             <ol>
-              <li><b>Battle</b>Five questions. Lose, and you can try again.</li>
+              <li><b>Battle</b>Ten questions. Lose, and you can try again.</li>
               <li><b>Finish</b>The $20 comes back, and your certificate is ready.</li>
               <li><b>Claim</b>An email and a Sui wallet put it on Testnet.</li>
             </ol>

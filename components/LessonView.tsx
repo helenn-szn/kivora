@@ -155,7 +155,7 @@ export function LessonView({ lesson, know, level, play, before, onMiss, onFixed,
             <h1 ref={top} tabIndex={-1}>Quiz time</h1>
             <p>{quiz.length} questions. {hello}</p>
             <button className="btn" onClick={forward}>Start the quiz</button>
-            <a className="mute" href={lesson.source} target="_blank" rel="noreferrer">Read more in the official guide</a>
+            <a className="mute" href={lesson.source} target="_blank" rel="noreferrer">Read more at {new URL(lesson.source).hostname.replace("www.", "")}</a>
           </div>
         )}
         {ex && (

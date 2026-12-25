@@ -596,7 +596,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
           <Editor
             onBack={goHome}
             title={`${view.rival.name} scored ${view.rival.points}. Beat it.`}
-            about="Same five questions about Sui, ten seconds each. No sign-up."
+            about="Same questions about Sui, ten seconds each. No sign-up."
             player={save}
             onChange={setPlayer}
             level={save.level}
@@ -662,7 +662,7 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch, 
           <p>{line}{promoted}</p>
           {all && ["on", "back"].includes(dealFor(save, course)) && <p className="earned">{stakeIn(save, course)} is {dealFor(save, course) === "back" ? "back in your wallet" : "on its way back to you"}</p>}
           <div className="tot">
-            <div><b>{s.right}/5</b>right</div>
+            <div><b>{s.right}/{run.cards.length}</b>right</div>
             <div><b>x{s.best}</b>best combo</div>
             <div><b>+{xpFor(s.points)}</b>XP</div>
           </div>
@@ -686,8 +686,8 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch, 
         <div className="card">
           <h1>{draw ? "A draw. How boring." : win ? "You won" : `${foe.name} wins`}</h1>
           <div className="duo">
-            <div className={win ? "win" : ""}><Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of 5 right</div>
-            <div className={!win && !draw ? "win" : ""}><Avatar player={{ name: "", img: "", fish: foe.fish }} />{foe.name}<b>{foe.points}</b>{foe.right} of 5 right</div>
+            <div className={win ? "win" : ""}><Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of {run.cards.length} right</div>
+            <div className={!win && !draw ? "win" : ""}><Avatar player={{ name: "", img: "", fish: foe.fish }} />{foe.name}<b>{foe.points}</b>{foe.right} of {run.cards.length} right</div>
           </div>
           <p>{line}{promoted}</p>
           <button className="btn" onClick={onRematch}>Play again</button>
@@ -704,10 +704,10 @@ function Result({ view, save, onMap, onDive, onNext, onDuel, onHome, onRematch, 
         {rival ? (
           <div className="duo">
             <div className={s.points > rival.points ? "win" : ""}>
-              <Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of 5 right
+              <Avatar player={save} />{save.name.trim() || "You"}<b>{s.points}</b>{s.right} of {run.cards.length} right
             </div>
             <div className={rival.points > s.points ? "win" : ""}>
-              <Avatar player={{ name: rival.name, img: rival.img ?? "", fish: rival.fish }} />{rival.name}<b>{rival.points}</b>{rival.right} of 5 right
+              <Avatar player={{ name: rival.name, img: rival.img ?? "", fish: rival.fish }} />{rival.name}<b>{rival.points}</b>{rival.right} of {rival.questions.length} right
             </div>
           </div>
         ) : (
@@ -762,7 +762,7 @@ function Share({ run, answers, save, points, rival }: { run: Run; answers: Answe
     ? points > rival.points
       ? `I just beat ${rival.name} on Kivora with ${points} points, and Lofi still insulted me. Your turn.`
       : `${rival.name} beat me on Kivora and a yeti laughed about it. Somebody avenge me.`
-    : `I scored ${points} on Kivora while a grumpy yeti insulted me. Same five questions about Sui. Beat me.`;
+    : `I scored ${points} on Kivora while a grumpy yeti insulted me. Same questions about Sui. Beat me.`;
   return (
     <div className="stack">
       <a className="btn" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?${new URLSearchParams({ text, url: link })}`}>Challenge friends on X</a>

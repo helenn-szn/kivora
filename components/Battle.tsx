@@ -16,7 +16,7 @@ type Props = {
   seconds: number;
   player: Player;
   playerName: string;
-  /** Dives end when the hearts run out. Friend battles always ask all five. */
+  /** Dives end when the hearts run out. Friend battles always ask every question. */
   hearts: boolean;
   underName: string;
   hello: string;
@@ -53,7 +53,7 @@ export const Versus = (p: VersusProps) => {
           <div className="stat">
             <strong>{p.name}</strong>
             <div className="hearts" role={p.hearts === undefined ? undefined : "img"} aria-label={p.hearts === undefined ? undefined : `${p.hearts} of ${HEARTS} hearts`}>
-              {p.hearts === undefined ? p.under : [0, 1, 2].map((i) => <Icon key={i} name="heart" color={i < p.hearts! ? "#ff6b5e" : "#ffffff33"} />)}
+              {p.hearts === undefined ? p.under : Array.from({ length: HEARTS }, (_, i) => i).map((i) => <Icon key={i} name="heart" color={i < p.hearts! ? "#ff6b5e" : "#ffffff33"} />)}
             </div>
           </div>
         </div>
@@ -182,7 +182,7 @@ export function Battle(p: Props) {
           <>
             <p className="why">
               <strong>{answer.picked === 0 ? "Right." : answer.picked < 0 ? "Too slow." : "Wrong."}</strong> {q.why}{" "}
-              <a href={q.source} target="_blank" rel="noreferrer">Read the guide</a>
+              <a href={q.source} target="_blank" rel="noreferrer">Read more</a>
             </p>
             <button className="btn" ref={next} onClick={goOn}>{over ? "See the result" : "Next question"}</button>
           </>

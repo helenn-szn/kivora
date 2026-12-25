@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return { title: "Kivora" };
   return {
     title: `${c.name} scored ${c.points} on Kivora. Beat it.`,
-    description: "Same five questions about Sui, ten seconds each. The yeti is not on your side.",
+    description: "Same questions about Sui, ten seconds each. The yeti is not on your side.",
   };
 }
 

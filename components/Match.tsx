@@ -21,7 +21,7 @@ export function Finding({ save, foe, onStart, onBack }: { save: Save; foe: Foe; 
           <em>vs</em>
           <div>{found ? <Avatar player={{ name: "", img: "", fish: foe.fish }} big /> : <span className="av big ghost seek">?</span>}<strong>{found ? foe.name : "Looking..."}</strong></div>
         </div>
-        <h1>{found ? "Five questions. Go." : "Finding someone to play"}</h1>
+        <h1>{found ? "Ten questions. Go." : "Finding someone to play"}</h1>
         <button className="btn light" disabled={!found} onClick={onStart}>Play</button>
         <p className="test">Test version. You&apos;re playing the computer.</p>
       </div>

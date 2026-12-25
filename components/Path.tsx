@@ -81,7 +81,7 @@ function CourseMap({ course, progress: p, onLesson, onBattle }: Props & { course
               <li className={`fight ${fight}`}>
                 <button disabled={!open} aria-label={`${open ? "" : "Locked: "}${g.name} battle`} onClick={() => onBattle(stage)}>
                   <i>{fight === "done" ? <Icon name="tick" /> : <Icon name="bolt" />}</i>
-                  <span><strong>{battleName(p, stage)}</strong><small>Five questions, {g.seconds} seconds each</small></span>
+                  <span><strong>{battleName(p, stage)}</strong><small>Ten questions, {g.seconds} seconds each</small></span>
                   <span className="kivo"><Teacher mood="smug" /></span>
                 </button>
               </li>
@@ -190,7 +190,7 @@ function Level({ course, stage, progress: p, onLesson, onBattle, onCall, onTask,
         )}
         <button className="vsbar" disabled={!open} onClick={() => onBattle(stage)}>
           <span className="kivo"><Teacher mood={p.stars[stage] ? "smug" : "flat"} /></span>
-          <span><strong>{battleName(p, stage)}</strong><small>Five questions, {g.seconds} seconds each</small></span>
+          <span><strong>{battleName(p, stage)}</strong><small>Ten questions, {g.seconds} seconds each</small></span>
           {open ? <Stars n={p.stars[stage]} /> : <Icon name="lock" />}
         </button>
       </div>

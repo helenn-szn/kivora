@@ -1,7 +1,9 @@
 import { CORE } from "./questions.ts";
 
-export const PER_RUN = 5;
-export const HEARTS = 3;
+export const PER_RUN = 10;
+/** Battle links made before battles had ten questions. */
+export const OLD_RUN = 5;
+export const HEARTS = 4;
 const RANKS = ["Tourist", "Regular", "Local", "Insider", "Fixer", "Legend"];
 const XP_PER_RANK = 150;
 
@@ -43,8 +45,8 @@ export function score(answers: Answer[]): Score {
   return s;
 }
 
-/** 3 right is one star, 4 is two, 5 is three. Out of hearts is none. */
-export const starsFor = (s: Score) => (s.hearts > 0 ? Math.max(0, s.right - 2) : 0);
+/** 7 right is one star, 8 or 9 is two, all 10 is three. Out of hearts is none. */
+export const starsFor = (s: Score) => (s.hearts < 1 || s.right < PER_RUN - HEARTS + 1 ? 0 : s.right === PER_RUN ? 3 : s.right >= PER_RUN - 2 ? 2 : 1);
 export const xpFor = (points: number) => Math.round(points / 10);
 export const rankFor = (xp: number) => RANKS[Math.min(RANKS.length - 1, Math.floor(xp / XP_PER_RANK))];
 export const rankProgress = (xp: number) =>
