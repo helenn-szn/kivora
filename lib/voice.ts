@@ -55,8 +55,73 @@ export const isQuestion = (t: string) => /\?\s*$/.test(t) || /^(so |but |and |wa
 export const canSpeak = () => typeof speechSynthesis !== "undefined";
 export const englishVoices = () => (canSpeak() ? speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en")) : []);
 
+/** Lofi's own voice, recorded one line at a time in public/voice. A line's file name is worked out from its words. */
+export function voiceFile(text: string): string {
+  let h = 0x811c9dc5;
+  for (const c of text.toLowerCase()) h = Math.imul(h ^ (c.charCodeAt(0) & 255), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+let recorded: Set<string> | null = null;
+let player: HTMLAudioElement | null = null;
+const loaded = new Map<string, Promise<string>>();
+/** Finds out which lines were recorded. If that fails, he uses the browser's voice. */
+async function findRecorded() {
+  if (recorded) return;
+  recorded = new Set();
+  try {
+    recorded = new Set((await (await fetch("/voice/index.json")).json()) as string[]);
+  } catch {
+    recorded = null;
+  }
+}
+/** The recordings for a line, or nothing if any part is missing. An option like "B. Ada's coin." is the letter, then the words. */
+export function partsOf(text: string, have: { has: (f: string) => boolean } | null): string[] | null {
+  if (!have) return null;
+  const [, letter, rest] = text.match(/^([A-D]\.) (.+)$/s) ?? [];
+  for (const files of [[voiceFile(text)], ...(letter ? [[voiceFile(letter), voiceFile(rest)]] : [])]) if (files.every((f) => have.has(f))) return files;
+  return null;
+}
+const load = (file: string) => {
+  let got = loaded.get(file);
+  if (!got) {
+    got = fetch(`/voice/${file}.mp3`).then(async (r) => (r.ok ? URL.createObjectURL(await r.blob()) : Promise.reject()));
+    got.catch(() => loaded.delete(file));
+    loaded.set(file, got);
+  }
+  return got;
+};
+/** Fetches lines he's about to say, so there's no gap before them. */
+export function warmUp(lines: string[]) {
+  for (const l of lines) for (const f of partsOf(l, recorded) ?? []) load(f).catch(() => {});
+}
+/** Plays recordings one after the other. False means they couldn't be played. */
+async function playFiles(files: string[], alive: () => boolean): Promise<boolean> {
+  const el = (player ??= new Audio());
+  try {
+    for (const f of files) {
+      const src = await load(f);
+      if (!alive()) return true;
+      el.src = src;
+      const over = new Promise<void>((r, no) => ((el.onended = () => r()), (el.onpause = () => r()), (el.onerror = no)));
+      await el.play();
+      if (!alive()) return el.pause(), true;
+      await over;
+      if (!alive()) return true;
+    }
+    return true;
+  } catch {
+    return !alive();
+  }
+}
+// The shortest possible sound with nothing in it.
+const NOTHING = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
 /** Phones only let a page talk after a tap, so this runs inside the tap that starts a call. */
 export function wakeVoice() {
+  findRecorded();
+  player ??= new Audio();
+  player.src = NOTHING;
+  player.play().catch(() => {});
   if (!canSpeak()) return;
   const u = new SpeechSynthesisUtterance(" ");
   u.volume = 0;
@@ -64,6 +129,36 @@ export function wakeVoice() {
 }
 
 export type Tone = "talk" | "yell";
+
+export type Line = { text: string; tone: Tone };
+/** One caption at a time. Very short sentences join the next one, so the words on screen don't flicker. */
+export const talk = (text: string, tone: Tone = "talk"): Line[] => {
+  const lines: string[] = [];
+  let short = "";
+  for (const t of sentences(text)) {
+    short = short ? `${short} ${t}` : t;
+    if (short.length < 22) continue;
+    lines.push(short);
+    short = "";
+  }
+  if (short) lines.push(short);
+  return lines.map((t) => ({ text: t, tone }));
+};
+
+/** Says one line in Lofi's own voice if it was recorded, or in the browser's voice if it wasn't. */
+export function sayLofi(text: string, tone: Tone, voiceName: string, silent: boolean): { done: Promise<void>; stop: () => void } {
+  const files = silent || voiceName ? null : partsOf(text, recorded);
+  if (!files) return sayOne(text, tone, voiceName, silent);
+  let live = true;
+  let stopOther = () => {};
+  const done = playFiles(files, () => live).then((played) => {
+    if (played || !live) return;
+    const other = sayOne(text, tone, voiceName, silent);
+    stopOther = other.stop;
+    return other.done;
+  });
+  return { done, stop: () => ((live = false), player?.pause(), stopOther()) };
+}
 
 /** Says one sentence. It finishes on time even when the browser has no voice, so captions keep moving. */
 export function sayOne(text: string, tone: Tone, voiceName: string, silent: boolean): { done: Promise<void>; stop: () => void } {

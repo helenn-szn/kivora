@@ -7,9 +7,10 @@ import { oneOf, shuffle } from "@/lib/game.ts";
 import type { Job, Turn } from "@/lib/kivo.ts";
 import { AVALANCHE, RELIEF, TEMPER, WARNING } from "@/lib/attitude.ts";
 import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, RIGHT, STILL_THERE, YELL, YOUR_TURN } from "@/lib/roasts.ts";
+import { SPOKEN, clean } from "@/lib/spoken.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
-import { canListen, englishVoices, isQuestion, listen, matchAnswer, sayOne, sentences, type Tone } from "@/lib/voice.ts";
+import { canListen, englishVoices, isQuestion, listen, matchAnswer, sayLofi, sayOne, talk, warmUp, type Line } from "@/lib/voice.ts";
 import { Avalanche } from "./Avalanche.tsx";
 import { Avatar, Icon, Teacher } from "./bits.tsx";
 import { IdeaView } from "./LessonView.tsx";
@@ -30,7 +31,6 @@ type Props = {
   onLeave: () => void;
   onDone: (perfect: boolean) => void;
 };
-type Line = { text: string; tone: Tone };
 /** What he's saying, how far he got, and what happens when he finishes. */
 type Script = { lines: Line[]; i: number; then: () => void };
 type Spoken = Extract<Exercise, { kind: "pick" | "true" }>;
@@ -38,19 +38,6 @@ type Reply = { picked: string; right: boolean };
 
 /** Questions that make sense without looking at the screen. */
 const spoken = (q: Exercise): q is Spoken => q.kind === "true" || (q.kind === "pick" && !q.code);
-/** One caption at a time. Very short sentences join the next one, so the words on screen don't flicker. */
-const talk = (text: string, tone: Tone = "talk"): Line[] => {
-  const lines: string[] = [];
-  let short = "";
-  for (const t of sentences(text)) {
-    short = short ? `${short} ${t}` : t;
-    if (short.length < 22) continue;
-    lines.push(short);
-    short = "";
-  }
-  if (short) lines.push(short);
-  return lines.map((t) => ({ text: t, tone }));
-};
 /** Ways of saying "next, please". */
 const GO_ON = /^(no|nope|nah|next|skip|continue|carry on|go on|keep going|ok|okay|i'?m (good|ready)|ready|got it|that'?s all|no questions?)[.! ]*$/i;
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -130,6 +117,11 @@ export function LiveClass(props: Props) {
     return run.current;
   };
 
+  /**
+   * Without his live AI, everything he says was recorded, so he uses his own voice. With it, some lines are new every time,
+   * and two voices in one class would sound wrong, so he uses the browser's for all of them.
+   */
+  const speak = (l: Line) => (s.notes ? sayLofi : sayOne)(l.text, l.tone, p.current.voice, s.silent);
   /** Says the script from where it stopped. */
   const go = async () => {
     const me = halt();
@@ -138,12 +130,13 @@ export function LiveClass(props: Props) {
     while (sc.i < sc.lines.length) {
       const line = sc.lines[sc.i];
       set({ caption: line });
-      const one = sayOne(line.text, line.tone, p.current.voice, s.silent);
+      const one = speak(line);
+      if (s.notes && !s.silent) warmUp(sc.lines.slice(sc.i + 1, sc.i + 4).map((l) => l.text));
       hush.current = one.stop;
       await one.done;
       if (run.current !== me) return;
       sc.i++;
-      await wait(120);
+      await wait(line.tone === "yell" ? 160 : 60);
       if (run.current !== me) return;
     }
     sc.then();
@@ -176,7 +169,7 @@ export function LiveClass(props: Props) {
     set({ page });
     // Whatever they said to him before belongs to a page he can't talk about any more.
     turns.current = [];
-    say([...(page ? [] : talk(oneOf(CLASS_HELLO[level]))), ...talk(`${idea.text}${idea.example ? ` ${idea.example}` : ""}`), ...talk(YOUR_TURN[level])], yourTurn);
+    say([...(page ? [] : talk(oneOf(CLASS_HELLO[level]))), ...talk(clean(SPOKEN[lesson.id]?.[pages === lesson.ideas ? page : -1] ?? `${idea.text}${idea.example ? ` ${idea.example}` : ""}`)), ...talk(YOUR_TURN[level])], yourTurn);
   };
 
   /** He's waiting. One nudge if it stays quiet. */
@@ -187,7 +180,7 @@ export function LiveClass(props: Props) {
     await wait(18000);
     if (run.current !== me || s.ear === "on") return;
     const line = oneOf(STILL_THERE[level]);
-    const one = sayOne(line, "talk", p.current.voice, s.silent);
+    const one = speak({ text: line, tone: "talk" });
     hush.current = one.stop;
   };
 
@@ -371,7 +364,7 @@ export function LiveClass(props: Props) {
         {voices.length > 1 && (
           <label className="kvoice"><span className="sr">Lofi&apos;s voice</span>
             <select value={voices.includes(voice) ? voice : ""} onChange={(e) => onVoice(e.target.value)}>
-              <option value="">Voice</option>
+              <option value="">{s.notes ? "Lofi" : "Voice"}</option>
               {voices.map((v) => <option key={v}>{v}</option>)}
             </select>
           </label>
@@ -406,7 +399,7 @@ export function LiveClass(props: Props) {
             </>
           )}
           {s.notes !== "login" && FROM_NOTES[s.notes] && <p className="mute small">{FROM_NOTES[s.notes]}</p>}
-          {!voices.length && <p className="mute small">This browser has no voice, so Lofi is using captions.</p>}
+          {!voices.length && !s.notes && <p className="mute small">This browser has no voice, so Lofi is using captions.</p>}
           {s.ear === "blocked" && <p className="mute small">The microphone is off or this browser can&apos;t listen, so type or tap instead.</p>}
           <p className="mute small">{s.notes === "login" ? FROM_NOTES.login : "Lofi is an AI run by Groq, and can be wrong."} Your browser may use its own service to hear you.</p>
           </div>
