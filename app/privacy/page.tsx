@@ -24,6 +24,7 @@ export default function Page() {
         <ul>
           <li><b>Supabase and Vercel</b> store our data and run the site.</li>
           <li><b>Groq</b> runs Lofi&apos;s AI. What you say to him in class or ask him goes there, with your username and a few related things he remembers.</li>
+          <li><b>ElevenLabs</b> makes Lofi&apos;s voice. When he answers you out loud, the words of his answer go there. Your question and your name don&apos;t, unless he repeats them.</li>
           <li><b>Your browser&apos;s maker</b> may turn your speech into text when you use the microphone. We never receive or keep the sound.</li>
           <li><b>Other players</b> see your username, character, XP and contest scores.</li>
         </ul>

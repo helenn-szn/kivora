@@ -99,7 +99,7 @@ export async function namesTaken(names: string[]): Promise<string[]> {
 }
 
 /** Asks Lofi's live AI, with what he remembers about them. A question he answers joins his memory. */
-export async function askKivo(ask: Ask): Promise<{ said: string; left: number } | { problem: string }> {
+export async function askKivo(ask: Ask): Promise<{ said: string; left: number; /** Lets his own voice read it out. */ voice?: string } | { problem: string }> {
   try {
     const { data } = await db.auth.getSession();
     if (!data.session) return { problem: "login" };

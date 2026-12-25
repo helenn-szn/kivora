@@ -10,7 +10,7 @@ import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, R
 import { SPOKEN, clean } from "@/lib/spoken.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
-import { canListen, englishVoices, isQuestion, listen, matchAnswer, findRecorded, sayLofi, sayOne, talk, warmUp, type Line } from "@/lib/voice.ts";
+import { canListen, englishVoices, isQuestion, listen, matchAnswer, findRecorded, liveAnswer, sayLofi, sayOne, talk, warmUp, type Line } from "@/lib/voice.ts";
 import { Avalanche } from "./Avalanche.tsx";
 import { Avatar, Icon, Teacher } from "./bits.tsx";
 import { IdeaView } from "./LessonView.tsx";
@@ -271,7 +271,10 @@ export function LiveClass(props: Props) {
     const r = await soon(ask(), 14000);
     if (run.current !== me) return;
     const answer = "said" in r ? r.said : NO_ANSWER[r.problem] ?? NO_ANSWER.down;
-    if ("said" in r) turns.current.push({ me: false, text: answer });
+    if ("said" in r) {
+      turns.current.push({ me: false, text: answer });
+      if (own) liveAnswer(r.said, r.voice);
+    }
     else turns.current.pop();
     say(talk(answer), () => {
       set({ said: "" });

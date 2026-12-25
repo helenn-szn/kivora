@@ -78,10 +78,26 @@ export function partsOf(text: string, have: { has: (f: string) => boolean } | nu
   for (const files of [[voiceFile(text)], ...(letter ? [[voiceFile(letter), voiceFile(rest)]] : [])]) if (files.every((f) => have.has(f))) return files;
   return null;
 }
+/** The live answer he's giving now. Its lines are made on the spot, as long as there are credits. */
+let live: { said: string; note: string } | null = null;
+let noLive = false;
+const flat = (t: string) => t.replace(/\s+/g, " ").trim();
+export function liveAnswer(said: string, note?: string) {
+  live = note && !noLive ? { said, note } : null;
+}
+const LIVE = "live:";
+/** Where this line's sound comes from: a recording, the live answer, or nowhere. */
+const soundFor = (text: string) => partsOf(text, recorded) ?? (live && !noLive && flat(live.said).includes(flat(text)) ? [LIVE + text] : null);
+const fetchLive = async (line: string) => {
+  const r = await fetch("/api/voice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...live, line }), signal: AbortSignal.timeout(7000) });
+  // Out of credits, or not set up. There's no point asking again on this visit.
+  if (r.status === 503) noLive = true;
+  return r;
+};
 const load = (file: string) => {
   let got = loaded.get(file);
   if (!got) {
-    got = fetch(`/voice/${file}.mp3`).then(async (r) => (r.ok ? URL.createObjectURL(await r.blob()) : Promise.reject()));
+    got = (file.startsWith(LIVE) ? fetchLive(file.slice(LIVE.length)) : fetch(`/voice/${file}.mp3`)).then(async (r) => (r.ok ? URL.createObjectURL(await r.blob()) : Promise.reject()));
     got.catch(() => loaded.delete(file));
     loaded.set(file, got);
   }
@@ -89,7 +105,7 @@ const load = (file: string) => {
 };
 /** Fetches lines he's about to say, so there's no gap before them. */
 export function warmUp(lines: string[]) {
-  for (const l of lines) for (const f of partsOf(l, recorded) ?? []) load(f).catch(() => {});
+  for (const l of lines) for (const f of soundFor(l) ?? []) load(f).catch(() => {});
 }
 /** Plays recordings one after the other. False means they couldn't be played. */
 async function playFiles(files: string[], alive: () => boolean): Promise<boolean> {
@@ -142,19 +158,19 @@ export const talk = (text: string, tone: Tone = "talk"): Line[] => {
   return lines.map((t) => ({ text: t, tone }));
 };
 
-/** Says one line in Lofi's own voice if it was recorded, or in the browser's voice if it wasn't. */
+/** Says one line in Lofi's own voice if it was recorded or belongs to a live answer, or in the browser's voice if it wasn't. */
 export function sayLofi(text: string, tone: Tone, voiceName: string, silent: boolean): { done: Promise<void>; stop: () => void } {
-  const files = silent ? null : partsOf(text, recorded);
+  const files = silent ? null : soundFor(text);
   if (!files) return sayOne(text, tone, voiceName, silent);
-  let live = true;
+  let going = true;
   let stopOther = () => {};
-  const done = playFiles(files, () => live).then((played) => {
-    if (played || !live) return;
+  const done = playFiles(files, () => going).then((played) => {
+    if (played || !going) return;
     const other = sayOne(text, tone, voiceName, silent);
     stopOther = other.stop;
     return other.done;
   });
-  return { done, stop: () => ((live = false), player?.pause(), stopOther()) };
+  return { done, stop: () => ((going = false), player?.pause(), stopOther()) };
 }
 
 /** Says one sentence. It finishes on time even when the browser has no voice, so captions keep moving. */

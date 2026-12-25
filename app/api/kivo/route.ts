@@ -1,4 +1,5 @@
 import { brief, readAsk, tidy } from "../../../lib/kivo.ts";
+import { sealAnswer } from "../../../lib/speech.ts";
 
 const DB = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://klwvtiarzddrjxhgemzo.supabase.co";
 const DB_KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_SRqvRiSMwPWbvoe03dFX-g_XWfKtbpm";
@@ -48,7 +49,9 @@ export async function POST(request: Request) {
         continue;
       }
       const said = tidy((await r.json()).choices?.[0]?.message?.content ?? "");
-      if (said) return Response.json({ said, left });
+      // Answers to a question can be read out in his own voice. Whole lessons can't, because that would use up the credits.
+      const voice = !ask.job && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID ? sealAnswer(process.env.ELEVENLABS_API_KEY, said) : undefined;
+      if (said) return Response.json({ said, left, voice });
     } catch (e) {
       console.error("kivo", model, (e as Error).name);
     }

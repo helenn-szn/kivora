@@ -5,7 +5,7 @@ import type { Mood } from "@/lib/fish.ts";
 import type { Here, Turn } from "@/lib/kivo.ts";
 import { NO_ANSWER } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
-import { canListen, listen, sayOne, sentences } from "@/lib/voice.ts";
+import { canListen, listen, liveAnswer, sayLofi, talk as lines, warmUp } from "@/lib/voice.ts";
 import { Icon, Teacher } from "./bits.tsx";
 
 const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "WHAT do you want to know NOW?"];
@@ -62,9 +62,11 @@ export function Ask({ save, here, onLeave, onMemory, open = true }: Props) {
     };
     if (quiet.current || !shown.current) return;
     setTalking(true);
-    for (const s of sentences(said)) {
+    const all = lines(said).map((l) => l.text);
+    for (const [i, s] of all.entries()) {
       if (!live) return;
-      const one = sayOne(s, save.level > 0 && /!$/.test(s) ? "yell" : "talk", save.voice, false);
+      warmUp(all.slice(i, i + 3));
+      const one = sayLofi(s, save.level > 0 && /!$/.test(s) ? "yell" : "talk", save.voice, false);
       stop = one.stop;
       await one.done;
     }
@@ -90,6 +92,7 @@ export function Ask({ save, here, onLeave, onMemory, open = true }: Props) {
     }
     setTurns([...next, { me: false, text: r.said }]);
     setLeft(r.left);
+    liveAnswer(r.said, r.voice);
     speak(r.said);
   };
 
