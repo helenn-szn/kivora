@@ -5,7 +5,7 @@ import type { Mood } from "@/lib/fish.ts";
 import type { Here, Turn } from "@/lib/kivo.ts";
 import { NO_ANSWER } from "@/lib/roasts.ts";
 import type { Save } from "@/lib/save.ts";
-import { canListen, listen, liveAnswer, sayLofi, talk as lines, warmUp } from "@/lib/voice.ts";
+import { canListen, listen, playAnswer, quiet, sayOne, sentences } from "@/lib/voice.ts";
 import { Icon, Teacher } from "./bits.tsx";
 
 const HELLO = ["Go on. Ask me something. I'll pretend it's a good question.", "What do you want to know? Make it worth waking up for.", "WHAT do you want to know NOW?"];
@@ -27,8 +27,8 @@ export function Ask({ save, here, onLeave, onMemory, open = true }: Props) {
   const hangEar = useRef<(() => void) | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const quiet = useRef(false);
-  quiet.current = silent;
+  const muted = useRef(false);
+  muted.current = silent;
 
   const shown = useRef(open);
   shown.current = open;
@@ -52,24 +52,25 @@ export function Ask({ save, here, onLeave, onMemory, open = true }: Props) {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [turns, busy, problem, open]);
 
-  const speak = async (said: string) => {
+  const speak = async (said: string, note?: string) => {
     let live = true;
-    let stop = () => {};
+    let stop = quiet;
     hush.current = () => {
       live = false;
       stop();
       setTalking(false);
     };
-    if (quiet.current || !shown.current) return;
+    if (muted.current || !shown.current) return;
     setTalking(true);
-    const all = lines(said).map((l) => l.text);
-    for (const [i, s] of all.entries()) {
-      if (!live) return;
-      warmUp(all.slice(i, i + 3));
-      const one = sayLofi(s, save.level > 0 && /!$/.test(s) ? "yell" : "talk", save.voice, false);
-      stop = one.stop;
-      await one.done;
-    }
+    const all = sentences(said);
+    // His own voice says it in one go. The browser's voice does better with short pieces.
+    if (!note || !(await playAnswer({ said, note }, 0, all, () => {})))
+      for (const t of all) {
+        if (!live) return;
+        const one = sayOne(t, save.level > 0 && /!$/.test(t) ? "yell" : "talk", save.voice, false);
+        stop = one.stop;
+        await one.done;
+      }
     if (live) setTalking(false);
   };
 
@@ -92,8 +93,7 @@ export function Ask({ save, here, onLeave, onMemory, open = true }: Props) {
     }
     setTurns([...next, { me: false, text: r.said }]);
     setLeft(r.left);
-    liveAnswer(r.said, r.voice);
-    speak(r.said);
+    speak(r.said, r.voice);
   };
 
   const talk = () => {

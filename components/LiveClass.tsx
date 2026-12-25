@@ -10,7 +10,7 @@ import { BACK_TO_IT, CLASS_HELLO, FROM_NOTES, NOT_CLEAR, NO_ANSWER, QUIZ_TIME, R
 import { SPOKEN, clean } from "@/lib/spoken.ts";
 import type { Save } from "@/lib/save.ts";
 import { buzz } from "@/lib/sound.ts";
-import { canListen, englishVoices, isQuestion, listen, matchAnswer, findRecorded, liveAnswer, sayLofi, sayOne, talk, warmUp, type Line } from "@/lib/voice.ts";
+import { canListen, clipAt, englishVoices, findRecorded, isQuestion, listen, matchAnswer, playAnswer, playClip, quiet, sayOne, talk, warmUp, type Answer, type Line } from "@/lib/voice.ts";
 import { Avalanche } from "./Avalanche.tsx";
 import { Avatar, Icon, Teacher } from "./bits.tsx";
 import { IdeaView } from "./LessonView.tsx";
@@ -32,7 +32,7 @@ type Props = {
   onDone: (perfect: boolean) => void;
 };
 /** What he's saying, how far he got, and what happens when he finishes. */
-type Script = { lines: Line[]; i: number; then: () => void };
+type Script = { lines: Line[]; i: number; then: () => void; /** A live answer, which his own voice can read out. */ answer?: Answer };
 type Spoken = Extract<Exercise, { kind: "pick" | "true" }>;
 type Reply = { picked: string; right: boolean };
 
@@ -120,32 +120,45 @@ export function LiveClass(props: Props) {
     return run.current;
   };
 
-  /**
-   * In a recorded lesson he uses his own voice. Anywhere else most lines are new or unrecorded, and two voices taking turns
-   * would sound wrong, so he uses the browser's for all of them.
-   */
-  const speak = (l: Line) => (own ? sayLofi : sayOne)(l.text, l.tone, p.current.voice, s.silent);
   /** Says the script from where it stopped. */
   const go = async () => {
     const me = halt();
     set({ phase: "talking", paused: false });
     const sc = script.current;
-    while (sc.i < sc.lines.length) {
-      const line = sc.lines[sc.i];
-      set({ caption: line });
-      const one = speak(line);
-      if (own && !s.silent) warmUp(sc.lines.slice(sc.i + 1, sc.i + 4).map((l) => l.text));
-      hush.current = one.stop;
-      await one.done;
+    const show = (i: number) => {
       if (run.current !== me) return;
-      sc.i++;
-      await wait(line.tone === "yell" ? 160 : 60);
+      sc.i = i;
+      set({ caption: sc.lines[i] });
+    };
+    while (sc.i < sc.lines.length) {
+      const [line, texts] = [sc.lines[sc.i], sc.lines.map((l) => l.text)];
+      set({ caption: line });
+      // In a recorded lesson he uses his own voice. Anywhere else most lines are new, so he uses the browser's for all of them.
+      const clip = own && !s.silent ? clipAt(texts, sc.i) : null;
+      let to = clip?.to ?? 0;
+      let said = false;
+      if (clip || (sc.answer && !s.silent)) {
+        hush.current = quiet;
+        said = clip ? await playClip(clip, sc.i, show) : await playAnswer(sc.answer!, sc.i, texts, show);
+        if (!clip) to = texts.length;
+        if (run.current !== me) return;
+      }
+      if (said) sc.i = to;
+      else {
+        // A recording that won't load is shown as captions. A second voice in the middle of a lesson would be worse.
+        const one = sayOne(line.text, line.tone, p.current.voice, s.silent || !!clip);
+        hush.current = one.stop;
+        await one.done;
+        if (run.current !== me) return;
+        sc.i++;
+      }
+      await wait(said ? 200 : 120);
       if (run.current !== me) return;
     }
     sc.then();
   };
-  const say = (lines: Line[], then: () => void) => {
-    script.current = { lines, i: 0, then };
+  const say = (lines: Line[], then: () => void, answer?: Answer) => {
+    script.current = { lines, i: 0, then, answer };
     go();
   };
 
@@ -183,8 +196,13 @@ export function LiveClass(props: Props) {
     await wait(18000);
     if (run.current !== me || s.ear === "on") return;
     const line = oneOf(STILL_THERE[level]);
-    const one = speak({ text: line, tone: "talk" });
-    hush.current = one.stop;
+    const texts = talk(line).map((l) => l.text);
+    const clip = own && !s.silent ? clipAt(texts, 0) : null;
+    if (clip) {
+      hush.current = quiet;
+      return void playClip(clip, 0, () => {});
+    }
+    hush.current = sayOne(line, "talk", p.current.voice, s.silent || !!own).stop;
   };
 
   const startQuiz = () => {
@@ -195,7 +213,7 @@ export function LiveClass(props: Props) {
     set({ at, reply: null, said: "" });
     const q = now()!;
     s.options = q.kind === "true" ? ["True", "False"] : shuffle(q.options);
-    say([...first, ...talk(q.ask), ...(q.kind === "true" ? talk("True, or false?") : s.options.map((o, i) => ({ text: `${"ABCD"[i]}. ${o}.`, tone: "talk" as const })))], yourTurn);
+    say([...first, ...talk(q.ask), ...(q.kind === "true" ? talk("True, or false?") : own ? [] : s.options.map((o, i) => ({ text: `${"ABCD"[i]}. ${o}.`, tone: "talk" as const })))], yourTurn);
   };
   const nextQuestion = () => {
     if (s.at === s.queue.length - 1 && s.reply?.right) {
@@ -273,16 +291,19 @@ export function LiveClass(props: Props) {
     const answer = "said" in r ? r.said : NO_ANSWER[r.problem] ?? NO_ANSWER.down;
     if ("said" in r) {
       turns.current.push({ me: false, text: answer });
-      if (own) liveAnswer(r.said, r.voice);
     }
     else turns.current.pop();
     say(talk(answer), () => {
       set({ said: "" });
+      if (held.i < held.lines.length)
+        return say(talk(BACK_TO_IT[level]), () => {
+          script.current = held;
+          go();
+        });
       script.current = held;
-      if (held.i < held.lines.length) return say([...talk(BACK_TO_IT[level]), ...held.lines.slice(held.i)], held.then);
       set({ caption: held.lines.at(-1) ?? s.caption });
       held.then();
-    });
+    }, own && "said" in r && r.voice ? { said: r.said, note: r.voice } : undefined);
   };
 
   /** Moves on without an answer. */
@@ -340,6 +361,12 @@ export function LiveClass(props: Props) {
     const me = halt();
     (async () => {
       const ready = findRecorded();
+      // The whole class is fetched while he talks, in the order he'll need it.
+      if (own) {
+        const saidPages = own.map(clean);
+        const asked = quiz.flatMap((q) => [q.ask, q.why]);
+        warmUp([...CLASS_HELLO[level], saidPages[0], YOUR_TURN[level], ...saidPages.slice(1), ...QUIZ_TIME[level], ...asked, "True, or false?", ...RIGHT[level], ...YELL[level], ...WARNING[level], ...RELIEF[level], ...AVALANCHE[level]].map((t) => talk(t).map((l) => l.text)));
+      }
       for (let i = 0; i < 2; i++) {
         p.current.play(880, 1175);
         await wait(420);
