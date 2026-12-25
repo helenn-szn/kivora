@@ -49,7 +49,7 @@ Built for CLAY Hackathon III.
 - **A free first lesson in every course,** then a commitment you get back when you finish, however long you take: 0.5 test SUI held on Sui Testnet, or $20 in test dollars if you have no wallet
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 or 10 questions, when it starts, how long it runs and a prize in test dollars, then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. The questions, answers, clock and scores are kept in the database (`supabase/contests.sql`, `host.sql` and `no-surprises.sql`), so the app never holds an answer
-- **Sign up:** a Sui wallet, or email and password, with a username nobody else has. Progress follows you to any device
+- **Sign up:** Google or email, with a username nobody else has. Progress follows you to any device
 - **The end of a course on one screen:** your money comes back and your certificate is ready, together
 - **A quiz after every lesson:** at least 12 questions in every lesson, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
 - **Live class:** Lofi teaches the lesson out loud, with captions. Raise your hand to ask him anything about it, and he answers and carries on. Then he asks the questions, and you answer by speaking or tapping
@@ -58,7 +58,7 @@ Built for CLAY Hackathon III.
 - Nine badges, stars, XP, ranks and a daily streak
 - Three roast levels: Mild, Rude and Full Madness. None of them swear
 
-Every lesson links to the official guide its facts came from. The working Move examples were compiled with the Sui compiler.
+Every lesson links to where its facts came from: an official guide, or a report of the event. The working Move examples were compiled with the Sui compiler.
 
 ## What comes next
 
@@ -104,7 +104,7 @@ The answers are checked in the player's browser first, so someone technical coul
 
 ## How the live class works
 
-Lofi speaks with the voice built into the player's phone or browser, so classes cost nothing to run. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
+In 12 lessons Lofi teaches in his own recorded voice. In the rest he uses the voice built into the player's phone or browser. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, calls fall back to captions and tapping.
 
 ## Where things are
 
