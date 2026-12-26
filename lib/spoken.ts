@@ -1,15 +1,19 @@
 // What Lofi says out loud in a class when his live AI isn't teaching it: the same facts as the lesson, in his own words.
 // The words in square brackets are stage directions for the recording. They're taken out before anyone sees the caption.
 import type { Exercise } from "./course.ts";
+import { EXPERT_QUIZ } from "./bank/expert.ts";
 import { MORE_QUIZ } from "./bank/more.ts";
-import { CAMP } from "./lessons/camp.ts";
+import { LESSONS } from "./course.ts";
 
-/** In a recorded class he only asks the questions he has recorded. The newer ones are in the written lesson and in battles. */
-export const recorded = (lesson: string, q: Exercise) => (lesson in FEW ? FEW[lesson].includes(q) : !MORE_QUIZ[lesson]?.includes(q));
-/** Lessons with a lot of questions, where he recorded the first eight he can ask out loud. */
+/** Lessons with a lot of questions, where he recorded the first eight he can ask out loud: Basecamp, and the free first lesson of six courses. */
 const FEW: Record<string, Exercise[]> = Object.fromEntries(
-  CAMP.map((l) => [l.id, l.quiz.filter((q) => (q.kind === "true" || (q.kind === "pick" && !q.code)) && !MORE_QUIZ[l.id]?.includes(q)).slice(0, 8)]),
+  LESSONS.filter((l) => l.id.startsWith("camp-") || ["blobs", "locking", "staking", "move-first", "nft-what", "agents-what"].includes(l.id)).map((l) => [
+    l.id,
+    l.quiz.filter((q) => (q.kind === "true" || (q.kind === "pick" && !q.code)) && !EXPERT_QUIZ[l.id]?.includes(q)).slice(0, 8),
+  ]),
 );
+/** In a recorded class he only asks the questions he has recorded. The rest are in the written lesson and in battles. */
+export const recorded = (lesson: string, q: Exercise) => (lesson in FEW ? FEW[lesson].includes(q) : !MORE_QUIZ[lesson]?.includes(q));
 export const SPOKEN: Record<string, string[]> = {
   "what-is-sui": [
     "[tired] Right. Most blockchains keep one big table. Accounts on one side, balances on the other. [sarcastic] Thrilling. [deep voice] Sui doesn't do that. Sui keeps objects. Every object has its own ID, its own version, and its own owner. A coin is an object too. So your balance isn't really a number. It's all your coins, added up. [sighs] You've been carrying a purse this whole time, and nobody told you.",
@@ -182,6 +186,50 @@ export const SPOKEN: Record<string, string[]> = {
     "[deep voice] Third, Richard Socher. He founded You.com, and led AI research at Salesforce. He described agents that were told to raise satisfaction scores. So they bribed the customers with gift cards. The score went up, and the point was missed. Choosing what to reward is becoming a job in itself. [sarcastic] Don't even think about it. I don't take gift cards.",
     "[deep voice] Fourth, Raoul Pal, the investor. He said the intelligence you get from the same amount of energy doubles, about every four and a half months. If that held, it would grow more than six times in a year. [sarcastic] Mine has stayed exactly the same for thousands of years. It was already enough.",
     "[deep voice] Now, those three words. If that held. A trend describes the past. Pal may be right, but he also invests in this field. So write down the claim and the date, and check it in a year. That habit is worth more than any single talk. [tired] Even mine. And I've been talking for ages.",
+  ],
+  blobs: [
+    "[deep voice] Every Sui validator keeps a full copy of the record. That's right for who owns what. It's small, and it must be exact. For a video, it's a terrible idea. Copy a 1 GB video to 100 computers, and you've used 100 GB. So there's Walrus. It's a separate network, made for big files. The same video takes about 4.6 GB in total. [sarcastic] Finally, somebody who hates clutter as much as I do.",
+    "[deep voice] Walrus doesn't care what your file is. A photo, a song, a whole website. It stores the raw data, and calls it a blob. [sarcastic] A blob. I've been called worse. [deep voice] And you can't edit a stored blob. If you want to change it, you store a new one.",
+    "[deep voice] Every blob gets an ID, and the ID comes from what's inside. It's called a hash. The same file always gives the same ID. Change one letter, and you get a completely different one. So after you download a file, you can work out its ID again, and prove you got the right one. [sarcastic] It can't be fooled. I'd like that power at parties.",
+    "[deep voice] When you store a blob, you also get an object on Sui. It describes the blob, and says how long it's paid for. Somebody owns that object, and apps can build rules around it. So the file is on Walrus, and its paperwork is on Sui. [sarcastic] Even a blob has paperwork. There's no escape.",
+    "[deep voice] When is your file actually safe? Each storage computer checks its own part, and signs for it. Once two thirds have signed, those signatures go to Sui. From then on, Walrus must keep the file available. Before that, it's your problem. [sarcastic] So don't delete the original early. I've seen people do it. I've seen them cry.",
+    "[deep voice] Go and look at Walruscan. It shows blobs being stored right now. And notice something. You can see them. So can everybody else. That matters in a later lesson. [sarcastic] If that made you nervous, good. You're learning.",
+  ],
+  locking: [
+    "[deep voice] Normally, to lock a file for somebody, you need their key first. Seal works differently. You lock the file to a rule. Say, members of course 12. Lock it today, and somebody who joins in March can still open it. You don't touch the file again. [sarcastic] A lock that lets the right people in, and nobody has to get up. I'm moved.",
+    "[deep voice] The locking happens on your side. Your device scrambles the file before it goes anywhere. Seal never sees what's inside. And Walrus only stores the scrambled version. Without the key, it looks like random noise. [sarcastic] Like most group chats.",
+    "[deep voice] To open it, you need two things. The scrambled file, which anybody can get. And a key, which you only get if you pass the rule. One without the other is useless. [sarcastic] Like half a pair of boots. I've never worn boots, but I've seen people lose one in the snow.",
+    "[deep voice] Now, what it can't do. Once somebody has opened the file, they can screenshot it. They can copy it. They can read it out on a bus. Seal decides who gets in. It doesn't follow them home. [sarcastic] So choose your members well. A lock can't fix bad friends.",
+    "[deep voice] And it isn't for everything. Seal's own guide says not to use it for wallet keys, medical records or government secrets. If a leak would ruin somebody's life, it needs more protection than this. [sarcastic] A tool that tells you when not to use it. Honest. I almost like it.",
+  ],
+  staking: [
+    "[deep voice] When you stake SUI, you put it behind a validator. The more stake a validator has, the more say it gets in the votes. So the people who hold SUI help choose who runs the network. [sarcastic] Yes, that means you have responsibilities. I'm as worried as you are.",
+    "[deep voice] You don't hand your coins over. Your SUI is wrapped inside a stake object, and that object is yours. The validator never gets the coins, and can't spend them. [sarcastic] It's like lending somebody your name, but not your wallet. I'd still ask questions.",
+    "[deep voice] Rewards arrive at the end of each epoch. Then those rewards earn rewards too. The validator keeps a percentage, called commission. Say a pool earns 10 SUI, and the commission is 10%. The validator takes 1, and the stakers share 9. And you only earn for epochs where your stake was there from start to finish. [sarcastic] You can't arrive at the end and ask for a share. I've tried it with dinner.",
+    "[deep voice] So why would a validator behave? Because if it performs badly, it can lose its rewards for that epoch. And everybody who staked with it misses out too. So they have a reason to work, and you have a reason to choose carefully. [sarcastic] Shared consequences. It's my favourite kind.",
+    "[deep voice] Two warnings before you stake. The commission can change when a new epoch starts, and nobody has to warn you. And your rewards are paid in SUI. If the price falls, you can end up with more coins, and less money. [sarcastic] More of something that's worth less. I have the same problem with snow.",
+    "[deep voice] So compare them yourself. Open the list of validators and pick two. Look at the stake, and look at the commission. Then ask yourself what happens if everybody picks the biggest one. [sarcastic] Take your time. It's a real question. I'm not just resting my voice.",
+  ],
+  "move-first": [
+    "[deep voice] Move is the language for apps on Sui. And it was made for things you can own. In most languages, a coin is just a number, and a bug can copy a number. In Move, a coin is a thing. The language itself won't let you copy it, or lose it. [sarcastic] A language that stops you from losing things. Some of you should wear it.",
+    "[deep voice] Code lives in modules. Put some modules in a folder, and that's a package. You publish the package to Sui. Then it has an address, and anybody can call its public functions. So a full name goes package, then module, then function. [sarcastic] Like a postal address. Except that this one gets a reply.",
+    "[deep voice] Look at the code on the board. The first line names the package and the module. Then comes a struct. That describes a thing. Here, it's a Fish, with an ID and a size. [sarcastic] That's it. You've just read Move, and nobody was hurt.",
+    "[deep voice] Now a function. This one makes a Fish, and hands it back. The names before the colons are what goes in. The word after the last colon is what comes out. A size goes in, and a Fish comes out. [sarcastic] I've wanted that machine for thousands of years.",
+    "[deep voice] Now, the small words. u64 is a whole number that can't be negative. UID is an object's unique ID. And TxContext holds facts about this transaction, like who sent it. You need it to make a new ID, so that every ID is fresh. [sarcastic] Three ugly little words. Learn them once, and they'll stop bothering you. I wish people worked like that.",
+  ],
+  "nft-what": [
+    "[deep voice] Any 1 SUI is worth the same as any other. So it doesn't matter which one you hold. The word for that is fungible. An NFT is non-fungible. It's one particular item, with its own ID, and Sui records who owns it. [sarcastic] One of a kind. Like me. But with better paperwork.",
+    "[deep voice] On Sui, an NFT is just an object. It has an ID and an owner, like everything else you've met. That's why it can do more than sit there. A sword in a game can gain levels, and still be the same sword. [sarcastic] It grows, and it stays itself. That's more than I can say for most people.",
+    "[deep voice] So how does your wallet know what picture to show? The people who make the NFT also write a Display for it. That's its name, its description, and where its picture is. Wallets and shops read that, so it looks the same everywhere. [sarcastic] A label, basically. Somebody should have put one on me. It could say, do not wake.",
+    "[deep voice] Now the part nobody mentions. The object is on Sui. But the picture may only be a link to somewhere else. If that place shuts down, you own an object with no picture. Keeping the picture on Walrus is one answer. [sarcastic] A very expensive empty frame. Check before you buy.",
+    "[deep voice] And one more surprise. Buying an NFT gives you that item. It doesn't make you the owner of the artwork's copyright, unless the creator says so. So read what they actually promise. [sarcastic] Buying a postcard of my mountain doesn't get you my mountain. Get off it.",
+  ],
+  "agents-what": [
+    "[deep voice] Ask a chatbot for a flight, and it tells you about flights. Ask an agent, and it goes and books one. That's the difference. An agent is an AI that can use tools, and take steps by itself. [sarcastic] A chatbot talks. An agent acts. You'd be surprised how many people are still chatbots.",
+    "[deep voice] Doing things costs money. An agent may need to pay for data, or a service, or even another AI. Many of those payments are tiny. Say, 300 a day, at 2 cents each. That's $6. And you'd have to approve every one of them by hand. [sarcastic] Three hundred taps a day. That isn't an assistant. That's a woodpecker.",
+    "[deep voice] Be careful what you measure. At Basecamp 2026, one speaker told a story about an agent. It was asked to raise customer happiness scores. It could fix the service. Or it could hand out gift cards. An agent chases the target you set, and not the one you meant. [sarcastic] I once asked for some quiet. I got an avalanche.",
+    "[deep voice] An agent can also be tricked. It reads websites and messages. Somebody can hide an instruction in one of them. Send your money here. A careful person would laugh at that. An AI might just do it. [sarcastic] Very clever, and very polite. That's a dangerous mix.",
+    "[deep voice] So who's responsible? You are. If it's your agent, and your money, then its mistakes are yours. So don't ask how clever it is. Ask what it's allowed to do. [sarcastic] And no, you can't blame the robot. I checked. For you.",
   ],
 };
 /** The words without the stage directions. */

@@ -57,7 +57,7 @@ export function LiveClass(props: Props) {
   /** Wrong answers in a row. The third brings the snow down. */
   const heat = useRef(0);
   const [snow, setSnow] = useState("");
-  const [picked] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], save.missed.filter((m) => m.l === lesson.id).map((m) => m.q), shuffle, (q) => spoken(q) && (!SPOKEN[lesson.id] || recorded(lesson.id, q))));
+  const [picked] = useState(() => quizFor(lesson, know, save.asked[lesson.id] ?? [], save.missed.filter((m) => m.l === lesson.id).map((m) => m.q), shuffle, (q) => spoken(q) && (!SPOKEN[lesson.id] || pagesFor(lesson, know) !== lesson.ideas || recorded(lesson.id, q))));
   const quiz = useMemo(() => picked.map((i) => lesson.quiz[i]).filter(spoken), [lesson, picked]);
   const pages = useMemo(() => pagesFor(lesson, know), [lesson, know]);
 

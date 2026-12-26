@@ -102,7 +102,7 @@ The answers are checked in the player's browser first, so someone technical coul
 
 ## How the live class works
 
-In 24 lessons, including all of Sui Basecamp, Lofi teaches in his own recorded voice. In the rest he uses the voice built into the player's phone or browser. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, classes fall back to captions and tapping.
+In 30 lessons, including all of Sui Basecamp and the free lesson of every course, Lofi teaches in his own recorded voice. In the rest he uses the voice built into the player's phone or browser. Spoken answers use the browser's own speech recognition, which may send the sound to the browser maker's service. Kivora doesn't record anything. Without a voice or a microphone, classes fall back to captions and tapping.
 
 ## Where things are
 

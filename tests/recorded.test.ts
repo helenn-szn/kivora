@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { LESSONS, pagesFor } from "../lib/course.ts";
-import { SPOKEN } from "../lib/spoken.ts";
+import { KNOW, LESSONS, pagesFor, quizPool } from "../lib/course.ts";
+import { SPOKEN, recorded } from "../lib/spoken.ts";
 import { clipAt, voiceFile, type VoiceIndex } from "../lib/voice.ts";
 import { units } from "../tools/voice-units.mts";
 
@@ -25,4 +25,14 @@ test("he can start again from the middle of a passage", () => {
   assert.deepEqual(clipAt(["x", "a", "b", "c"], 2, index), { from: 1, to: 4, file: voiceFile(["a", "b", "c"]), at: [0, 1, 2] });
   assert.equal(clipAt(["x", "a", "b", "c"], 0, index)?.to, 1);
   assert.equal(clipAt(["b", "c"], 0, index), null);
+});
+test("a recorded class always has enough questions, at every level", () => {
+  for (const id of Object.keys(SPOKEN)) {
+    const l = LESSONS.find((x) => x.id === id)!;
+    for (const { id: know } of KNOW) {
+      const own = pagesFor(l, know) === l.ideas;
+      const asks = quizPool(l, know).map((i) => l.quiz[i]).filter((q) => (q.kind === "true" || (q.kind === "pick" && !q.code)) && (!own || recorded(id, q)));
+      assert.ok(asks.length >= 3, `${id} has ${asks.length} for ${know}`);
+    }
+  }
 });
