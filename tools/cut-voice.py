@@ -2,7 +2,7 @@
 usage: cut-voice.py units.json raw-folder recordings.json transcripts-folder
 units.json      every passage he says, line by line (tools/voice-units.mts)
 recordings.json what each raw recording was asked to say, line by line: {name: {lines, says}}
-A passage recorded in one go is kept in one piece, with his own pauses. One made of separate takes is joined with a short, even pause."""
+Passages already in public/voice are left alone. A passage recorded in one go is kept in one piece, with his own pauses. One made of separate takes is joined with a short, even pause."""
 import glob, json, re, subprocess, sys, pathlib
 import numpy as np
 units, raw, asked = json.load(open(sys.argv[1])), pathlib.Path(sys.argv[2]), json.load(open(sys.argv[3]))
@@ -63,9 +63,15 @@ class Take:
         return x, [max(0, self.at[k][0] - s / 100) for k in range(i, j + 1)]
 
 takes = [Take(k, g) for k, g in asked.items() if (raw / f"{k}.mp3").exists()]
-for old in out.glob("*.mp3"): old.unlink()
-index, missing, whole, joined = {}, [], 0, 0
+had = json.loads((out / "index.json").read_text())
+wanted = {name(lines) for lines in units}
+for old in out.glob("*.mp3"):
+    if old.stem not in wanted: old.unlink()
+# What's already recorded stays as it is, so only new passages need their raw recordings.
+index = {f: had[f] for f in (name(lines) for lines in units) if f in had and (out / f"{f}.mp3").exists()}
+missing, whole, joined, kept = [], 0, 0, set(index)
 for lines in units:
+    if name(lines) in kept: continue
     best = None
     for t in takes:
         for i in range(len(t.lines) - len(lines) + 1):
@@ -87,4 +93,4 @@ for lines in units:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-b:a", "48k", "-map_metadata", "-1", out / f"{f}.mp3"], input=x.astype(np.float32).tobytes(), check=True)
     print(f"{len(x)/RATE:5.1f}s {len(' '.join(lines))/(len(x)/RATE):4.0f}/s {at and [round(a,1) for a in at]} {lines[0][:50]}")
 (out / "index.json").write_text(json.dumps(index, separators=(",", ":")))
-print("passages", len(index), "whole", whole, "joined", joined, "missing", missing)
+print("passages", len(index), "kept", len(kept), "whole", whole, "joined", joined, "missing", missing)
