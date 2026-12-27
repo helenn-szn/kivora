@@ -48,7 +48,7 @@ export function Guest({ code, face, problem, onPlay, onForm }: { /** Empty when 
               {faces.map((f, i) => (
                 <button key={i} type="button" aria-label={FACES[f.c]} aria-pressed={same(f, mine)} onClick={() => setMine(f)}><Avatar player={{ name: "", img: "", fish: f }} /></button>
               ))}
-              <button type="button" className="tool" onClick={() => { const six = sixFish(randomFish()); setFaces(six); setMine(six[0]); }}><Icon name="again" /><small>More</small></button>
+              <button type="button" className="tool" aria-label="Show more faces" onClick={() => { const six = sixFish(randomFish()); setFaces(six); setMine(six[0]); }}><Icon name="again" /><small>More</small></button>
             </fieldset>
             {wrong && <p className="said" role="alert">{wrong}</p>}
             <button className="btn" disabled={busy || !name.trim()}>{busy ? "Getting your seat…" : "Join"}</button>
