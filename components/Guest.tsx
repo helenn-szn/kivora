@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { keepGuest } from "@/lib/account.ts";
 import { cleanCode } from "@/lib/contest.ts";
 import { Brand, Icon, Teacher, follow } from "./bits.tsx";
 
@@ -22,7 +23,7 @@ export function Guest({ code, problem, onPlay, onForm }: { /** Empty when they s
         <div className="dform">
           <div>
             <h1>Join the contest</h1>
-            <p className="mute">No sign-up. Pick a name and play.</p>
+            <p className="mute">Pick a name and play. You only need an account to claim a prize.</p>
           </div>
           <form
             className="wform"
@@ -45,5 +46,29 @@ export function Guest({ code, problem, onPlay, onForm }: { /** Empty when they s
         </div>
       </div>
     </section>
+  );
+}
+
+/** Where a guest makes an account, to claim a prize or keep their player. */
+export function Keep({ title, about }: { title: string; about: string }) {
+  const [said, setSaid] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="wform keep"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        setBusy(true);
+        setSaid(await keepGuest(String(f.get("email")).trim(), String(f.get("password"))));
+        setBusy(false);
+      }}
+    >
+      <div><h2>{title}</h2><p className="mute">{about}</p></div>
+      <label>Email<input type="email" name="email" placeholder="you@example.com" autoComplete="email" required /></label>
+      <label>Password<input type="password" name="password" placeholder="8 characters or more" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
+      {said && <p className="err" role="alert">{said}</p>}
+      <button className="btn" disabled={busy}>{busy ? "Creating it…" : "Create account"}</button>
+    </form>
   );
 }

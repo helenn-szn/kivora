@@ -54,6 +54,12 @@ export async function playAsGuest(): Promise<string> {
   const { data, error } = await db.auth.signUp({ email: `guest-${crypto.randomUUID()}${GUEST}`, password: crypto.randomUUID() });
   return error ? say(error) : data.session ? "" : "That didn't work. Try again in a moment.";
 }
+/** Turns a guest into a real account. It's the same player, so their scores and prizes stay theirs. */
+export async function keepGuest(email: string, password: string): Promise<string> {
+  const { data, error } = await db.auth.updateUser({ email, password });
+  if (error) return /exists/.test(error.code ?? "") ? "That email already has an account. Use another one to keep this score." : say(error);
+  return isGuest({ email: data.user.email ?? "" }) ? "That didn't work. Try again in a moment." : "";
+}
 /** Takes their name, or the nearest free one, so a taken name never stops anyone from playing. */
 export async function claimNear(id: string, name: string, fish: Fish): Promise<string> {
   for (const n of [name, ...Array.from({ length: 4 }, () => `${name.slice(0, 12)}${10 + Math.floor(Math.random() * 90)}`)]) if (!(await claimName(id, n, fish))) return n;

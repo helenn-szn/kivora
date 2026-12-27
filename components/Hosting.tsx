@@ -6,6 +6,7 @@ import { defaultLook, factsOf, getFlyer, LOOKS, saveFlyer, type Facts, type Flye
 import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
 import { Avatar, Icon, Logo } from "./bits.tsx";
+import { Keep } from "./Guest.tsx";
 import { Flyer, shareFlyer, shrink } from "./Flyer.tsx";
 import type { PicName } from "./Pics.tsx";
 import { Podium, contestClimbers } from "./Podium.tsx";
@@ -208,9 +209,9 @@ function Share({ c }: { c: Contest }) {
   );
 }
 
-type PageProps = { /** Its code or id. */ at: string; save: Save; onPlay: (c: Contest) => void; onCancelled: (c: Contest) => void; onBack: () => void };
+type PageProps = { /** Its code or id. */ at: string; save: Save; /** Joined with only a name, so a prize waits until they have an account. */ guest?: boolean; onPlay: (c: Contest) => void; onCancelled: (c: Contest) => void; onBack: () => void };
 /** One contest, before, during and after: what it is, who's winning, and how to invite people. */
-export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps) {
+export function ContestPage({ at, save, guest, onPlay, onCancelled, onBack }: PageProps) {
   const now = useNow();
   const [b, setB] = useState<Board | null | undefined>();
   const [problem, setProblem] = useState("");
@@ -250,7 +251,7 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
   const open = !early && !over && b.ends - now > 120000;
   const facts = factsOf(b, now);
   const design: Design = flyer ?? { look: defaultLook(facts.pot) };
-  const news = b.mine?.done || (b.mine && over) ? `${over ? "You finished" : "You're"} ${nth(b.mine.place)}. ${prize ? (over ? `$${prize} is in your wallet.` : `Stay there and $${prize} is yours.`) : ""}` : "";
+  const news = b.mine?.done || (b.mine && over) ? `${over ? "You finished" : "You're"} ${nth(b.mine.place)}. ${prize ? (over ? (guest ? `You won $${prize}.` : `$${prize} is in your wallet.`) : `Stay there and $${prize} is yours.`) : ""}` : "";
   return (
     <div className="cpage">
       <div className="cx">
@@ -272,10 +273,13 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
               <p>{early ? "You can play as soon as it starts. Keep this page open." : b.mine ? "You're halfway through. Your place is saved." : open ? "You get one try. Faster answers score more, and leaving the page costs you that question." : "It's about to close, so nobody new can enter."}</p>
             </div>
           )}
+          {guest && !!b.mine && (b.mine.done || over) && b.prizes.length > 0 && (!over || prize > 0) && (
+            <Keep title={over ? `Claim your $${prize}` : "Create an account to claim a prize"} about={over ? "Create an account and it goes into your Kivora wallet." : "Your score is saved. If you finish in the prizes, you need an account to claim yours."} />
+          )}
           {!over && <Share c={b} />}
           <section className="cxscores"><div className="chead"><h2>{over ? "Final scores" : "Scores so far"}</h2><span className="mute">{people(b.players)}</span></div>{b.players ? <div className="stage"><Podium whole people={contestClimbers(save, b)} /></div> : <p className="mute">{over ? "Nobody played this one." : "Nobody has played yet. First one in takes first place, for a while."}</p>}</section>
           {problem && <p className="err" role="alert">{problem}</p>}
-          <p className="mute small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now.{b.prizes.length > 1 ? ` The top three get ${b.prizes.map((n) => `$${n}`).join(", ")}.` : ""}</p>
+          <p className="mute small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now, and you need an account to claim one.{b.prizes.length > 1 ? ` The top three get ${b.prizes.map((n) => `$${n}`).join(", ")}.` : ""}</p>
           {host && !over && !b.players && (
             <button className="btn plain" onClick={async () => { try { await cancelContest(b.id); onCancelled(b); } catch { setProblem("Somebody just entered, so it has to go ahead."); refresh(); } }}>Cancel this contest</button>
           )}

@@ -31,7 +31,7 @@ import { collect, computerPlayer, getContests, type Contest, type Contests, type
 import { ContestRun } from "./Contest.tsx";
 import { AllContests, ContestPage, HostForm } from "./Hosting.tsx";
 import { Finish, Judge } from "./Finish.tsx";
-import { Guest } from "./Guest.tsx";
+import { Guest, Keep } from "./Guest.tsx";
 import { TOUR_COURSE, tourFrom } from "@/lib/tour.ts";
 import { Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, NewPassword, Setup, Welcome } from "./Start.tsx";
@@ -117,7 +117,11 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     last.current = s;
     setSave(s);
     const stop = watchUser(async (u) => {
-      if (u && u.id === who.current?.id) return;
+      if (u && u.id === who.current?.id) {
+        // A guest who just made an account is the same player, now with an email.
+        if (u.email !== who.current.email) setUser(Object.assign({}, Object.assign(who.current, u)));
+        return;
+      }
       who.current = u;
       if (!u) return setUser(null);
       const ok = await sync();
@@ -160,7 +164,8 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
       const now = await getContests();
       if (who.current !== u) return;
       setContests(now);
-      const s = collect(last.current!, now.won);
+      // A guest's prize waits until they have an account.
+      const s = u && isGuest(u) ? last.current! : collect(last.current!, now.won);
       if (s !== last.current) update(s);
     } catch {
       // Tried again in a few seconds.
@@ -179,7 +184,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
       clearInterval(often);
       clearTimeout(closing);
     };
-  }, [watching, view.at, ends, user?.id]);
+  }, [watching, view.at, ends, user?.id, user?.email]);
   const toContests = () => {
     setTab("battle");
     setView({ at: "map" });
@@ -531,6 +536,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             key={view.key}
             at={view.key}
             save={save}
+            guest={!!user && isGuest(user)}
             onPlay={(contest) => {
               play(330, 440);
               setView({ at: "contest", contest });
@@ -610,7 +616,8 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
         )}
         {view.at === "player" && (
           <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={yeti} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
-            {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : isGuest(user) ? "a guest. This player lives on this device only, so logging out loses it" : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
+            {user && isGuest(user) && <Keep title="Keep this player" about="You're a guest, so this player is only on this device. Create an account to keep it and claim any prizes." />}
+            {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : isGuest(user) ? "a guest. Logging out loses this player" : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
           </Editor>
         )}
         {view.at === "invite" && (

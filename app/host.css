@@ -76,3 +76,5 @@
 .pupil{transform:translate(calc(var(--ex,0)*30px),calc(var(--ey,0)*13px));transition:transform .14s ease-out}.pupil.side{transform:translate(calc(var(--ex,1)*30px),calc(14px + var(--ey,0)*8px))}.pupil.up{transform:translate(14px,-50px)!important;transition-duration:.35s}.pupil.away{transform:translate(-36px,-10px);transition-duration:.3s}
 @media(hover:none){.hx-kivo .pupil,.dkivo .pupil:not(.away){animation:glance 7s ease-in-out infinite}}@keyframes glance{0%,34%,100%{transform:none}38%,52%{transform:translate(-30px,2px)}57%,72%{transform:translate(28px,4px)}77%{transform:none}}
 @media(prefers-reduced-motion:reduce){.pupil{animation:none!important;transition:none}}
+
+.keep{padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--card)}.keep h2{font-size:20px;margin:0}.keep p{margin:4px 0 0;font-size:15px}.keep .err{color:#a5230f}
