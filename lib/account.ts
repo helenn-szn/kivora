@@ -56,9 +56,15 @@ export async function playAsGuest(): Promise<string> {
 }
 /** Turns a guest into a real account. It's the same player, so their scores and prizes stay theirs. */
 export async function keepGuest(email: string, password: string): Promise<string> {
-  const { data, error } = await db.auth.updateUser({ email, password });
-  if (error) return /exists/.test(error.code ?? "") ? "That email already has an account. Use another one to keep this score." : say(error);
-  return isGuest({ email: data.user.email ?? "" }) ? "That didn't work. Try again in a moment." : "";
+  try {
+    const r = await fetch(`${URL}/functions/v1/keep-guest`, { method: "POST", headers: { apikey: KEY, "content-type": "application/json", ...(await pass()) }, body: JSON.stringify({ email, password }) });
+    const { problem } = await r.json();
+    if (problem) return problem === "email_exists" ? "That email already has an account. Use another one to keep this score." : say({ code: problem, status: r.status });
+  } catch {
+    return OFFLINE;
+  }
+  // The new password ends the guest's login, so they come straight back in with it.
+  return logIn(email, password);
 }
 /** Takes their name, or the nearest free one, so a taken name never stops anyone from playing. */
 export async function claimNear(id: string, name: string, fish: Fish): Promise<string> {
