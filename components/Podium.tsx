@@ -33,12 +33,12 @@ export function Podium({ people: all, whole }: { people: Climber[]; whole?: bool
         })}
       </ol>
       {people.length > (whole ? 0 : 3) && (
-        <ol className="rest" start={whole ? 1 : 4}>
+        <ol className={whole ? "rest whole" : "rest"} start={whole ? 1 : 4}>
           {people.slice(whole ? 0 : 3).map((p, i) => (
             <li key={p.name + i} className={p.me ? "mine" : ""}>
               <b>{p.place ?? i + (whole ? 1 : 4)}</b><Face p={p} />
               <span><strong>{p.name}{whole && p.me ? " (you)" : ""}</strong>{whole ? !!p.prize && <small>${p.prize} prize</small> : p.line && <small>{p.line}</small>}</span>
-              <em>{whole ? `${p.points.toLocaleString("en")} points` : p.prize ? `$${p.prize}` : `${p.points}${p.unit ? ` ${p.unit}` : ""}`}</em>
+              <em>{whole ? <>{p.points.toLocaleString("en")}<small> points</small></> : p.prize ? `$${p.prize}` : `${p.points}${p.unit ? ` ${p.unit}` : ""}`}</em>
             </li>
           ))}
         </ol>
