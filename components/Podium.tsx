@@ -12,8 +12,8 @@ export type Climber = { name: string; points: number; img?: string; fish?: Fish;
 const Face = ({ p }: { p?: Climber }) =>
   p?.fish ? <Avatar player={{ name: p.name, img: p.img ?? "", fish: p.fish }} /> : <span className="av ghost">?</span>;
 
-/** The top three stand on blocks, first in the middle. Everyone else is listed below. */
-export function Podium({ people: all }: { people: Climber[] }) {
+/** The top three stand on blocks, first in the middle. Everyone else is listed below, or the whole field with their points. */
+export function Podium({ people: all, whole }: { people: Climber[]; whole?: boolean }) {
   const pictures = usePictures(all.filter((p) => !p.me).map((p) => p.name));
   const people = all.map((p) => (p.me ? p : { ...p, img: p.img || pictures[p.name] }));
   return (
@@ -32,13 +32,13 @@ export function Podium({ people: all }: { people: Climber[] }) {
           );
         })}
       </ol>
-      {people.length > 3 && (
-        <ol className="rest" start={4}>
-          {people.slice(3).map((p, i) => (
+      {people.length > (whole ? 0 : 3) && (
+        <ol className="rest" start={whole ? 1 : 4}>
+          {people.slice(whole ? 0 : 3).map((p, i) => (
             <li key={p.name + i} className={p.me ? "mine" : ""}>
-              <b>{p.place ?? i + 4}</b><Face p={p} />
-              <span><strong>{p.name}</strong>{p.line && <small>{p.line}</small>}</span>
-              <em>{p.prize ? `$${p.prize}` : `${p.points}${p.unit ? ` ${p.unit}` : ""}`}</em>
+              <b>{p.place ?? i + (whole ? 1 : 4)}</b><Face p={p} />
+              <span><strong>{p.name}{whole && p.me ? " (you)" : ""}</strong>{whole ? !!p.prize && <small>${p.prize} prize</small> : p.line && <small>{p.line}</small>}</span>
+              <em>{whole ? `${p.points.toLocaleString("en")} points` : p.prize ? `$${p.prize}` : `${p.points}${p.unit ? ` ${p.unit}` : ""}`}</em>
             </li>
           ))}
         </ol>
@@ -49,7 +49,7 @@ export function Podium({ people: all }: { people: Climber[] }) {
 
 /** The people in a contest, with prizes for the top three. */
 export const contestClimbers = (save: Save, c: Board): Climber[] =>
-  c.rows.map((r, i) => ({ ...r, img: r.me ? save.img : "", prize: r.points ? c.prizes[i] : undefined }));
+  c.rows.map((r, i) => ({ ...r, img: r.me ? save.img : "", prize: r.points ? c.prizes[i] : undefined, place: r.me ? c.mine?.place : i + 1 }));
 
 type Tab = "all" | "friends";
 const TABS: [Tab, string, string][] = [["all", "Everyone", "Most XP of all"], ["friends", "Friends", "You and your friends"]];

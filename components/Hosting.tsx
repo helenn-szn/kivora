@@ -273,7 +273,7 @@ export function ContestPage({ at, save, onPlay, onCancelled, onBack }: PageProps
             </div>
           )}
           {!over && <Share c={b} />}
-          <section className="cxscores"><div className="chead"><h2>{over ? "Final scores" : "Scores so far"}</h2><span className="mute">{people(b.players)}</span></div>{b.players ? <div className="stage"><Podium people={contestClimbers(save, b)} /></div> : <p className="mute">{over ? "Nobody played this one." : "Nobody has played yet. First one in takes first place, for a while."}</p>}</section>
+          <section className="cxscores"><div className="chead"><h2>{over ? "Final scores" : "Scores so far"}</h2><span className="mute">{people(b.players)}</span></div>{b.players ? <div className="stage"><Podium whole people={contestClimbers(save, b)} /></div> : <p className="mute">{over ? "Nobody played this one." : "Nobody has played yet. First one in takes first place, for a while."}</p>}</section>
           {problem && <p className="err" role="alert">{problem}</p>}
           <p className="mute small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now.{b.prizes.length > 1 ? ` The top three get ${b.prizes.map((n) => `$${n}`).join(", ")}.` : ""}</p>
           {host && !over && !b.players && (
