@@ -1,3 +1,4 @@
+import { ALONE_NOT, CLEAR } from "./bank/mixed.ts";
 import { COURSE, quizPool, type Know } from "./course.ts";
 import { CAMP } from "./lessons/camp.ts";
 import { WRONG } from "./roasts.ts";
@@ -684,7 +685,7 @@ export function questionAt(n: number): Question | undefined {
   const q = l?.quiz[n % 1000];
   if (!l || q?.kind !== "pick" || q.code) return undefined;
   const line = (level: number) => WRONG[level][n % WRONG[level].length];
-  return { text: q.ask, options: q.options as Question["options"], why: q.why, source: l.source, roasts: [line(0), line(1), line(2)] };
+  return { text: CLEAR[l.id]?.[n % 1000] ?? q.ask, options: q.options as Question["options"], why: q.why, source: l.source, roasts: [line(0), line(1), line(2)] };
 }
 /** What a level's battle can ask: its own list, and the choose-one questions of its lessons. */
 export const questionsFor = (stage: number, know: Know): number[] => {
@@ -698,3 +699,13 @@ export const questionsFor = (stage: number, know: Know): number[] => {
 export const BOSS = 5;
 /** The first level about code. */
 export const BUILDER = 6;
+/** The levels a mixed battle draws from, each with its questions that make sense away from their lesson. Only experts get the code ones. */
+export const mixedPools = (know: Know): number[][] =>
+  STAGES.flatMap((s, stage) => {
+    if (stage === BOSS || (know !== "pro" && (stage === BUILDER || stage === BUILDER + 1))) return [];
+    const fed = COURSE[stage].flatMap((l) => {
+      const at = FED.indexOf(l.id);
+      return at < 0 ? [] : quizPool(l, "new").filter((i) => !ALONE_NOT[l.id]?.includes(i)).map((i) => (at + 1) * 1000 + i).filter(questionAt);
+    });
+    return [[...s.questions, ...fed]];
+  });

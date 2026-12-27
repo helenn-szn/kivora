@@ -7,9 +7,9 @@ import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { COURSES, atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
 import { didTask, type Task } from "@/lib/tasks.ts";
 import { behind, forgetMemory, memoryOf, tuck } from "@/lib/memory.ts";
-import { deal, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
+import { deal, dealMixed, oneOf, rankFor, rankProgress, score, starsFor, toCards, xpFor, type Answer, type Card } from "@/lib/game.ts";
 import { award } from "@/lib/badges.ts";
-import { BOSS, QUESTIONS, STAGES, questionsFor } from "@/lib/questions.ts";
+import { BOSS, STAGES, questionsFor } from "@/lib/questions.ts";
 import { RUN_OVER, VERDICT } from "@/lib/roasts.ts";
 import { forget, join, load, meet, miss, fixed, seen, move, playedToday, store, streakNow, type Save } from "@/lib/save.ts";
 import { stillTheirs } from "@/lib/pictures.ts";
@@ -467,7 +467,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             onHost={() => setView({ at: "host" })}
             onContests={() => setView({ at: "contests" })}
             contests={contests}
-            onBattle={() => begin({ cards: deal() })}
+            onBattle={() => begin({ cards: dealMixed(save.know) })}
             onPlayer={() => setView({ at: "player" })}
             onMemory={() => setView({ at: "memory", back: { at: "map" } })}
             onSound={() => update({ ...save, sound: !save.sound })}
@@ -517,7 +517,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
         {view.at === "memory" && user && <Memory player={user.id} locked={save.memory} onLocked={(memory) => update({ ...last.current!, memory })} onBack={() => setView(view.back)} />}
         {view.at === "wallet" && <Wallet save={save} nft={yeti} held={atStake(save)} onAdd={() => update(move(save, "Added test dollars", 50))} onBack={() => setView(view.back)} />}
         {view.at === "finding" && (
-          <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: deal(save.know === "pro" ? QUESTIONS.map((_, i) => i) : undefined), foe: view.foe })} />
+          <Finding save={save} foe={view.foe} onBack={() => setView({ at: "map" })} onStart={() => begin({ cards: dealMixed(save.know), foe: view.foe })} />
         )}
         {view.at === "contests" && <AllContests contests={contests} onOpen={(key) => setView({ at: "event", key })} onHost={() => setView({ at: "host" })} onBack={toContests} />}
         {view.at === "host" && (
@@ -600,7 +600,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
               {guest ? (
                 <>
                   <button className="btn" onClick={() => setView({ at: "map" })}>Save my progress</button>
-                  <button className="btn alt" onClick={() => begin({ cards: deal() })}>Battle a friend</button>
+                  <button className="btn alt" onClick={() => begin({ cards: dealMixed(save.know) })}>Battle a friend</button>
                   <p className="mute small">It&apos;s free. Lofi has eight more lessons in this course, and he&apos;ll remember what you got wrong.</p>
                 </>
               ) : (
@@ -650,7 +650,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
           />
         )}
         {view.at === "result" && (
-          <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} guest={guest} onDuel={() => begin({ cards: deal() })} onHome={goHome} onRematch={() => setView({ at: "finding", foe: computerPlayer() })} />
+          <Result view={view} save={save} onMap={view.run.stage === undefined ? () => setView({ at: "map" }) : backTo(view.run.stage)} onDive={dive} onNext={goOn} guest={guest} onDuel={() => begin({ cards: dealMixed(save.know) })} onHome={goHome} onRematch={() => setView({ at: "finding", foe: computerPlayer() })} />
         )}
       </main>
     </div>

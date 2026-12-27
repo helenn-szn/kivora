@@ -35,10 +35,10 @@ export type Win = { id: string; place: number; prize: number };
 export type Contests = { list: Contest[]; last: { id: string } | null; won: Win[] };
 
 /** What a contest can be about. The names match the ones in the database. */
-export const TOPICS = { all: "A bit of everything", basics: "Sui basics", safe: "Staying safe", storage: "Walrus and Seal", money: "Money", move: "Move code" };
+export const TOPICS = { all: "A bit of everything", basics: "Sui basics", safe: "Staying safe", storage: "Walrus and Seal", money: "Money", move: "Move code", camp: "Sui Basecamp", agents: "AI agents" };
 export type Topic = keyof typeof TOPICS;
 /** How many questions the database has on each topic, at least. A contest can't ask for more. */
-const HAVE: Record<Topic, number> = { all: 20, basics: 15, safe: 12, storage: 15, money: 12, move: 12 };
+const HAVE: Record<Topic, number> = { all: 20, basics: 20, safe: 20, storage: 20, money: 20, move: 20, camp: 20, agents: 20 };
 export const sizesFor = (t: Topic) => [5, 8, 10, 12, 15, 20].filter((n) => n <= HAVE[t]);
 export const POTS = [0, 10, 20, 50, 100];
 export const [POT_MIN, POT_MAX] = [5, 500];

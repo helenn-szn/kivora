@@ -1,4 +1,5 @@
-import { CORE } from "./questions.ts";
+import type { Know } from "./course.ts";
+import { mixedPools } from "./questions.ts";
 
 export const PER_RUN = 10;
 /** Battle links made before battles had ten questions. */
@@ -24,7 +25,19 @@ export function shuffle<T>(list: T[]): T[] {
 }
 
 export const toCards = (ids: number[]): Card[] => ids.map((q) => ({ q, order: shuffle([0, 1, 2, 3]) }));
-export const deal = (pool: number[] = CORE): Card[] => toCards(shuffle(pool).slice(0, PER_RUN));
+export const deal = (pool: number[]): Card[] => toCards(shuffle(pool).slice(0, PER_RUN));
+/** What the last few mixed battles asked, so the next one is new. */
+let lately: number[] = [];
+/** A mixed battle takes turns between the topics, so each one covers most of them, Basecamp included. */
+export function dealMixed(know: Know): Card[] {
+  const pools = shuffle(mixedPools(know).map((p) => shuffle(p.filter((q) => !lately.includes(q)))));
+  const must = pools.sort((a, b) => b.length - a.length).shift()!; // Basecamp is the biggest, and is always in.
+  const ids = [must[0]];
+  const turns = shuffle(pools);
+  for (let round = 0; ids.length < PER_RUN; round++) for (const p of round ? [must, ...turns] : turns) if (ids.length < PER_RUN && p[round] !== undefined) ids.push(p[round]);
+  lately = [...ids, ...lately].slice(0, PER_RUN * 5);
+  return toCards(shuffle(ids));
+}
 
 export type Score = { points: number; right: number; combo: number; best: number; hearts: number };
 

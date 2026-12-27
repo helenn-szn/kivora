@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildChallenge, fromToken, toToken } from "../lib/challenge.ts";
-import { PER_RUN, deal, score, starsFor } from "../lib/game.ts";
-import { QUESTIONS, STAGES, questionsFor } from "../lib/questions.ts";
+import { PER_RUN, deal, dealMixed, score, starsFor } from "../lib/game.ts";
+import { ALONE_NOT, CLEAR } from "../lib/bank/mixed.ts";
+import { COURSE } from "../lib/course.ts";
+import { QUESTIONS, STAGES, mixedPools, questionAt, questionsFor } from "../lib/questions.ts";
 import { LEVELS } from "../lib/roasts.ts";
 
 const run = (...picked: number[]) => picked.map((p) => ({ picked: p, left: 5 }));
@@ -50,4 +52,28 @@ test("the server ignores scores sent by the page and refuses bad battles", () =>
   for (const bad of [null, {}, { ...input, questions: [0, 0, 1, 2, 3] }, { ...input, questions: [0, 1, 2, 3, 99] }, { ...input, answers: run(0) }, { ...input, fish: { ...fish, c: 50 } }])
     assert.equal(buildChallenge(bad), null);
   assert.equal(buildChallenge({ ...input, name: "  A very long name indeed " })!.name, "A very long na");
+});
+
+test("a mixed battle covers many topics, always asks about Basecamp, and doesn't repeat the last few", () => {
+  for (const know of ["new", "some", "pro"] as const) {
+    const pools = mixedPools(know);
+    const all = pools.flat();
+    assert.ok(all.length > 350 && new Set(all).size === all.length, `${all.length}`);
+    for (const n of all) assert.equal(new Set(questionAt(n)?.options).size, 4, String(n));
+    const camp = questionsFor(8, "new");
+    let before: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      const ids = dealMixed(know).map((c) => c.q);
+      assert.equal(new Set(ids).size, PER_RUN);
+      assert.ok(ids.some((q) => camp.includes(q)) && !ids.some((q) => before.includes(q)));
+      assert.ok(pools.filter((p) => p.some((q) => ids.includes(q))).length >= 9);
+      before = [...ids, ...before].slice(0, 50);
+    }
+  }
+});
+
+test("the lists for mixed questions point at real ones", () => {
+  const quiz = (id: string, i: number) => COURSE.flat().find((l) => l.id === id)?.quiz[i];
+  for (const [id, asks] of Object.entries(CLEAR)) for (const i of Object.keys(asks)) assert.equal(quiz(id, +i)?.kind, "pick", `${id} ${i}`);
+  for (const [id, list] of Object.entries(ALONE_NOT)) for (const i of list) assert.equal(quiz(id, i)?.kind, "pick", `${id} ${i}`);
 });

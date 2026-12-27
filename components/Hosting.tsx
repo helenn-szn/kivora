@@ -90,8 +90,8 @@ export function AllContests({ contests, onOpen, onHost, onBack }: Omit<CardProps
   );
 }
 
-const TOPIC_PIC: Record<Topic, PicName> = { all: "globe", basics: "box", safe: "shield", storage: "servers", money: "coins", move: "code" };
-const TOPIC_NOTE: Record<Topic, string> = { all: "Every topic, mixed", basics: "Objects, coins, fees and validators", safe: "Scams, fake links and what you sign", storage: "Storing files, and locking them", money: "Staking, trading and stablecoins", move: "Reading and fixing real code" };
+const TOPIC_PIC: Record<Topic, PicName> = { all: "globe", basics: "box", safe: "shield", storage: "servers", money: "coins", move: "code", camp: "mic", agents: "robot" };
+const TOPIC_NOTE: Record<Topic, string> = { all: "Every topic, mixed", basics: "Objects, coins, fees and validators", safe: "Scams, fake links and what you sign", storage: "Storing files, and locking them", money: "Staking, trading and stablecoins", move: "Reading and fixing real code", camp: "Paris, Dubai and Singapore", agents: "Budgets, limits and proof" };
 /** Picking your own instead of one from the list. */
 const OWN = -1;
 const clockFor = (t: number) => { const d = new Date(t); return new Date(t - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };

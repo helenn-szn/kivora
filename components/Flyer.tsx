@@ -11,6 +11,7 @@ const FACE = '"Mona Sans Variable", "Mona Sans", system-ui, sans-serif';
 export const TOPIC_ART: Record<Topic, { file: string; dark: string }> = {
   all: { file: "/art/zero.webp", dark: "#020c52" }, basics: { file: "/art/zero.webp", dark: "#020c52" }, safe: { file: "/art/safe.webp", dark: "#3a0312" },
   storage: { file: "/art/walrus.webp", dark: "#12055c" }, money: { file: "/art/money.webp", dark: "#022321" }, move: { file: "/art/move.webp", dark: "#04082f" },
+  camp: { file: "/art/zero.webp", dark: "#020c52" }, agents: { file: "/art/agents.webp", dark: "#02230f" },
 };
 const STRIPES: Record<Exclude<Look, "topic">, string[]> = {
   kivo: ["#ff5b2e", "#ff6d35", "#ff803f", "#ff934c"],
