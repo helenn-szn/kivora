@@ -1,0 +1,49 @@
+"use client";
+import { useState } from "react";
+import { cleanCode } from "@/lib/contest.ts";
+import { Brand, Icon, Teacher, follow } from "./bits.tsx";
+
+/** Into a contest with only a name. Nobody signs up to play one. */
+export function Guest({ code, problem, onPlay, onForm }: { /** Empty when they still have to type it. */ code: string; problem: string; onPlay: (name: string, code: string) => Promise<string>; onForm: () => void }) {
+  const [name, setName] = useState("");
+  const [typed, setTyped] = useState("");
+  const [said, setSaid] = useState("");
+  const [busy, setBusy] = useState(false);
+  const wrong = said || problem;
+  const line = wrong ? "Well, that went badly." : name.trim() ? `${name.trim()}. I'll remember that.` : "Name. Quickly.";
+  return (
+    <section className="welcome door" onPointerMove={follow}>
+      <div className="greet">
+        <div className="wtop"><a className="ico" aria-label="Kivora's front page" href="/"><Icon name="left" /></a><Brand /></div>
+        <p className="bub">{line}</p>
+        <div className="dkivo"><Teacher mood={wrong ? "shout" : "smug"} /></div>
+      </div>
+      <div className="panel">
+        <div className="dform">
+          <div>
+            <h1>Join the contest</h1>
+            <p className="mute">No sign-up. Pick a name and play.</p>
+          </div>
+          <form
+            className="wform"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const at = code || cleanCode(typed);
+              if (!at) return setSaid("A contest code has 6 letters and numbers. Check it and try again.");
+              setBusy(true);
+              const no = await onPlay(name.trim(), at);
+              setSaid(no);
+              if (no) setBusy(false);
+            }}
+          >
+            {!code && <label>Contest code<input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="6 letters and numbers" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={80} required /></label>}
+            <label>Your name<input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown on the scoreboard" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={14} required /></label>
+            {wrong && <p className="said" role="alert">{wrong}</p>}
+            <button className="btn" disabled={busy || !name.trim()}>{busy ? "Getting your seat…" : "Join"}</button>
+          </form>
+          <div className="dfoot"><p>Already have an account? <button onClick={onForm}>Log in</button></p></div>
+        </div>
+      </div>
+    </section>
+  );
+}

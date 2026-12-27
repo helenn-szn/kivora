@@ -109,6 +109,7 @@ export function Hero({ onTry, onForm }: Props) {
             <button className="btn light" onClick={() => onTry(true)}><Icon name="mic" />Try a class now</button>
             <button className="btn ghosty" onClick={() => onTry(false)}><Icon name="book" />Read a lesson</button>
           </div>
+          <a className="hx-code" href="/j">Got a contest code? Join here</a>
         </div>
 
         <button className="hx-kivo" aria-label="Poke Lofi" onClick={() => { setPokes(pokes + 1); setPicked(-1); }}>

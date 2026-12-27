@@ -14,7 +14,7 @@ export default function Page() {
         <p>Kivora is a free Sui course made by a team of two for a hackathon. We don&apos;t show ads, we don&apos;t sell anything about you, and we don&apos;t track you on other sites.</p>
         <h2>What we keep</h2>
         <ul>
-          <li><b>Your account.</b> Your username, your character, and either your email or your Sui wallet&apos;s address. If you use an email, your password is stored scrambled, so we can&apos;t read it.</li>
+          <li><b>Your account.</b> Your username, your character, and either your email or your Sui wallet&apos;s address. If you use an email, your password is stored scrambled, so we can&apos;t read it. If you join a contest as a guest, it&apos;s only the name you type and your character.</li>
           <li><b>Your progress.</b> Lessons, answers, XP, badges, contests and your test dollars, so they&apos;re there when you come back.</li>
           <li><b>What you make.</b> Contests you host, and any flyer you upload. Anyone with the contest&apos;s link can see those.</li>
         </ul>

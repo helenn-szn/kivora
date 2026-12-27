@@ -46,6 +46,19 @@ export async function signUp(email: string, password: string): Promise<string> {
   if (data.session) return "";
   return data.user?.identities?.length === 0 ? SAID.email_exists : "Almost there. Open the link we just emailed you.";
 }
+/** Players who joined a contest with only a name. The address is made up and gets no email. */
+const GUEST = "@kivora-weld.vercel.app";
+export const isGuest = (u: { email: string }) => u.email.startsWith("guest-") && u.email.endsWith(GUEST);
+/** A player with no email or password to remember. They stay logged in on this device only. */
+export async function playAsGuest(): Promise<string> {
+  const { data, error } = await db.auth.signUp({ email: `guest-${crypto.randomUUID()}${GUEST}`, password: crypto.randomUUID() });
+  return error ? say(error) : data.session ? "" : "That didn't work. Try again in a moment.";
+}
+/** Takes their name, or the nearest free one, so a taken name never stops anyone from playing. */
+export async function claimNear(id: string, name: string, fish: Fish): Promise<string> {
+  for (const n of [name, ...Array.from({ length: 4 }, () => `${name.slice(0, 12)}${10 + Math.floor(Math.random() * 90)}`)]) if (!(await claimName(id, n, fish))) return n;
+  return "";
+}
 export async function logIn(email: string, password: string): Promise<string> {
   const { error } = await db.auth.signInWithPassword({ email, password });
   return error ? say(error) : "";

@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { LINK_SAID, askDeposit, pass, claimCertificate, cameToReset, claimName, logOut, pull, push, watchUser, wear, type User } from "@/lib/account.ts";
+import { LINK_SAID, askDeposit, pass, claimCertificate, cameToReset, claimName, claimNear, isGuest, logOut, playAsGuest, pull, push, watchUser, wear, type User } from "@/lib/account.ts";
 import type { Challenge } from "@/lib/challenge.ts";
 import { LESSON_XP, PERFECT_XP, lessonsAt, type Lesson } from "@/lib/course.ts";
 import { COURSES, atStake, owedOnSui, stakeIn, commit, courseOf, dealFor, finished, freeLesson, placeIn, settle, type Course } from "@/lib/courses.ts";
@@ -31,6 +31,7 @@ import { collect, computerPlayer, getContests, type Contest, type Contests, type
 import { ContestRun } from "./Contest.tsx";
 import { AllContests, ContestPage, HostForm } from "./Hosting.tsx";
 import { Finish, Judge } from "./Finish.tsx";
+import { Guest } from "./Guest.tsx";
 import { TOUR_COURSE, tourFrom } from "@/lib/tour.ts";
 import { Finding, Wallet } from "./Match.tsx";
 import { Commit, CoursePage, NewPassword, Setup, Welcome } from "./Start.tsx";
@@ -68,17 +69,20 @@ type View =
   | { at: "battle"; run: Run }
   | { at: "result"; run: Run; answers: Answer[]; rankUp: string; line: string };
 
-export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Challenge | null; brokenLink?: boolean; /** Came by the judges' link. */ judge?: boolean; /** The code of a contest they were invited to. */ invite?: string }) {
+export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Challenge | null; brokenLink?: boolean; /** Came by the judges' link. */ judge?: boolean; /** The code of a contest they were invited to, or empty when they still have to type it. */ invite?: string }) {
   const [save, setSave] = useState<Save | null>(null);
   const [view, setView] = useState<View>(challenge ? { at: "invite", rival: challenge } : judge ? { at: "judge" } : { at: "map" });
 
-  const [tab, setTab] = useState<Tab>("home");
+  // Someone logged in who came to type a code finds the box for it on the contests tab.
+  const [tab, setTab] = useState<Tab>(invite === "" ? "battle" : "home");
   // Undefined while we find out who is logged in.
   const [user, setUser] = useState<User | null>();
   const [problem, setProblem] = useState("");
   /** They opened the link in a password email, and haven't picked the new one yet. */
-  /** Which form a visitor opened: "in", "up", or none yet. */
-  const [form, setForm] = useState<"in" | "up" | null>(invite ? "up" : null);
+  /** Which form a visitor opened: "in", "up", joining a contest as a guest, or none yet. */
+  const [form, setForm] = useState<"in" | "up" | "guest" | null>(invite !== undefined ? "guest" : null);
+  /** The name a contest guest just typed, waiting for their new account. */
+  const guestName = useRef("");
   const [resetting, setResetting] = useState(cameToReset);
   const [contests, setContests] = useState<Contests | null>(null);
   const who = useRef<User | null>(null);
@@ -118,6 +122,13 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
       if (!u) return setUser(null);
       const ok = await sync();
       if (who.current !== u) return;
+      // A guest has said who they are, so they skip the set-up. If no name works, the set-up asks for one.
+      if (ok && guestName.current) {
+        const name = await claimNear(u.id, guestName.current, last.current!.fish);
+        guestName.current = "";
+        if (who.current !== u) return;
+        if (name) update({ ...last.current!, name, ready: true });
+      }
       // Without their saved progress, only someone already on this device can carry on.
       if (ok || last.current!.owner === u.id) return setUser(u);
       who.current = null;
@@ -172,6 +183,14 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
   const toContests = () => {
     setTab("battle");
     setView({ at: "map" });
+  };
+  const playGuest = async (name: string, code: string) => {
+    guestName.current = name;
+    invited.current = code;
+    setProblem("");
+    const no = await playAsGuest();
+    if (no) guestName.current = "";
+    return no;
   };
   // Someone who came by an invite sees the contest as soon as they're signed in and set up.
   const invited = useRef(invite);
@@ -410,8 +429,10 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
       </header>
       {known && save.ready && <Chat save={save} shown={!!framed} onMemory={() => view.at !== "memory" && setView({ at: "memory", back: view })} />}
       <main>
-        {view.at === "map" && !known && user === null && (form || problem || LINK_SAID || save.lessons.length > 0
-          ? <Welcome key={form} problem={problem} start={form === "in"} tried={save.lessons.length > 0} onTry={tryLesson} onBack={form && !invite ? () => setForm(null) : undefined} />
+        {view.at === "map" && !known && user === null && (form === "guest"
+          ? <Guest code={invite ?? ""} problem={problem} onPlay={playGuest} onForm={() => setForm("in")} />
+          : form || problem || LINK_SAID || save.lessons.length > 0
+          ? <Welcome key={form} problem={problem} start={form === "in"} tried={save.lessons.length > 0} onTry={tryLesson} onBack={form ? () => setForm(invite === undefined ? null : "guest") : undefined} />
           : <Landing onTry={tryLesson} onForm={(login) => { setForm(login ? "in" : "up"); scrollTo(0, 0); }} />)}
         {view.at === "map" && known && !save.ready && (
           <Setup save={save} nft={yeti} onChange={(x) => { if (x.fish || x.img) { if (save.nft) wear({ off: true }); update({ ...save, ...x, nft: null }); } else update({ ...save, ...x }); }} onName={rename}
@@ -589,7 +610,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
         )}
         {view.at === "player" && (
           <Editor onBack={() => setView({ at: "map" })} title="Your player" about="This is you in every battle." player={save} onChange={setPlayer} know={save.know} onKnow={(know) => update({ ...save, know })} mode={save.mode} onMode={(mode) => update({ ...save, mode })} level={save.level} onLevel={(level) => update({ ...save, level })} nft={yeti} done="Done" onDone={async (name) => { const no = await rename(name); if (!no) setView({ at: "map" }); return no; }}>
-            {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
+            {user && <div className="acct"><span className="mute">Logged in as {user.wallet ? `${user.wallet.slice(0, 6)}…${user.wallet.slice(-4)}` : isGuest(user) ? "a guest. This player lives on this device only, so logging out loses it" : user.email}</span><button className="chip" onClick={leave}>Log out</button>{problem && <p className="err" role="alert">{problem}</p>}</div>}
           </Editor>
         )}
         {view.at === "invite" && (
