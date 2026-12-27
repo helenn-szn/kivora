@@ -2,6 +2,7 @@
 import { DAppKitProvider, useCurrentAccount, useCurrentWallet, useDAppKit } from "@mysten/dapp-kit-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { walletLogin, walletMessage } from "@/lib/account.ts";
+import { FROM, insideApp } from "@/lib/home.ts";
 import { isGoogleWallet, kit, shortAddress } from "@/lib/sui.ts";
 import { GoogleMark } from "./bits.tsx";
 import { useConnect } from "./Connect.tsx";
@@ -22,7 +23,11 @@ const Inside = (p: Props) => {
 let tapped = false;
 
 function Pick({ onSay, email }: Props) {
-  const { connect, busy, google } = useConnect(onSay, () => { tapped = true; });
+  const { connect, busy, google } = useConnect(onSay, () => {
+    tapped = true;
+    try { localStorage.setItem(FROM, location.pathname); } catch {} // Only a help for the way back.
+  });
+  if (insideApp(navigator.userAgent)) return <>{email}<p className="hint">Google can&apos;t open inside this app. To use it, open Kivora in Chrome or Safari.</p></>;
   return (
     <>
       {google && <button type="button" className="btn" disabled={!!busy} onClick={() => connect(google)}><span className="gmark"><GoogleMark /></span>{busy ? "Waiting for Google…" : "Continue with Google"}</button>}
