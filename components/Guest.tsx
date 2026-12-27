@@ -2,11 +2,15 @@
 import { useState } from "react";
 import { keepGuest } from "@/lib/account.ts";
 import { cleanCode } from "@/lib/contest.ts";
-import { Brand, Icon, Teacher, follow } from "./bits.tsx";
+import { FACES, randomFish, type Fish } from "@/lib/fish.ts";
+import { Avatar, Brand, Icon, Teacher, follow } from "./bits.tsx";
+import { same, sixFish } from "./Start.tsx";
 
-/** Into a contest with only a name. Nobody signs up to play one. */
-export function Guest({ code, problem, onPlay, onForm }: { /** Empty when they still have to type it. */ code: string; problem: string; onPlay: (name: string, code: string) => Promise<string>; onForm: () => void }) {
+/** Into a contest with only a name and a face. Nobody signs up to play one. */
+export function Guest({ code, face, problem, onPlay, onForm }: { /** Empty when they still have to type it. */ code: string; /** The face they have until they pick one. */ face: Fish; problem: string; onPlay: (name: string, code: string, face: Fish) => Promise<string>; onForm: () => void }) {
   const [name, setName] = useState("");
+  const [faces, setFaces] = useState(() => sixFish(face));
+  const [mine, setMine] = useState(face);
   const [typed, setTyped] = useState("");
   const [said, setSaid] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +27,7 @@ export function Guest({ code, problem, onPlay, onForm }: { /** Empty when they s
         <div className="dform">
           <div>
             <h1>Join the contest</h1>
-            <p className="mute">Pick a name and play. You only need an account to claim a prize.</p>
+            <p className="mute">Pick a name and a face, and play. You only need an account to claim a prize.</p>
           </div>
           <form
             className="wform"
@@ -32,13 +36,20 @@ export function Guest({ code, problem, onPlay, onForm }: { /** Empty when they s
               const at = code || cleanCode(typed);
               if (!at) return setSaid("A contest code has 6 letters and numbers. Check it and try again.");
               setBusy(true);
-              const no = await onPlay(name.trim(), at);
+              const no = await onPlay(name.trim(), at, mine);
               setSaid(no);
               if (no) setBusy(false);
             }}
           >
             {!code && <label>Contest code<input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="6 letters and numbers" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={80} required /></label>}
             <label>Your name<input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown on the scoreboard" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={14} required /></label>
+            <fieldset className="faces pickface">
+              <legend className="f">Your face</legend>
+              {faces.map((f, i) => (
+                <button key={i} type="button" aria-label={FACES[f.c]} aria-pressed={same(f, mine)} onClick={() => setMine(f)}><Avatar player={{ name: "", img: "", fish: f }} /></button>
+              ))}
+              <button type="button" className="tool" onClick={() => { const six = sixFish(randomFish()); setFaces(six); setMine(six[0]); }}><Icon name="again" /><small>More</small></button>
+            </fieldset>
             {wrong && <p className="said" role="alert">{wrong}</p>}
             <button className="btn" disabled={busy || !name.trim()}>{busy ? "Getting your seat…" : "Join"}</button>
           </form>

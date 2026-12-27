@@ -79,3 +79,4 @@
 
 .keep{padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--card)}.keep h2{font-size:20px;margin:0}.keep p{margin:4px 0 0;font-size:15px}.keep .err{color:#a5230f}
 .whole li{gap:10px}.whole .av{flex:none}.whole li>span:not(.av){min-width:0;flex:1}.whole strong{overflow-wrap:anywhere}.whole li>span small{white-space:nowrap}.whole em{display:grid;justify-items:end;line-height:1.2;white-space:nowrap}.whole em small{font-size:13px;font-weight:460;color:#c3cbe6}
+.pickface{grid-template-columns:repeat(7,1fr);gap:9px;margin:2px 0 8px}.pickface legend{font-size:14px;font-weight:560}.pickface small{display:none}

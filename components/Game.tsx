@@ -189,7 +189,9 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
     setTab("battle");
     setView({ at: "map" });
   };
-  const playGuest = async (name: string, code: string) => {
+  const playGuest = async (name: string, code: string, fish: Save["fish"]) => {
+    // Kept on the device first, so the new account starts with this face.
+    update({ ...last.current!, fish, img: "", nft: null });
     guestName.current = name;
     invited.current = code;
     setProblem("");
@@ -435,7 +437,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
       {known && save.ready && <Chat save={save} shown={!!framed} onMemory={() => view.at !== "memory" && setView({ at: "memory", back: view })} />}
       <main>
         {view.at === "map" && !known && user === null && (form === "guest"
-          ? <Guest code={invite ?? ""} problem={problem} onPlay={playGuest} onForm={() => setForm("in")} />
+          ? <Guest code={invite ?? ""} face={save.fish} problem={problem} onPlay={playGuest} onForm={() => setForm("in")} />
           : form || problem || LINK_SAID || save.lessons.length > 0
           ? <Welcome key={form} problem={problem} start={form === "in"} tried={save.lessons.length > 0} onTry={tryLesson} onBack={form ? () => setForm(invite === undefined ? null : "guest") : undefined} />
           : <Landing onTry={tryLesson} onForm={(login) => { setForm(login ? "in" : "up"); scrollTo(0, 0); }} />)}
