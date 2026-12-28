@@ -4,7 +4,7 @@ import { find } from "@/lib/issuer.ts";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "A Kivora course certificate";
+export const alt = "A Kivora certificate or winner's badge";
 
 /** The picture wallets and X show for a certificate. */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {

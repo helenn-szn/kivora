@@ -98,6 +98,12 @@ export function until(end: number, now = Date.now()): string {
 /** What a contest pays this player, or would if it closed now. */
 export const prizeFor = (c: Pick<Contest, "prizes" | "mine">) => (c.mine?.points ? c.prizes[c.mine.place - 1] ?? 0 : 0);
 
+/** A badge needs this many players who scored, so nobody can hand one to themselves. */
+export const BADGE_PLAYERS = 3;
+/** The place a player can have a winner's badge for, or 0. The page and the server both use this. */
+export const badgePlace = (b: Pick<Board, "ends" | "mine" | "rows">, now: number): number =>
+  now >= b.ends && b.mine && b.mine.points > 0 && b.mine.place <= 3 && b.rows.filter((r) => r.points > 0).length >= BADGE_PLAYERS ? b.mine.place : 0;
+
 /** Puts each prize in the wallet once. Place 0 is a prize nobody won, going back to the host. */
 export const collect = (s: Save, won: Win[]): Save =>
   won.filter((w) => !s.paid.includes(w.id)).reduce((x, w) => ({ ...move(x, w.place ? `Contest, place ${w.place}` : "Prize nobody won", w.prize), paid: [...x.paid, w.id].slice(-200) }), s);

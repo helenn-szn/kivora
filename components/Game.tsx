@@ -42,6 +42,8 @@ const Memory = dynamic(() => import("./Memory.tsx"), { ssr: false, loading: () =
 const NO_CERTIFICATE: Record<string, string> = {
   login: "Your login ran out. Log in again, then come back for it.",
   unfinished: "We can't see that this course is finished yet. Win its last battle, then try again.",
+  guest: "Create an account first. Your place is saved.",
+  "no-win": "We can't see a top three place for you in this contest. Refresh the page and look again.",
   empty: "Kivora is out of practice coins for fees. It's still yours, so try again later.",
   down: "Sui didn't answer in time. Nothing is lost, so try again in a moment.",
 };
@@ -368,9 +370,17 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
   const claim = async (course: Course, to: string) => {
     clearTimeout(timer.current);
     if (!(await sync())) return NO_CERTIFICATE.down;
-    const r = await claimCertificate(course.id, to);
+    const r = await claimCertificate({ course: course.id }, to);
     if ("problem" in r) return NO_CERTIFICATE[r.problem] ?? NO_CERTIFICATE.down;
     update({ ...last.current!, certificates: { ...last.current!.certificates, [course.id]: r.id } });
+    play(523, 659, 784, 1047);
+    return "";
+  };
+  /** Asks for a winner's badge. The server checks the final scores for itself. */
+  const claimWin = async (contest: string, to: string) => {
+    const r = await claimCertificate({ contest }, to);
+    if ("problem" in r) return NO_CERTIFICATE[r.problem] ?? NO_CERTIFICATE.down;
+    update({ ...last.current!, certificates: { ...last.current!.certificates, [`win:${contest}`]: r.id } });
     play(523, 659, 784, 1047);
     return "";
   };
@@ -539,6 +549,7 @@ export function Game({ challenge, brokenLink, invite, judge }: { challenge?: Cha
             at={view.key}
             save={save}
             guest={!!user && isGuest(user)}
+            onClaim={claimWin}
             onPlay={(contest) => {
               play(330, 440);
               setView({ at: "contest", contest });

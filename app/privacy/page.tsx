@@ -29,7 +29,7 @@ export default function Page() {
           <li><b>Other players</b> see your username, character, XP and contest scores.</li>
         </ul>
         <h2>What&apos;s public for good</h2>
-        <p>Sui is a public record. If you claim a certificate, your username and level are on it, and nobody can remove it, not even us. If you turn on Lofi&apos;s memory, a locked copy is kept on Walrus until its time runs out. Only your wallet can open it.</p>
+        <p>Sui is a public record. If you claim a certificate, your username and level are on it. A winner&apos;s badge shows your username, the contest&apos;s name, your place and your points. Nobody can remove either one, not even us. If you turn on Lofi&apos;s memory, a locked copy is kept on Walrus until its time runs out. Only your wallet can open it.</p>
         <h2>On your device</h2>
         <p>We save your progress and your login in your browser. There are no advertising cookies.</p>
         <h2>Seeing it or deleting it</h2>

@@ -1,4 +1,4 @@
-// Course certificates on Sui's practice network. The code they come from is in move/.
+// Course certificates and contest winners' badges on Sui's practice network. A badge is a certificate with a place where the level goes. The code they come from is in move/.
 import { bcs } from "@mysten/sui/bcs";
 
 /** Where our package lives on Testnet. Filled in when it was published. */

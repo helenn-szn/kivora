@@ -59,7 +59,7 @@ export default function Page() {
         <ul>
           <li><b>Sign in with Google.</b> zkLogin turns it into a Sui wallet. There&apos;s nothing to install and no recovery phrase.</li>
           <li><b>Your Lofi NFT.</b> Wear a Mystic Yeti as your face. Kivora asks Sui Mainnet who owns it, and only looks.</li>
-          <li><b>Kivora&apos;s wallet.</b> It gives out certificates, sends deposits back and pays those fees. <a href={`https://suiscan.xyz/testnet/account/${KIVO_WALLET}`} target="_blank" rel="noreferrer">See what it has done</a></li>
+          <li><b>Kivora&apos;s wallet.</b> It gives out certificates and winners&apos; badges, sends deposits back and pays those fees. <a href={`https://suiscan.xyz/testnet/account/${KIVO_WALLET}`} target="_blank" rel="noreferrer">See what it has done</a></li>
         </ul>
         <div className="acts"><Link className="btn" href="/">Learn Sui with Lofi</Link><a className="btn alt" href="https://github.com/helenn-szn/kivora" target="_blank" rel="noreferrer">Read all the code</a></div>
         <p className="mute small">{ownerNote("walrus")} {ownerNote("seal")}</p>

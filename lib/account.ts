@@ -141,12 +141,12 @@ export async function askKivo(ask: Ask): Promise<{ said: string; left: number; /
   }
 }
 
-/** Asks Kivora to put a course certificate in this Sui wallet. Gives back its ID, or what went wrong. */
-export async function claimCertificate(course: string, to: string): Promise<{ id: string } | { problem: string }> {
+/** Asks Kivora to put a course certificate, or a contest's winner's badge, in this Sui wallet. Gives back its ID, or what went wrong. */
+export async function claimCertificate(what: { course: string } | { contest: string }, to: string): Promise<{ id: string } | { problem: string }> {
   const { data } = await db.auth.getSession();
   if (!data.session) return { problem: "login" };
   try {
-    const r = await fetch("/api/certificate", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ course, to }) });
+    const r = await fetch("/api/certificate", { method: "POST", headers: { authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ ...what, to }) });
     return await r.json();
   } catch {
     return { problem: "down" };

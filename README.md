@@ -43,10 +43,12 @@ Built for CLAY Hackathon III.
 - **Questions that follow how you're doing:** two right in a row brings a harder question, and a slip brings an easier one. He tells you when he does it. This is in written lessons
 - **A memory only you can open:** Lofi remembers what you ask him and builds on it. Turn on the lock, and [Seal](https://seal-docs.wal.app/) encrypts it in your browser for your Sui wallet, and Walrus stores the locked file. Open it on another device with a signature. Any two of three independent key services must agree that it's your wallet, and the rule they check (`move-memory/`) was published so that nobody can change it, Kivora included. Nothing you ask is saved in Kivora's database
 - **Shared leaderboard:** every player by XP, on the Contest page, with your own place on it
-- **Sui wallet:** connect any Sui wallet on Testnet and see its balance
+- **Sui wallet:** connect any Sui wallet on Testnet, see its balance, and deposit or withdraw test SUI
 - **A free first lesson in every course,** then a commitment you get back when you finish, however long you take: 0.5 test SUI held on Sui Testnet, or $20 in test dollars if you have no wallet
 - **Three skill levels:** beginner, intermediate or expert. Each gets its own path through the courses
 - **Host a contest:** anyone can. Pick a name, a topic, 5 to 20 questions, how long each one lasts, when it starts, how long it runs, and a prize in test dollars for one winner or the top three. Then share the link or the six-letter code. Everyone gets the same questions and one try. The host can't play, and prizes nobody wins go back to them. Over 500 questions on eight topics, with Basecamp 2026 on its own and 2024 with 2025, and a host's next contest starts with ones their last three didn't use. The clock, the marking and the scores are kept in the database (the SQL files in `supabase/`)
+- **Join with only a name:** open a contest link, type a name, pick a face and play. No email needed. To claim a prize or a badge afterwards, you create an account
+- **Winner's badges on Sui Testnet:** when a contest ends, each of the top three can put a badge in their own Sui wallet, with their name, place and points on it. It can't be sold or passed on, and Kivora pays the fee. At least three people must have scored
 - **Sign up:** Google or email, with a username nobody else has. Progress follows you to any device
 - **The end of a course on one screen:** your money comes back and your certificate is ready, together
 - **A quiz after every lesson:** at least 12 questions in every lesson, five at a time, so a second try is new. Choose one, true or false, match the pairs, put words in order, and tap the broken line of code. Missed questions come back at the end
@@ -64,12 +66,14 @@ Every lesson links to where its facts came from: an official guide, or a report 
 
 ## On Sui Testnet
 
-- **Certificates:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
+- **Certificates and winners' badges:** `0x7d3534a1f9db1110696cb556cc70efcad7aa9f10521ae9693cad87fba71a1090`
 - **Memory lock, for Seal:** `0x93d20f0c8c9d35ea838527ee6ce4d66d8065e7db2c0b7375b8aaa5040e00a912`
 - **Course deposit:** `0xcbfe7ceb1b91c760af2415f64be6b534640d182632419590bd1b3b6b55bd2a0a`
-- **Book of certificates given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
+- **Book of certificates and badges given out:** `0x4f275edf24720b4bb6b2846188e48909c0cb0fc86839df2af230b7054a260341`
 
 The server checks your login and your saved progress before it issues a certificate. That progress is saved by your browser, so a certificate shows you finished the course in Kivora. It isn't an exam.
+
+**A winner's badge** uses the same Move code as a certificate, with the contest's name where the course goes and the place where the level goes. It proves more than a certificate does: contest answers are marked in the database, never in the browser. The server reads the final scores from there and ignores any place or score a player sends. One player gets one badge per contest, and the book on Sui refuses a second. It can't tell whether one person played under several names, so treat it as a trophy, not proof of identity.
 
 **The course deposit** is in `move-deposit/`, and it's published so that nobody can change it. A player's coins can only ever go back to the address that put them down. There's no deadline, nobody can take them early, and Kivora can't move them anywhere else. Kivora's server is what says a course is finished, so if Kivora ever shut down, coins still held would stay held. It's for Testnet's free coins only.
 
@@ -87,7 +91,7 @@ npm run dev
 Then open http://localhost:3000.
 
 ```bash
-npm test           # 85 checks on lessons, battles, contests, voice and more
+npm test           # 96 checks on lessons, battles, contests, voice and more
 npm run typecheck
 npm run build
 ```
@@ -119,6 +123,6 @@ In 30 lessons, including all of Sui Basecamp and the free lesson of every course
 | `lib/game.ts` | Dealing and scoring |
 | `lib/challenge.ts` | Making and checking battle links |
 | `lib/fish.ts` | Draws the characters players pick |
-| `move/`, `move-deposit/`, `move-memory/` | The Sui programs: certificates, deposits and the memory lock |
+| `move/`, `move-deposit/`, `move-memory/` | The Sui programs: certificates and winners' badges, deposits and the memory lock |
 | `supabase/` | The database: accounts, contests and the leaderboard |
 | `components/` | The screens |

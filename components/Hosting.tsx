@@ -1,7 +1,9 @@
 "use client";
-import { copyText } from "@/lib/copy.ts";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, PACES, potOf, POT_MAX, POT_MIN, POTS, prizeFor, sizesFor, splitOf, TOPICS, until, WAIT_MAX, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
+import { winLevel } from "@/lib/certlook.ts";
+import { badgePlace, cancelContest, cleanCode, CONTEST_SECONDS, getBoard, hostContest, LASTS, NAME_MAX, PACES, potOf, POT_MAX, POT_MIN, POTS, prizeFor, sizesFor, splitOf, TOPICS, until, WAIT_MAX, WAITS, type Board, type Contest, type Contests, type Plan, type Topic } from "@/lib/contest.ts";
+import { copyText } from "@/lib/copy.ts";
 import { defaultLook, factsOf, getFlyer, LOOKS, saveFlyer, type Facts, type Flyer as Design, type Look } from "@/lib/flyer.ts";
 import { usePictures } from "@/lib/pictures.ts";
 import type { Save } from "@/lib/save.ts";
@@ -11,6 +13,8 @@ import { Flyer, shareFlyer, shrink } from "./Flyer.tsx";
 import type { PicName } from "./Pics.tsx";
 import { Podium, contestClimbers } from "./Podium.tsx";
 import { Select } from "./Select.tsx";
+
+const Claim = dynamic(() => import("./Claim.tsx"), { ssr: false, loading: () => <section className="card claim"><p className="mute">Loading your badge…</p></section> });
 
 /** Redraws now and then, so countdowns move. */
 function useNow() {
@@ -209,9 +213,9 @@ function Share({ c }: { c: Contest }) {
   );
 }
 
-type PageProps = { /** Its code or id. */ at: string; save: Save; /** Joined with only a name, so a prize waits until they have an account. */ guest?: boolean; onPlay: (c: Contest) => void; onCancelled: (c: Contest) => void; onBack: () => void };
+type PageProps = { /** Its code or id. */ at: string; save: Save; /** Joined with only a name, so a prize waits until they have an account. */ guest?: boolean; /** Asks for a winner's badge. Gives back what to say when it didn't work, or "". */ onClaim: (contest: string, to: string) => Promise<string>; onPlay: (c: Contest) => void; onCancelled: (c: Contest) => void; onBack: () => void };
 /** One contest, before, during and after: what it is, who's winning, and how to invite people. */
-export function ContestPage({ at, save, guest, onPlay, onCancelled, onBack }: PageProps) {
+export function ContestPage({ at, save, guest, onClaim, onPlay, onCancelled, onBack }: PageProps) {
   const now = useNow();
   const [b, setB] = useState<Board | null | undefined>();
   const [problem, setProblem] = useState("");
@@ -248,6 +252,7 @@ export function ContestPage({ at, save, guest, onPlay, onCancelled, onBack }: Pa
   const over = now >= b.ends;
   const host = b.host.me;
   const prize = prizeFor(b);
+  const medal = badgePlace(b, now);
   const open = !early && !over && b.ends - now > 120000;
   const facts = factsOf(b, now);
   const design: Design = flyer ?? { look: defaultLook(facts.pot) };
@@ -273,13 +278,14 @@ export function ContestPage({ at, save, guest, onPlay, onCancelled, onBack }: Pa
               <p>{early ? "You can play as soon as it starts. Keep this page open." : b.mine ? "You're halfway through. Your place is saved." : open ? "You get one try. Faster answers score more, and leaving the page costs you that question." : "It's about to close, so nobody new can enter."}</p>
             </div>
           )}
-          {guest && !!b.mine && (b.mine.done || over) && b.prizes.length > 0 && (!over || prize > 0) && (
-            <Keep title={over ? `Claim your $${prize}` : "Create an account to claim a prize"} about={over ? "Create an account and it goes into your Kivora wallet." : "Your score is saved. If you finish in the prizes, you need an account to claim yours."} />
+          {guest && !!b.mine && (b.mine.done || over) && (over ? prize > 0 || medal > 0 : b.prizes.length > 0) && (
+            <Keep title={over ? (prize ? `Claim your $${prize}` : "Claim your winner's badge") : "Create an account to claim a prize"} about={over ? `Create an account and ${prize ? "it goes into your Kivora wallet" : "you can put it in a Sui wallet"}.${prize && medal ? " You get a winner's badge on Sui too." : ""}` : "Your score is saved. If you finish in the prizes, you need an account to claim yours."} />
           )}
+          {medal > 0 && !guest && <Claim course={b.title} player={save.name.trim() || "You"} level={winLevel(medal, b.mine!.points)} mine={save.certificates[`win:${b.id}`]} onClaim={(to) => onClaim(b.id, to)} />}
           {!over && <Share c={b} />}
           <section className="cxscores"><div className="chead"><h2>{over ? "Final scores" : "Scores so far"}</h2><span className="mute">{people(b.players)}</span></div>{b.players ? <div className="stage"><Podium whole people={contestClimbers(save, b)} /></div> : <p className="mute">{over ? "Nobody played this one." : "Nobody has played yet. First one in takes first place, for a while."}</p>}</section>
           {problem && <p className="err" role="alert">{problem}</p>}
-          <p className="mute small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now, and you need an account to claim one.{b.prizes.length > 1 ? ` The top three get ${b.prizes.map((n) => `$${n}`).join(", ")}.` : ""}</p>
+          <p className="mute small">{host ? "You're the host, so you can't play in this one. " : ""}Prizes are test dollars for now, and you need an account to claim one.{b.prizes.length > 1 ? ` The top three get ${b.prizes.map((n) => `$${n}`).join(", ")}.` : ""} When it ends, the top three can claim a winner&apos;s badge on Sui, if at least three people scored.</p>
           {host && !over && !b.players && (
             <button className="btn plain" onClick={async () => { try { await cancelContest(b.id); onCancelled(b); } catch { setProblem("Somebody just entered, so it has to go ahead."); refresh(); } }}>Cancel this contest</button>
           )}

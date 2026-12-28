@@ -2,13 +2,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { dayOn, type Certificate } from "@/lib/certificate.ts";
-import { certLook, shortId } from "@/lib/certlook.ts";
+import { certLines, certLook, shortId } from "@/lib/certlook.ts";
 import { OG_SIZE } from "./og.tsx";
 
 const file = (path: string) => readFile(join(process.cwd(), path));
 /** The picture of a certificate that wallets and X show. It matches CertCard. */
 export async function certImage(c: Certificate & { owner: string }) {
-  const { art, deep } = certLook(c.course);
+  const { art, deep } = certLook(c.course, c.level);
+  const lines = certLines(c);
   const [bg, lofi, mid, bold] = await Promise.all([file(`public/cert/${art}.jpg`), file("public/cert/lofi.png"), file("app/c/fonts/mona-sans-latin-600-normal.woff"), file("app/c/fonts/mona-sans-latin-800-normal.woff")]);
   const abs = (s: object) => ({ position: "absolute" as const, display: "flex", ...s });
   return new ImageResponse(
@@ -22,8 +23,8 @@ export async function certImage(c: Certificate & { owner: string }) {
       <div style={abs({ right: 56, top: 54, fontSize: 28 })}>{`No. ${c.number}`}</div>
       <div style={abs({ left: 64, top: 176, width: 640, flexDirection: "column" })}>
         <div style={{ display: "flex", fontSize: c.player.length > 10 ? 78 : 104, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>{c.player}</div>
-        <div style={{ display: "flex", fontSize: 46, marginTop: 14, letterSpacing: -1 }}>{`finished ${c.course}`}</div>
-        <div style={{ display: "flex", fontSize: 28, marginTop: 20, color: "#ffffffd9" }}>{`${c.level === "Judge's preview" ? c.level : `${c.level} level`}, ${dayOn(c.finished)}`}</div>
+        <div style={{ display: "flex", fontSize: lines.did.length > 40 ? 36 : 46, marginTop: 14, letterSpacing: -1 }}>{lines.did}</div>
+        <div style={{ display: "flex", fontSize: 28, marginTop: 20, color: "#ffffffd9" }}>{`${lines.note}, ${dayOn(c.finished)}`}</div>
       </div>
       <div style={abs({ left: 64, bottom: 52, alignItems: "center", background: "#fff", color: "#0a0d1c", borderRadius: 99, padding: "14px 26px 14px 20px", fontSize: 27 })}>
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a0d1c" strokeWidth="2.6"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#0a0d1c" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>

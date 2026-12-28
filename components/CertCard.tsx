@@ -1,7 +1,7 @@
 "use client";
 import type { CSSProperties, PointerEvent } from "react";
 import { dayOn, type Certificate } from "@/lib/certificate.ts";
-import { certLook, shortId } from "@/lib/certlook.ts";
+import { certLines, certLook, shortId } from "@/lib/certlook.ts";
 import { Icon } from "./bits.tsx";
 
 type Props = {
@@ -12,7 +12,8 @@ type Props = {
 
 /** The certificate itself, as it looks in the app and on its own page. It leans towards the pointer, and the light moves with it. */
 export function CertCard({ c, owner }: Props) {
-  const { art, deep } = certLook(c.course);
+  const { art, deep } = certLook(c.course, c.level);
+  const lines = certLines(c);
   const lean = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -29,8 +30,8 @@ export function CertCard({ c, owner }: Props) {
         <header><b>Kivora</b><span>{c.number && c.number !== "0" ? `No. ${c.number}` : "Not claimed yet"}</span></header>
         <div className="cwho">
           <h2>{c.player}</h2>
-          <p>finished {c.course}</p>
-          <small>{c.level === "Judge's preview" ? c.level : `${c.level} level`}, {dayOn(c.finished)}</small>
+          <p>{lines.did}</p>
+          <small>{lines.note}, {dayOn(c.finished)}</small>
         </div>
         <footer><Icon name="lock" />{owner ? <span><b>Soulbound</b> to {shortId(owner)}</span> : <span><b>Soulbound</b> once you claim it</span>}</footer>
       </div>
